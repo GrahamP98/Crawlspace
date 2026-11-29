@@ -9241,13 +9241,14 @@ function paintGrimoire(b) {
 function paintSpellChips(x, y, w) {
   const n = barSize(), gap = 4, cw = (w - gap * (n - 1)) / n, t = staffTier();
   for (let i = 0; i < n; i++) {
-    const id = classBar[i], cx = x + i * (cw + gap), edge = !id ? '#3a3440' : id === 'strike' ? '#bb92ff' : id === 'ward' ? '#d8ccb0' : EL_COL[id] || '#bb92ff';
+    const R = cls === 'ranger', id = classBar[i], cx = x + i * (cw + gap), edge = !id ? '#3a3440' : R ? (isRanked(id) ? TIER_EDGE[rankOf(id)] : '#9dbb74') : id === 'strike' ? '#bb92ff' : id === 'ward' ? '#d8ccb0' : EL_COL[id] || '#bb92ff';
     chamfer(cx, y + 2, cw, 36, 4); ctx.fillStyle = id ? '#1d1923' : 'rgba(14,12,18,0.6)'; ctx.fill();
     ctx.save(); ctx.strokeStyle = edge; ctx.lineWidth = id ? 1 : 0.8; ctx.globalAlpha *= id ? 0.85 : 1; ctx.stroke(); ctx.restore();
     if (!id) { centerText('free', cx + cw / 2, y + 24, textFont(10, 400), '#5e5866'); continue; }
-    drawBookIcon(cx + cw / 2, y + 15, 7.5, t, id === 'strike' ? null : id);
+    drawBookIcon(cx + cw / 2, y + 15, 7.5, R ? rankOf(id) : t, id === 'strike' ? null : id);
     centerText(ACTION[id].label, cx + cw / 2, y + 34, textFont(9.5), '#e8d8b0');
-    manaGem(cx + cw - 6, y + 9, id === 'strike' ? '+' + MANA.strike : String(manaCost(id)), 0.72);
+    if (!R) manaGem(cx + cw - 6, y + 9, id === 'strike' ? '+' + MANA.strike : String(manaCost(id)), 0.72);
+    else if (isRanked(id)) drawTierPips(cx + cw - 10, y + 8, rankOf(id), ['#d8b88a', '#e4e6ee', '#ffd060'][rankOf(id)]);
   }
 }
 function paintBadge(b) {
@@ -9941,7 +9942,7 @@ function heroScreen(L, add, menu) {
          act: () => { o.tab = tab; o.pick = null; }, draw: paintTab});
   add({id: 'close', x: P.x + P.w - 44, y: P.y + 6, w: 38, h: 36, act: () => { overlay = null; }, draw: paintClose});
   if (o.tab === 'bag') return bagTab(L, add);
-  const y0 = P.y + 48, rest = 40 + 70 + 88 + (cls === 'knight' ? 0 : cls === 'warlock' ? 50 : 22);   // (a Warlock's or a Ranger's bar under the stats)              // detail, stats (three rows), perks below the doll
+  const y0 = P.y + 48, rest = 40 + 70 + 88 + (cls === 'knight' ? 0 : 50);   // (a Warlock's or a Ranger's bar under the stats)              // detail, stats (three rows), perks below the doll
   const dollH = Math.max(96, Math.min(240, P.y + P.h - 8 - rest - y0));
   const bw = 74, bh = 40, lx = P.x + 8, rx = P.x + P.w - 8 - bw, step = (dollH - bh) / 2;
   // armor down the right, from head to feet; weapon, shield and bracers down the left
@@ -9977,15 +9978,10 @@ function heroScreen(L, add, menu) {
     ctx.font = textFont(10, 400); ctx.fillStyle = '#8a8070';
     ctx.fillText(label, x + 23, y + 29);
   })});
-  // a Warlock's spells, a Ranger's tricks: on two lines when they don't fit on one (a Warlock's bar holds five)
-  ctx.font = textFont(12);
-  const barLines = cls === 'ranger' ? sbWrap(`Tricks: ${barLine()}`, P.w - 24).slice(0, 2) : [];
-  const barH = cls === 'warlock' ? 50 : barLines.length ? 7 + 15 * barLines.length : 0, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
-  if (cls === 'warlock') add({draw: () => paintSpellChips(P.x + 8, sy + 70, P.w - 16)});   // (his bar: a chip for each spell, its book, its name, its mana)
-  if (barH) add({draw: () => {
-    ctx.font = textFont(12); ctx.fillStyle = '#e8d8b0'; ctx.textAlign = 'left';
-    barLines.forEach((ln, i) => ctx.fillText(fitText(ln, P.w - 24), P.x + 12, sy + 80 + i * 15));
-  }});
+  // a Warlock's spells, a Ranger's tricks: a chip for each place on the bar (2026-11-29 polish; they were a line of print):
+  // its book or kit, its name, and a Warlock's mana or a Ranger's rank
+  const barH = cls === 'knight' ? 0 : 50, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
+  if (cls !== 'knight') add({draw: () => paintSpellChips(P.x + 8, sy + 70, P.w - 16)});
   add({draw: () => {
     if (owned.length) { const dv = dividerOrn(Math.round(P.w - 84)); drawOrn(dv, P.x + 70, py + 2); }   // a flowered rule beside the heading
     ctx.font = `20px ${TITLE_FONT}`;
