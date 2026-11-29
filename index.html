@@ -7292,31 +7292,34 @@ function drawCombat() {
   for (const f of (F && F.T >= 0) || intro < 1 ? [] : sceneFoes) {         // (no labels while the Ogre King falls, or as they step in)
     const b = fightBoxes.boxes.get(f);
     if (!b || f.bornAt > now) continue;
-    const fh = shownHp(f), dead = fh <= 0, label = foeLabel(f) + (f.items.length ? '*' : '') + (f.vet ? ' V' : '') + (f.burn > 0 && !dead ? ' (burning)' : '') +
-      (f.off && !dead ? ' (off balance)' : '') + (f.chill > 0 && !dead ? ' (chilled)' : '') + (f.soak > 0 && !dead ? ' (soaked)' : '') + (f.iced && !dead ? ' (frozen)' : '');
-    const half = ctx.measureText(label).width / 2, cx = Math.max(half + 4, Math.min(284 - half, (b.x0 + b.x1) / 2)), top = Math.max(b.y0, dead ? 26 : 44);
+    // (2026-11-29 polish: what is on it, burning, off balance, chilled, soaked, frozen, as small signs after its name
+    // instead of words in brackets, which made the plates long)
+    const fh = shownHp(f), dead = fh <= 0, label = foeLabel(f) + (f.items.length ? '*' : '') + (f.vet ? ' V' : '');
+    const marks = dead ? [] : [f.burn > 0 && 'burn', f.off && 'off', f.chill > 0 && 'chill', f.soak > 0 && 'soak', f.iced && 'ice'].filter(Boolean);
+    const tw = ctx.measureText(label).width, markW = marks.length ? 3 + marks.length * 12 : 0;
+    const half = (tw + markW) / 2, cx = Math.max(half + 4, Math.min(284 - half, (b.x0 + b.x1) / 2)), top = Math.max(b.y0, dead ? 26 : 44), x0 = cx - half;
     if (!dead && phase !== 'loot') { drawIntent(f, Math.max(30, Math.min(258, cx)), top - 26); ctx.font = `600 11px ${GAME_FONT}`; }
     if (!dead && f.boss) {                                                 // (2026-11-29 polish) the Ogre King's: a gilt plate, a crown each side, a longer bar
-      const pw = Math.max(112, ctx.measureText(label).width + 44), px = Math.max(2, Math.min(286 - pw, cx - pw / 2));
+      const pw = Math.max(112, tw + markW + 44), px = Math.max(2, Math.min(286 - pw, cx - pw / 2));
       chamfer(px, top - 26, pw, 25, 4); ctx.fillStyle = 'rgba(28,12,10,0.82)'; ctx.fill(); ctx.strokeStyle = '#e8b848'; ctx.lineWidth = 1.2; ctx.stroke();
       chamfer(px + 2.5, top - 23.5, pw - 5, 20, 3); ctx.strokeStyle = 'rgba(240,192,72,0.32)'; ctx.lineWidth = 0.8; ctx.stroke();
       pixelIcon('boss:crown', 5, crownGlyph, px + 11, top - 14); pixelIcon('boss:crown', 5, crownGlyph, px + pw - 11, top - 14);
       bar(Math.max(4, Math.min(284 - (pw - 40), cx - (pw - 40) / 2)), top - 9, pw - 40, 5, fh, f.max, 'hp', f);
     } else if (!dead) {                                                    // a dark plaque with a gilt edge behind the name and its bar
-      const pw = Math.max(54, ctx.measureText(label).width + 12), px = Math.max(2, Math.min(286 - pw, cx - pw / 2));
+      const pw = Math.max(54, tw + markW + 12), px = Math.max(2, Math.min(286 - pw, cx - pw / 2));
       chamfer(px, top - 24, pw, 22, 3); ctx.fillStyle = 'rgba(14,10,16,0.62)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,170,80,0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
       bar(Math.max(4, Math.min(236, cx - 24)), top - 9, 48, 5, fh, f.max, 'hp', f);
       const el = cls === 'warlock' && weakOf(f);                          // a Warlock reads its weakness: the element's sign by its name
       if (el) { const ix = px - 7, iy = top - 13; chamfer(ix - 6, iy - 7, 13, 14, 2); ctx.fillStyle = 'rgba(14,10,16,0.85)'; ctx.fill(); ctx.strokeStyle = EL_COL[el]; ctx.lineWidth = 0.8; ctx.stroke(); elSign(el, ix, iy); }
     }
     if (f.vet && !dead) {                                                  // a veteran: its name in white, then a blood-red V
-      const pre = foeLabel(f) + (f.items.length ? '*' : '') + ' ', post = label.slice(pre.length + 1), x0 = cx - half, xv = x0 + ctx.measureText(pre).width;
+      const pre = foeLabel(f) + (f.items.length ? '*' : '') + ' ', xv = x0 + ctx.measureText(pre).width;
       ctx.textAlign = 'left';
       outlinedText(pre, x0, top - 12, '#fff');
       outlinedText('V', xv, top - 12, '#ff5040');
-      if (post) outlinedText(post, xv + ctx.measureText('V').width, top - 12, '#fff');
       ctx.textAlign = 'center';
-    } else outlinedText(label, cx, top - 12, dead ? '#777' : f.boss ? '#ffd870' : '#fff');
+    } else outlinedText(label, x0 + tw / 2, top - 12, dead ? '#777' : f.boss ? '#ffd870' : '#fff');
+    marks.forEach((m, i) => statusSign(m, Math.round(x0 + tw + 3 + i * 12 + 5), top - 16));
   }
   ctx.textAlign = 'left';
   if (boss && !F && !over) bossTitle(now);                                 // (his name on a banderole as his fight opens)
@@ -8214,6 +8217,7 @@ function lootSide(it, slot, ax, y, label, right) {
     ctx.fillText('no enchantment', ax, y + 73);
   }
   ctx.textAlign = align; ctx.font = textFont(12); ctx.fillStyle = col;
+  if (ctx.measureText(it.name).width > 100) ctx.font = textFont(ctx.measureText(it.name).width > 118 ? 10 : 11);   // (a long name, a staff's 'of Embers', set smaller before it is cut)
   ctx.fillText(fitText(it.name, 100), ax, y + 93);
 }
 function drawVerdict(v, x, y, r) { pixelIcon('verdict:' + v, r, g => verdictGlyph(g, v), x, y); }
@@ -10822,6 +10826,15 @@ function rankLine(id, t) {
 // a tiny pixel sign of an element (2 units a pixel): a flame, a snowflake, a bolt, a drop, a mountain, a gust
 const EL_SIGN = {flame: ['..#..', '.##..', '.###.', '##.##', '.###.'], frost: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], lightning: ['...##', '..##.', '.####', '.##..', '##...'],
   water: ['..#..', '.###.', '#####', '##.##', '.###.'], earth: ['.....', '..#..', '.###.', '####.', '#####'], wind: ['####.', '....#', '.###.', '.....', '###..']};
+// (2026-11-29 polish) what is on an enemy, as a sign after its name: burning, chilled, soaked (the elements' own signs),
+// frozen (an ice crystal) and off balance (a gold target)
+const STATUS_SIGN = {burn: ['flame', EL_COL.flame], chill: ['frost', EL_COL.frost], soak: ['water', EL_COL.water],
+  ice: [['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..'], '#e8f8ff'], off: [['.###.', '#...#', '#.#.#', '#...#', '.###.'], '#f0c048']};   // (off balance: a target, your next hit on it can't miss)
+function statusSign(m, x, y) {
+  const [rows, col] = STATUS_SIGN[m], R = typeof rows === 'string' ? EL_SIGN[rows] : rows;
+  ctx.fillStyle = 'rgba(6,4,8,0.75)'; ctx.fillRect(x - 6, y - 6, 12, 12);
+  ctx.fillStyle = col; R.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') ctx.fillRect(x - 5 + i * 2, y - 5 + j * 2, 2, 2); }));
+}
 function elSign(el, x, y) { ctx.fillStyle = EL_COL[el]; EL_SIGN[el].forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') ctx.fillRect(x - 5 + i * 2, y - 5 + j * 2, 2, 2); })); }
 // a book (or a kit of arrows) as a little pixel picture: its cover, its clasp; the rank shows in the clasp's metal.
 // A Warlock's spellbook wears its element: Fire is bound in red with a flame on it, Frost in blue-grey with a snowflake,
