@@ -8102,7 +8102,9 @@ function paintRow(b) {
   ctx.fillStyle = off ? '#7a7480' : '#f0e8d8';
   ctx.fillText(fitText(b.text, textW), lx, b.note ? b.y + (big ? 17 : 14) : b.y + b.h / 2 + 5);
   if (b.note) {
-    ctx.font = textFont(big ? 12 : 11, 400);
+    let nf = big ? 12 : 11;
+    ctx.font = textFont(nf, 400);
+    while (nf > 9.5 && ctx.measureText(b.note).width > textW) ctx.font = textFont(nf -= 0.5, 400);   // (2026-11-29 polish: smaller before it is cut)
     ctx.fillStyle = off ? '#5e5864' : b.armed ? '#ffd36a' : '#aa9e8a';
     ctx.fillText(fitText(b.note, textW), lx, b.y + b.h - (big ? 9 : 6));
   }
