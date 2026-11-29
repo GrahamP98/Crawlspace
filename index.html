@@ -8250,7 +8250,10 @@ function paintLogLine(b) {
     ctx.beginPath(); ctx.moveTo(b.x + b.w - 18, b.y + 8 + k * 5); ctx.lineTo(b.x + b.w - 8, b.y + 8 + k * 5); ctx.stroke();
   }
   const s = shownLogEntry();
-  if (!s) return;
+  if (!s || !String(s.entry.text || '').trim()) {                          // (2026-11-29 polish) nothing to say: a faint gilt flourish, not a blank slab
+    const dv = dividerOrn(Math.round(Math.min(150, b.w - 70))); drawOrn(dv, Math.round(b.x + (b.w - 26) / 2 - dv.width / 2), Math.round(b.y + b.h / 2 - 4), false, 1, 0.4);
+    return;
+  }
   const dots = s.n > 1 ? Math.min(6, s.n) : 0;                              // which entry of the report this is
   for (let k = 0; k < dots; k++) {
     ctx.fillStyle = k === Math.min(s.i, 5) ? '#fc3' : '#4a4452';
