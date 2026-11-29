@@ -32,6 +32,10 @@ Everything a run makes goes to `%LOCALAPPDATA%\CrawlspaceSim`, outside OneDrive:
 |---|---|
 | `Tr11_survive` | Expert (v3) bot: Second Wind and Vitality first, then Attack. The best strategy found on 2026-11-20; with `Tr03_tank` it is the "elite player" |
 | `Tr03_tank` | Expert (v3) bot: Vitality, Second Wind, Antidote; Fortitude gear |
+| `WTr_elite` | Warlock, trained on 2026-11-29 (the "elite Warlock"): Second Wind and Vitality first; keeps Fire, Frost and Earth books; drinks between fights below 70% health and buys up to 4 potions. Won 27.3% over 900 games |
+| `W_survive`, `W_atk`, `W_avg` | Warlock: Second Wind and Vitality first / Attack first / Attack first with a quicker, sloppier look-ahead (`samples` 10) |
+| `W_spells` | Warlock valuing Frost, Lightning and Fire books |
+| `R_survive`, `R_atk`, `R_avg` | Ranger: the same three |
 | `A_atk` | Attack and Executioner first, fights everything |
 | `B_tank` | Vitality, Second Wind, Antidote; Fortitude gear |
 | `C_crit` | Focus and Executioner; prefers Swift and Balanced |
@@ -73,4 +77,6 @@ After every tap it checks: no uncaught error and nothing fails to draw; health, 
 
 Results go to `res\<Label>\fuzz-<w>.json`, one record per run: `viol` lists every broken rule with the first time it happened (the phase, floor and the last taps before it), and `econ` the most coins any one kind of tap gave. On 2026-11-22: 60 runs, 14,515 taps, nothing broken.
 
-The bot also records what it chose in the situations a good player answers a certain way (`tac` in each run, `situation:choice` -> turns): an enemy Off balance, a big move or Crushing Blow shown, Paw the ground, Shaken, a Snatch, and swings at a guarding, bracing or flitting enemy.
+The bot also records what it chose in the situations a good player answers a certain way (`tac` in each run, `situation:choice` -> turns): an enemy Off balance, a big move or Crushing Blow shown, Paw the ground, Shaken, a Snatch, and swings at a guarding, bracing or flitting enemy. A Warlock's turns add his own (`situation:took` when he took the chance): a reaction set up for him (`soakedLightning`, `soakedFrost`, `chilledFire`, `icedEarth`, `burningWind`), a streak one cast from its finisher (`streak2`), his Charges full, an enemy weak to one of his spells (`weakAvail`), and any spell cast at an enemy immune to it (`immuneCast`). On 2026-11-29 the trained Warlock took a Shatter 72% of the time it could, a Deep Freeze 67%, a Conduct 63% and a Thermal Shock 61%.
+
+A Warlock plans one turn ahead: a streak's finisher is played out when his cast sets it off, and what a new setup (a soak, a chill, a freeze, a Charge, a streak one cast short) leaves for his next turn is credited at `setupKeep` (default 0.7), the chance he follows it up.

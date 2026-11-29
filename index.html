@@ -10429,7 +10429,7 @@ function buyNow(it) {
     bagSlots++;
     msg.textContent = `Bought the ${it.name}. You can now carry ${bagSlots} scrolls.`;
   } else {
-    worn[it.slot] = {name: it.name, power: it.power, tier: it.tier, ...(it.wt ? {wt: it.wt} : {})};
+    worn[it.slot] = {name: it.name, power: it.power, tier: it.tier, ...(it.wt ? {wt: it.wt} : {}), ...(it.el ? {el: it.el} : {})};   // (a staff keeps the element it is bound to)
     refreshMax();
     msg.textContent = `Bought and equipped ${it.name}.` + (old ? ` Your ${itemName(old)} sold for ${coinWord(refund)}.` : '');
   }

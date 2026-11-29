@@ -488,11 +488,32 @@
     if (!best) best = opts[0];
     const A = ST.acts || (ST.acts = {});
     A[best.kind] = (A[best.kind] || 0) + 1;
+    if (cls === 'warlock' && typeof BOLTS !== 'undefined') wTally(live, best);
     if (best.kind === 'potion') { ST.potFight++; return drinkPotion(); }
     ST.turns++;
     if (best.t) target = best.t;
     armed = null;
     act(best.kind);
+  }
+  // a Warlock's chances, and whether he took them (ST.tac 'situation:took' or 'situation:<what he did instead>'): a
+  // reaction set up for him, a streak one cast from its finisher, his Charges full, an enemy weak to a spell he has, a
+  // big move coming; and any spell cast at an enemy immune to it ('immuneCast:finisher' when it set a streak off)
+  function wTally(live, best) {
+    const T = ST.tac || (ST.tac = {}), has = id => classBar.includes(id), reach = live.filter(f => reachable(f)), t = best.t, k = best.kind;
+    const add = (sit, took) => { const key = sit + ':' + (took ? 'took' : k); T[key] = (T[key] || 0) + 1; };
+    const others = f => reach.some(o => o !== f && o.hp > 0);
+    if (has('lightning') && reach.some(f => f.soak > 0 && others(f) && !immuneB(f, 'lightning'))) add('soakedLightning', k === 'lightning' && t && t.soak > 0);
+    if (has('frost') && reach.some(f => f.soak > 0 && !f.stunned && !f.stunProof && !immuneB(f, 'frost'))) add('soakedFrost', k === 'frost' && t && t.soak > 0);
+    if (has('flame') && reach.some(f => f.chill > 0 && !immuneB(f, 'flame'))) add('chilledFire', k === 'flame' && t && t.chill > 0);
+    if (has('earth') && reach.some(f => isFrozen(f))) add('icedEarth', k === 'earth' && t && isFrozen(t));
+    if (has('wind') && reach.some(f => f.burn > 0 && reach.some(o => o !== f && !(o.burn > 0) && canBurnB(o)))) add('burningWind', k === 'wind' && t && t.burn > 0);
+    if (streak.n === STREAK.need - 1 && has(streak.el)) add('streak2', k === streak.el);
+    if (charges >= ELEM.chargeMax && reach.some(f => BOLTS.some(el => has(el) && !immuneB(f, el)))) add('chargesFull', BOLTS.includes(k));   // (with an element that can hurt something)
+    if (reach.some(f => BOLTS.some(el => has(el) && weakOf(f) === el && !immuneB(f, el)))) add('weakAvail', t && BOLTS.includes(k) && weakOf(t) === k);
+    const big = live.find(f => !f.stunned && f.next && MOVES[f.next] && MOVES[f.next].big);
+    if (big) add(big.next === 'crush' ? 'crushing' : 'bigMove', false);
+    if (t && BOLTS.includes(k) && immuneB(t, k)) add('immuneCast', false), T['immuneCast:' + (streak.el === k && streak.n === STREAK.need - 1 ? 'finisher' : 'waste')] = (T['immuneCast:' + (streak.el === k && streak.n === STREAK.need - 1 ? 'finisher' : 'waste')] || 0) + 1;
+    add('all', false);
   }
   // play one class option out once; returns its cost in HP
   function classPlayOut(opt, live) {
@@ -563,11 +584,11 @@
       }
       if (k === 'strike' && landed && charges < ELEM.chargeMax && BOLTS.some(has)) setupDmg += ELEM.charge * hitOn(t, 0.75);   // a Charge stored
       if (landed && sh.hp > 0) {
-        if (k === 'water') {                                               // soaked: Conduct and Deep Freeze next turn
+        if (k === 'water' && !(t.soak > 0)) {                              // soaked: Conduct and Deep Freeze next turn (not again: it is already set up)
           if (has('lightning') && others.length) setupDmg += others.length * ((SPELL.lightning.conduct || SPELL.lightning.jump) - spellOfB('lightning').chance * SPELL.lightning.jump) * hitOn(t, SPELL.lightning.share);
           if (has('frost') && !t.stunProof && !immuneB(t, 'frost')) setupHp += (1 - spellOfB('frost').freeze) * blowB(t);
         }
-        if (k === 'frost' && has('flame') && canBurnB(t)) setupDmg += ELEM.shock * hitOn(t, SPELL.flame.share) * 0.5;   // chilled: a Thermal Shock
+        if (k === 'frost' && !(t.chill > 0) && has('flame') && canBurnB(t)) setupDmg += ELEM.shock * hitOn(t, SPELL.flame.share) * 0.5;   // chilled: a Thermal Shock (not again)
         if (k === 'frost' && sh.froze && has('earth')) setupDmg += ELEM.shatter * hitOn(t, SPELL.earth.share, true);    // frozen: a Shatter
       }
       if (setupDmg > 0) { const o = sh && sh.hp > 0 ? sh : [...st.values()].find(v => v.hp > 0); if (o) o.hp -= setupDmg * SETUP_KEEP; }
@@ -587,7 +608,8 @@
         if (!(caught && !f.boss) && !(smokeOn && R() < SHOT.smoke.miss) && !(s.gust && !M.big && R() < SPELL.wind.miss)) {
           const cry = crierAlive() && !f.cry ? WARCRY_BONUS : 0;
           let d = blowAt(f, caught ? 0.5 : 1, move, cry);
-          if (wardLeft > 0) { const soak = Math.min(wardLeft, d); wardLeft -= soak; d -= soak; }
+          if (wardLeft > 0) { const soak = Math.min(wardLeft, d); wardLeft -= soak; d -= soak;
+            if (wardLeft <= 0 && SPELL.ward.bite) s.hp -= SPELL.ward.bite[rankOf('ward')]; }   // (the ward breaks: its shards bite the breaker)
           if (d > 0) {
             hp -= d; cost += d;
             if (f.drain) s.hp = Math.min(f.max, s.hp + Math.round(d * f.drain * purityKeep()));
