@@ -10804,7 +10804,7 @@ function manaGem(gx, gy, text, s = 1) {
   lz(6 * s); ctx.fillStyle = '#070508'; ctx.fill();
   lz(5 * s); ctx.fillStyle = '#4a54c8'; ctx.fill();
   ctx.fillStyle = '#aab4ff'; ctx.fillRect(gx - 2 * s, gy - 4 * s, 2 * s, 2 * s);
-  centerText(text, gx, gy + 3.5 * s, textFont(9 * s, 700), '#ffffff');
+  centerText(text, gx, gy + (text.length > 1 ? 3 : 3.5) * s, textFont((text.length > 1 ? 7.6 : 9) * s, 700), '#ffffff');   // ('+2' a little smaller, to sit inside)
 }
 const rgbaOf = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 function bookCardBody() {
