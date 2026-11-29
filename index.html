@@ -9608,6 +9608,11 @@ function paintVictory(x, y, w, h) {
   ctx.translate(x + w / 2 - fx * s, y - top * s);
   ctx.scale(s, s);
   ART.drawFight(ctx, {room: ['throne', 3], hero: heroLook(), foes: [{f: VICTORY_KING, x: kx, y: ky, s: FOE_SCALE[1], fall: 1, gone: false}], ring: null, t});
+  ctx.globalCompositeOperation = 'lighter';                                // (2026-11-29 polish) torchlight pooled on the fallen King, so he reads in the dark
+  const fl = 0.92 + 0.08 * Math.sin(t * 7.3);
+  ctx.drawImage(window.CLASSART.soft('255,160,80', 0.26 * fl), kx - 82, ky - 76, 150, 84);
+  ctx.drawImage(window.CLASSART.soft('255,214,150', 0.14 * fl), kx - 44, ky - 64, 80, 46);
+  ctx.globalCompositeOperation = 'source-over';
   ctx.restore();
   chamfer(x, y, w, h, 6); ctx.strokeStyle = '#060508'; ctx.lineWidth = 3; ctx.stroke();
   ctx.strokeStyle = '#c89a4a'; ctx.lineWidth = 1.2; ctx.stroke();
