@@ -24,6 +24,8 @@ Everything a run makes goes to `%LOCALAPPDATA%\CrawlspaceSim`, outside OneDrive:
 - `foes.ps1`: each enemy kind on each floor, every policy pooled: fights per run, what one of its blows does (in HP and as a share of max HP, misses counted as 0), what a whole fight with it costs, and how many runs it ended. The bot records these in each run's `foe` field (`"Orc@2"`: blows, HP lost, share of max HP, fights, share of max HP those fights cost).
 - `policies\`: one JSON file per playstyle.
 - `fuzz.js` and `fuzz.ps1`: the bug fuzzer (see below). `worker.ps1` takes `-Script fuzz.js -Var __FUZZ` to run it instead of the bot.
+- `rules.js`: rule checks for the bots and the fuzzer (see Rule checks below). `batch.ps1 -Rules` and `fuzz.ps1 -Rules` load it ahead of the script (`worker.ps1 -Extra rules.js`).
+- `violations.py`, `balance.py`, `tactics.py`: read a batch: the broken rules and the Ogre King's freezes; the balance picture by policy; a Warlock's chances and how often he took them. They need Python 3.
 - `patches\package-B.txt`: the optional Ogre King change from the 2026-11-13 study. It is not applied to the game.
 
 ## Policies
@@ -51,6 +53,8 @@ Everything a run makes goes to `%LOCALAPPDATA%\CrawlspaceSim`, outside OneDrive:
 | `rush` | Heads for the stairs as soon as it knows where they are |
 | `X_pfskip` | Pathfinder, skipping known dangerous groups |
 | `X_redraw`, `X_sw`, `X_scum`, `X_gated` | Exploits: redraw for Attack, take Second Wind early, flee-scout, explore only while healthy |
+| `XW_freezelock`, `XW_redraw`, `XW_scum`, `XW_gated` | Warlock exploits, built on `WTr_elite`: keep Water and Frost and value the Deep Freeze fully (freeze the Ogre King every other turn), redraw perk cards, flee-scout, explore only while healthy |
+| `XK_flame`, `XK_frost`, `XK_lightning`, `XK_water`, `XK_earth`, `XK_wind` | `WTr_elite` that keeps one element whenever it finds it (the other books by the bot's own ratings): how strong each spell is with good play |
 | `neutral` | Values every perk the same. With a head-start patch, it shows how much one perk is worth on its own |
 | `nomni` | `neutral`, but it knows where every enemy is: the most map information can be worth |
 
@@ -65,9 +69,24 @@ On 2026-11-13, with no head start the bot won 7.7%. With a head start: Attack 24
 
 The win-rate target is 7.5–10%.
 
+## Rule checks
+
+`rules.js` checks the game's rules after every bot step (`batch.ps1 -Rules`) or fuzz tap (`fuzz.ps1 -Rules`): the Warlock's Charges, streak and ward, your burn, chill and stun from elemental enemies, his bar (Strike and the Bone Ward always on it, no duplicates, at most five), once-only and elemental perks (an elemental perk dealt only for an element on the bar), bound staffs (and a staff named for an element that has lost it), elemental enemies (only in a Warlock's run, from floor 3, a Burning one never burning, a Frostbound one never chilled or frozen), the ranges of every enemy's chill, soak and burn, and that no log line, spell card, button or perk text reads "undefined", "NaN" or "[object ...]". Each run records what broke in `viol` (with the first time it happened) and, for the bots, the Ogre King's turns and how many of his moves a freeze cost him (`king`). Each bot run also records a Warlock's bound staff (`staffEl`), the elemental enemies it met (`elemMet`) and any in the fight when it died (`deathAsp`).
+
+```powershell
+.atch.ps1 -Pols WTr_elite -W 4 -N 150 -Rules -Label hunt1            # the elite Warlock, rules checked
+.atch.ps1 -Pols XW_freezelock,XW_gated,XW_redraw,XW_scum -W 2 -N 150 -Rules -Label hunt2   # exploit probes
+.uzz.ps1 -W 12 -N 8 -Cls warlock -Rules -Label fzw                   # the fuzzer, Warlock runs only
+python violations.py hunt1
+python balance.py hunt1
+python tactics.py hunt1
+```
+
+**The Warlock hunt, 2026-11-29.** About 3,000 bot games with the rules checked (the elite Warlock, the average Warlock bots, the exploit probes and the keep-one-element policies) and 96 fuzz runs (32,426 taps, drawing on): nothing broken, no errors, no stuck runs. Reading the code found one bug, since fixed: a bound staff bought from a merchant lost its element (the rule `staff named for an element but not bound to it` now guards it). Balance: the elite Warlock won 26-27% and the average Warlock bots about 17%. With one element kept: Fire 26.5%, Water 23.5%, Earth 22%, Frost 21%, Lightning 20%, Wind 16.5%. Elemental enemies: about 4 a run, in the fight in about 1 death in 5. No exploit beat normal play: the freeze lock cost the Ogre King twice as many moves (12.6% of his turns) but won no more (25.0% against 26.2%); redrawing 14.7%; flee-scouting 18.0%; exploring only while healthy 30.0% (within the noise of 150 runs).
+
 ## Bug fuzzer
 
-The bots press only sensible buttons and switch drawing off, so they can't find drawing crashes or odd taps. The fuzzer plays like a careless player instead: it taps random buttons, map spots and enemies through the same path as a real tap, with the game drawing normally and its clock running 6x faster. Each new run is a class picked at random (Knight, Warlock or Ranger; `cls` in the options fixes one). Some runs start on a later floor with random gear and enchantments, some resume the last saved run through Continue, and some taps are doubled or made while a turn is still playing out.
+The bots press only sensible buttons and switch drawing off, so they can't find drawing crashes or odd taps. The fuzzer plays like a careless player instead: it taps random buttons, map spots and enemies through the same path as a real tap, with the game drawing normally and its clock running 6x faster. Each new run is a class picked at random (Knight, Warlock or Ranger; `cls` in the options, or `fuzz.ps1 -Cls`, fixes one). A Warlock that starts on a later floor (and half the others) is given three spells, maybe some elemental perks and a bound staff, so the deep floors see his spells too. Some runs start on a later floor with random gear and enchantments, some resume the last saved run through Continue, and some taps are doubled or made while a turn is still playing out.
 
 After every tap it checks: no uncaught error and nothing fails to draw; health, max health, coins, potions, XP, level and floor are real numbers; health never above max (or at 0 while alive); coins never below 0; potions within the bag; you never stand in a wall; no enemy above its max health; no fight with every enemy down; gear tiers valid; a double tap never pays out twice. Now and then it saves the run and restores it, and the run must come back exactly the same. 400 taps in a row that change nothing count as a soft lock.
 

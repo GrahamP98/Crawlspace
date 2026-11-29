@@ -79,6 +79,13 @@
     await sleep(300);
     if (!title.hidden) V('start', 'still on the title after Play/Continue');
     if (how === 'new' && Math.random() < O.deep) deep = deepStart();
+    if (how === 'new' && cls === 'warlock' && (deep || Math.random() < 0.5)) {   // a Warlock with spells, maybe elemental perks and a bound staff
+      delete worn.shield;
+      for (const id of OPTIONS.warlock.filter(i => i !== 'ward').sort(() => Math.random() - 0.5).slice(0, 3)) learnBook({id, t: Math.floor(Math.random() * 3)});
+      for (const id of Object.keys(PERKS)) if (PERKS[id].el && classBar.includes(PERKS[id].el) && Math.random() < 0.4) perks[id] = 1;
+      if (worn.weapon && Math.random() < 0.5) { const el = pick(BOLTS); worn.weapon = {...worn.weapon, el, name: worn.weapon.name + ' of ' + STAFF_OF[el]}; }
+      refreshMax(); draw();
+    }
     const strip = s => JSON.stringify(s, (k, v) => (k === 'rasters' || k === '_art' || k === 'elapsed' || k === 'bornAt' || k === 'fellAt') ? undefined : v);
 
     let step = 0;
@@ -130,6 +137,7 @@
       for (const k of Object.keys(worn)) if (worn[k] && !(worn[k].tier >= 0 && worn[k].tier <= 2 && Number.isFinite(worn[k].power))) V('bad gear', k + ' ' + JSON.stringify(worn[k]));
       if ((phase === 'fight' || phase === 'choice') && !(foes || []).some(f => f.hp > 0) && !turnBusy() && !over) V('fight with no enemy standing', phase);
       while (errs.length) V('uncaught error', errs.shift());
+      if (window.__simRules) try { window.__simRules(V, null); } catch (e) { V('rules throw', (e && e.stack) || e); }   // (rules.js, with -Rules)
       // the save: what is saved must come back exactly (as when the game is closed and opened again)
       if (title.hidden && !over && !turnBusy() && Math.random() < O.roundtrip) {
         try {

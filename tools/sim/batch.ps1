@@ -1,10 +1,11 @@
 # Run a batch of bot games: for each policy, W workers (each its own headless Edge) x N runs.
 #   .\batch.ps1 -Pols A_atk,E_scout -W 2 -N 300 -Label mytest            (policies\<name>.json)
 #   .\batch.ps1 -Pols A_atk -Patch package-B -Label withB                  (patches\<name>.txt, join several with +)
+#   .\batch.ps1 -Pols WTr_elite -W 4 -N 150 -Rules -Label hunt1            (rules.js checked after every step: python violations.py hunt1)
 # A patch file holds literal "find ==> replace" lines applied to a copy of index.html; the real file is never changed.
 # Keep W x (number of policies) at 12 or fewer: with more, some workers' results get lost.
 # Then read the results with:  .\report.ps1 -Label mytest [-Detail]
-param([string[]]$Pols = @('smart'), [int]$W = 2, [int]$N = 250, [string]$Patch = '', [string]$Label = 'base', [int]$PortBase = 9500)
+param([string[]]$Pols = @('smart'), [int]$W = 2, [int]$N = 250, [string]$Patch = '', [string]$Label = 'base', [int]$PortBase = 9500, [switch]$Rules)
 $ErrorActionPreference = 'Stop'
 $S = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Resolve-Path (Join-Path $S '..\..')
@@ -30,8 +31,10 @@ foreach ($pol in $Pols) {
   for ($wi = 0; $wi -lt $W; $wi++) {
     $port++
     $out = Join-Path $rdir "$pol-$wi.json"
-    $procs += Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$S\worker.ps1",
+    $wa = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$S\worker.ps1",
       '-Port', $port, '-N', $N, '-PolFile', "$S\policies\$pol.json", '-Game', $url, '-Out', $out, '-Tag', $pol)
+    if ($Rules) { $wa += @('-Extra', 'rules.js') }
+    $procs += Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList $wa
   }
 }
 $procs | Wait-Process -Timeout 3000

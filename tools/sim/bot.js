@@ -97,10 +97,14 @@
     const segOf = e => `${floor + 1}${e.boss ? 'B' : openNbrs(map.map(r => [...r]), e.x, e.y).some(([a, b]) => map[b][a] === 'D') ? 'G' : e.hard ? 'F' : 'N'}`;
     let seg = null, segTaken = 0, segMax = 1, segGold = 0;
     let n = 0, lastHp = p.hp;
+    // (rules.js, when a launcher loads it with -Rules: the game's rules checked after every step; see ST.viol)
+    const VV = (kind, m) => { const V = ST.viol || (ST.viol = {}), v = V[kind] || (V[kind] = {n: 0}); v.n++;
+      if (!v.first) v.first = {msg: String(m).slice(0, 300), floor: floor + 1, phase, cls: typeof cls === 'string' ? cls : 'knight', log: msg.textContent.slice(-240)}; };
     while (!over && n < 30000) {
       n++;
       step();
-      if (current && !seg) { seg = segOf(current); segTaken = run.taken; segMax = p.max; segGold = run.gold; fightNames = [...new Set((current.group || []).map(f => f.name))]; }
+      if (window.__simRules) try { window.__simRules(VV, ST); } catch (e) { VV('rules throw', String((e && e.stack) || e)); }
+      if (current && !seg) { seg = segOf(current); segTaken = run.taken; segMax = p.max; segGold = run.gold; fightNames = [...new Set((current.group || []).map(f => f.name))]; ST.elemMet = (ST.elemMet || 0) + (current.group || []).filter(f => f.aspect).length; }
       else if (seg && (!current || over)) {
         const s = ST.segs[seg] || (ST.segs[seg] = [0, 0, 0]);
         s[0]++; s[1] += (run.taken - segTaken) / segMax; s[2] += run.gold - segGold;
@@ -122,7 +126,10 @@
       potFight: ST.potFight, potExplore: ST.potExplore, bought: ST.bought, enchBought: ST.enchBought, sold: ST.sold, redraws: ST.redraws,
       arrive: ST.arrive, hpLost: ST.hpLostFloor, coinsEnd: ST.coinsEnd, skipped: ST.skipped, maxPotions, sw: secondWinds,
       segs: ST.segs, deathSeg: ST.deathSeg, foe: ST.foe, spent: ST.bought.length, camp: ST.camp || null, tac: ST.tac || {},
-      cls: typeof cls === 'string' ? cls : 'knight', bar: typeof classBar !== 'undefined' ? classBar.slice() : [], ranks: typeof ranks !== 'undefined' ? {...ranks} : {}, acts: ST.acts || {}
+      cls: typeof cls === 'string' ? cls : 'knight', bar: typeof classBar !== 'undefined' ? classBar.slice() : [], ranks: typeof ranks !== 'undefined' ? {...ranks} : {}, acts: ST.acts || {},
+      // (a Warlock's bound staff, the elemental enemies met and any in the fight at death; with -Rules, the broken rules and the Ogre King's freezes)
+      staffEl: worn.weapon && worn.weapon.el || null, elemMet: ST.elemMet || 0, deathAsp: !runSummary.won && current ? (current.group || []).filter(f => f.aspect).map(f => f.name + ':' + f.aspect) : [],
+      viol: ST.viol || {}, king: {frozen: ST.kingFrozen || 0, turns: ST.kingTurns || 0}
     };
   }
   function arrive() { ST.arrive[floor] = [p.hp, p.max, potions, level, coins, defense(), power('weapon'), power('shield')]; }
