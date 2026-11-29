@@ -227,7 +227,7 @@
     const now = atk.reduce((a, f) => a + foeAvg(f, true), 0), avg = atk.reduce((a, f) => a + foeAvg(f, false), 0);
     const stunSaved = atk.reduce((a, f) => a + (f.stunProof ? 0 : (1 - FOE_MISS) * s * foeAvg(f, false)), 0);
     const bash = perkN('shieldbash') && target ? Math.min(bashDmg(), target.hp) / Math.max(1, myAvg(target)) * avg : 0;
-    const regen = live.reduce((a, f) => a + (f.regen && !(f.burn > 0) ? Math.min(f.regen, f.max - f.hp) : 0), 0);
+    const regen = live.reduce((a, f) => a + (f.regen && !(f.burn > 0) && f.aspect !== 'burning' ? Math.min(f.regen, f.max - f.hp) : 0), 0);
     const thornsLost = enchSum('thorns') * atk.reduce((a, f) => a + (1 - FOE_MISS), 0);
     const extra = avg + (poison ? poisonDmg() : 0) + (target ? (regen + thornsLost) / Math.max(1, myAvg(target)) * avg : 0);
     return now * (1 - bm) + stunSaved + bash > extra * 1.15;
@@ -304,7 +304,7 @@
     //  a Wraith's drain heals it by a share of what it hits you for)
     const thornsEach = enchSum('thorns') * (1 - missMe());
     const eff = s => { const f = s.f;
-      const regen = f.regen && !(f.burn > 0) && !enchSum('flaming') ? f.regen * 0.8 : 0;
+      const regen = f.regen && !(f.burn > 0) && f.aspect !== 'burning' && !enchSum('flaming') ? f.regen * 0.8 : 0;
       const drain = f.drain ? per(s) * f.drain * purityKeep() : 0;
       return Math.max(2, myAvg(f, false) - regen - drain + thornsEach); };
     const hpOf = s => s.hp + (s.f.reassemble && !s.f.rose ? s.f.max * REASSEMBLE_HP * REASSEMBLE_CHANCE : 0) + (s.f.split ? 14 * 2 * 0.8 : 0);
@@ -353,7 +353,7 @@
       if (f.burn > 0 || s.burnNow) { s.hp -= f.burnDmg || s.burnNow; if (s.hp <= 0) continue; }
       if (f.stunned) continue;
       const move = f.next || 'attack', M = MOVES[move] || MOVES.attack;
-      if (move === 'lick' && !(f.burn > 0)) s.hp = Math.min(f.max, s.hp + f.regen * LICK_REGENS);
+      if (move === 'lick' && !(f.burn > 0) && f.aspect !== 'burning') s.hp = Math.min(f.max, s.hp + f.regen * LICK_REGENS);
       if (move === 'feast') s.hp = Math.min(f.max, s.hp + FEAST_HEAL);
       if (move === 'roar') st.set({k: 'servant'}, {f: types.find(t => t.name === 'Goblin'), hp: 40, fresh: true});
       if (!M.hit) continue;
@@ -427,8 +427,13 @@
   // catching a melee blow, smoke making blows miss, pins and freezes costing an enemy its move), then what the rest of the fight should
   // cost from there. pol.actVal says what each learnable action is worth when a spellbook or kit turns up
   const isClass = () => typeof cls === 'string' && cls !== 'knight';
-  const ACT_VAL = Object.assign({flame: 7, frost: 6.5, lightning: 6.8, water: 6.4, earth: 6.9, wind: 6.2, ward: 8, fire: 6, pin: 7, aim: 9, volley: 6, snare: 7, smoke: 6}, P.actVal || {});
+  const ACT_VAL = Object.assign({flame: 7, frost: 6.5, lightning: 6.8, water: 6.5, earth: 6.9, wind: 6.8, ward: 8,   // (2026-11-28: a bot keeping Wind won as often as one keeping Earth)
+    fire: 6, pin: 7, aim: 9, volley: 6, snare: 7, smoke: 6}, P.actVal || {});
   const SAMPLES_C = P.samples || 120;   // (fewer samples: a sloppier player)
+  const SETUP_KEEP = P.setupKeep ?? 0.7;  // (how much of a setup's worth a Warlock counts on: the chance he follows it up)
+  const immuneB = (f, el) => typeof immuneTo === 'function' && immuneTo(f, el);
+  const canBurnB = f => typeof canBurn !== 'function' || canBurn(f);
+  const spellOfB = id => typeof spellOf === 'function' ? spellOf(id) : SPELL[id];
   function classSwingAt(t, o, hp) {
     const evade = t.next === 'flit' ? (cls === 'ranger' ? RANGER.flit : FLIT_EVADE) : (t.evasion ?? PLAYER_MISS);
     const miss = o.sure || t.off ? 0 : Math.min(0.95, Math.max(0, evade + wMiss() + (t.dodge || 0) - (t.chill > 0 ? SPELL.frost.chill : 0)) * missKeep());
@@ -500,24 +505,26 @@
     };
     const single = share => { const sure = aimNext, x = aimNext === true ? SHOT.aim.mult : aimNext === 'sure' ? SHOT.smoke.mult : 1; aimNext = false; return classSwingAt(t, {arrow: true, share: share * x, sure}, st.get(t).hp); };
     // (an element: Focus, a weakness, a Thermal Shock or a Shatter, as the game reckons them)
-    const bolt = (share, pierce = false) => classSwingAt(t, {share: share * (typeof elemMult === 'function' ? elemMult(k, t) : 1), spell: true, pierce}, st.get(t).hp);
+    // (an immune enemy takes nothing: its multiplier is 0, which classSwingAt would read as 'no share given', a full hit)
+    const bolt = (share, pierce = false) => { const m = typeof elemMult === 'function' ? elemMult(k, t) : 1;
+      return m > 0 ? classSwingAt(t, {share: share * m, spell: true, pierce}, st.get(t).hp) : {dmg: 0, crit: false, hit: false}; };
     const combo = typeof comboOf === 'function' ? comboOf(k, t) : null;
     if (k === 'strike') { const s = bolt(SPELL.strike.share); if (s.hit) hitFoe(t, s.dmg, s.crit); }
-    else if (k === 'flame') { const s = bolt(SPELL.flame.share); if (s.hit) { hitFoe(t, s.dmg, s.crit); const sh = st.get(t); if (sh.hp > 0) sh.burn = Math.max(sh.burn, SPELL.flame.burn[rankOf('flame')]); } }
+    else if (k === 'flame') { const s = bolt(SPELL.flame.share); if (s.hit) { hitFoe(t, s.dmg, s.crit); const sh = st.get(t); if (sh.hp > 0 && canBurnB(t)) sh.burn = Math.max(sh.burn, SPELL.flame.burn[rankOf('flame')]); } }
     else if (k === 'frost') {
       const s = bolt(SPELL.frost.share);
       if (s.hit) { hitFoe(t, s.dmg, s.crit); const sh = st.get(t);
         if (combo === 'quench' && sh.hp > 0) { hitFoe(t, (t.burnDmg || 0) * (t.burn || 0), false); sh.burn = 0; }
-        if (sh.hp > 0) { sh.chill = true; if (!t.stunned && !t.stunProof && (combo === 'deepfreeze' || R() < SPELL.frost.freeze)) sh.stunned = true; } }
+        if (sh.hp > 0) { sh.chill = true; if (!t.stunned && !t.stunProof && (combo === 'deepfreeze' || R() < spellOfB('frost').freeze)) sh.stunned = sh.froze = true; } }
     } else if (k === 'lightning') {
       const s = bolt(SPELL.lightning.share);
-      if (s.hit) { hitFoe(t, s.dmg, s.crit); for (const f of reach) if (f !== t && st.get(f).hp > 0 && (combo === 'conduct' || R() < SPELL.lightning.chance)) hitFoe(f, Math.max(1, Math.round(s.dmg * SPELL.lightning.jump)), false); }
+      if (s.hit) { hitFoe(t, s.dmg, s.crit); for (const f of reach) if (f !== t && st.get(f).hp > 0 && !immuneB(f, 'lightning') && (combo === 'conduct' || R() < spellOfB('lightning').chance)) hitFoe(f, Math.max(1, Math.round(s.dmg * (combo === 'conduct' ? SPELL.lightning.conduct || SPELL.lightning.jump : SPELL.lightning.jump))), false); }
     } else if (k === 'water') { const s = bolt(SPELL.water.share); if (s.hit) hitFoe(t, s.dmg, s.crit); }
     else if (k === 'earth') { const s = bolt(SPELL.earth.share, true); if (s.hit) hitFoe(t, s.dmg, s.crit); }
     else if (k === 'wind') {
       const s = bolt(SPELL.wind.share);
       if (s.hit) { hitFoe(t, s.dmg, s.crit); const sh = st.get(t); if (sh.hp > 0) sh.gust = true;
-        if (combo === 'wildfire') for (const f of reach) { const o = st.get(f); if (f !== t && o.hp > 0) o.burn = Math.max(o.burn, t.burnDmg || 0); } }
+        if (combo === 'wildfire') for (const f of reach) { const o = st.get(f); if (f !== t && o.hp > 0 && canBurnB(f)) o.burn = Math.max(o.burn, t.burnDmg || 0); } }
     } else if (k === 'ward') wardLeft = SPELL.ward.soak[rankOf('ward')];
     else if (k === 'shoot') { const s = single(1); if (s.hit) hitFoe(t, s.dmg, s.crit); }
     else if (k === 'fire') { const s = single(SHOT.fire.share); if (s.hit) { hitFoe(t, s.dmg, s.crit); const sh = st.get(t); if (sh.hp > 0) { sh.burn = Math.max(sh.burn, SHOT.fire.burn[rankOf('fire')]); sh.fresh = true; } } }
@@ -528,6 +535,43 @@
     else if (k === 'smoke') { smokeOn = true; if (SHOT.smoke.sure && !aimNext) aimNext = 'sure'; }
     else if (k === 'potion') { hp = Math.min(p.max, hp + potionHeal()); cost -= Math.min(potionHeal(), p.max - p.hp) - potionHeal(); }
     hp += Math.min(Math.round(dealt * enchSum('vampiric')), p.max - hp); cost -= Math.round(dealt * enchSum('vampiric'));
+    // a Warlock plans ahead: a streak's finisher set off by this cast is played out now; what a setup leaves for his next
+    // turn is credited at SETUP_KEEP: damage it should add (taken off the enemies before the rest of the fight is
+    // reckoned) and blows it should save (taken off the cost)
+    let setupDmg = 0, setupHp = 0;
+    if (cls === 'warlock' && typeof BOLTS !== 'undefined' && t) {
+      const el = BOLTS.includes(k), sh = st.get(t), landed = sh && sh.hp < t.hp, alive = f => st.get(f) && st.get(f).hp > 0;
+      const others = reach.filter(f => f !== t && alive(f)), has = id => classBar.includes(id);
+      const blowB = f => afterArmor((f.dmg[0] + f.dmg[1]) / 2 + (f.bonus || 0), armorNow(), capMe()) * (1 - missMe());
+      const nextN = el ? (streak.el === k ? streak.n + 1 : 1) : streak.n;
+      if (el && nextN >= STREAK.need) {                                    // the finisher, now
+        const R0 = rankOf('flame');
+        for (const f of reach) {
+          const o = st.get(f); if (!o || o.hp <= 0) continue;
+          if (k === 'flame' && canBurnB(f)) o.burn = Math.max(o.burn, SPELL.flame.burn[R0]);
+          else if (k === 'wind') o.gust = true;
+          else if (k === 'lightning' && f !== t && !immuneB(f, 'lightning')) hitFoe(f, hitOn(f, SPELL.lightning.share * STREAK.storm), false);
+          else if (k === 'earth' && f !== t) hitFoe(f, hitOn(f, STREAK.quake, true), false);
+          else if (k === 'water' && has('lightning') && f !== t) setupDmg += hitOn(f, SPELL.lightning.share * SPELL.lightning.jump) * 0.6;
+          else if (k === 'frost') setupDmg += hitOn(f, 0.75) * SPELL.frost.chill;
+        }
+      } else if (el && nextN === STREAK.need - 1) {                        // one more of it sets the finisher off
+        const n = others.length + 1;
+        setupDmg += k === 'flame' ? SPELL.flame.burn[rankOf('flame')] * spellOfB('flame').turns * 0.6 * n : k === 'lightning' ? hitOn(t, SPELL.lightning.share * STREAK.storm) * others.length
+          : k === 'earth' ? hitOn(t, STREAK.quake, true) * others.length : k === 'water' ? hitOn(t, 0.3) * others.length : k === 'frost' ? hitOn(t, 0.75) * SPELL.frost.chill * n : 0;
+        if (k === 'wind') setupHp += reach.filter(alive).reduce((a, f) => a + blowB(f), 0) * spellOfB('wind').miss;
+      }
+      if (k === 'strike' && landed && charges < ELEM.chargeMax && BOLTS.some(has)) setupDmg += ELEM.charge * hitOn(t, 0.75);   // a Charge stored
+      if (landed && sh.hp > 0) {
+        if (k === 'water') {                                               // soaked: Conduct and Deep Freeze next turn
+          if (has('lightning') && others.length) setupDmg += others.length * ((SPELL.lightning.conduct || SPELL.lightning.jump) - spellOfB('lightning').chance * SPELL.lightning.jump) * hitOn(t, SPELL.lightning.share);
+          if (has('frost') && !t.stunProof && !immuneB(t, 'frost')) setupHp += (1 - spellOfB('frost').freeze) * blowB(t);
+        }
+        if (k === 'frost' && has('flame') && canBurnB(t)) setupDmg += ELEM.shock * hitOn(t, SPELL.flame.share) * 0.5;   // chilled: a Thermal Shock
+        if (k === 'frost' && sh.froze && has('earth')) setupDmg += ELEM.shatter * hitOn(t, SPELL.earth.share, true);    // frozen: a Shatter
+      }
+      if (setupDmg > 0) { const o = sh && sh.hp > 0 ? sh : [...st.values()].find(v => v.hp > 0); if (o) o.hp -= setupDmg * SETUP_KEEP; }
+    }
     // the enemies' turn, in order
     const crierAlive = () => [...st.values()].some(s => s.f.cry && s.hp > 0);
     for (const f of live) {
@@ -535,7 +579,7 @@
       if (s.burn) { s.hp -= s.burn; if (s.hp <= 0) continue; }
       if (s.stunned) continue;
       const move = f.next || 'attack', M = MOVES[move] || MOVES.attack;
-      if (move === 'lick' && !s.burn) s.hp = Math.min(f.max, s.hp + f.regen * LICK_REGENS);
+      if (move === 'lick' && !s.burn && f.aspect !== 'burning') s.hp = Math.min(f.max, s.hp + f.regen * LICK_REGENS);
       if (move === 'feast') s.hp = Math.min(f.max, s.hp + FEAST_HEAL);
       if (move === 'roar') st.set({k: 'servant'}, {f: types.find(x => x.name === 'Goblin'), hp: 40});
       if (M.hit) {
@@ -558,6 +602,7 @@
     }
     if (poison && k !== 'potion') { hp -= poisonDmg(); cost += poisonDmg() * poison; }
     if (hp <= 0) { if (secondWinds > 0) { cost += SW_COST; hp = Math.max(1, Math.round(p.max * SECOND_WIND_SHARE)); } else return cost + DEATH_COST; }
+    cost -= setupHp * SETUP_KEEP;
     const rest = Math.max(0, classRestCost([...st.values()], aimNext) - wardLeft), avail = healAvail() - (k === 'potion' ? potionHeal() : 0);
     const next = nextTurn([...st.values()]);
     if (potions - (k === 'potion' ? 1 : 0) > 0 && hp < next * 1.5) cost += (next * 1.5 - hp) * 2.5;
@@ -581,7 +626,7 @@
       return afterArmor(raw, armorNow(), capMe()) * (1 - missMe()) * (1 + FOE_CRIT * (FOE_CRIT_MULT - 1)) * (f.boss ? 1.12 : 1); };
     const thornsEach = enchSum('thorns') * (1 - missMe());
     const eff = s => { const f = s.f, base = myAvg(f, false) * (warlock ? wShare : 1 + RANGER.crit * (PLAYER_CRIT_MULT - 1) * 0.5);
-      const regen = f.regen && !s.burn && !wBurn && !enchSum('flaming') ? f.regen * 0.8 : 0;
+      const regen = f.regen && !s.burn && !wBurn && f.aspect !== 'burning' && !enchSum('flaming') ? f.regen * 0.8 : 0;
       const drain = f.drain ? per(s) * f.drain * purityKeep() : 0;
       return Math.max(2, base - regen - drain + thornsEach + (s.burn ? s.burn * 0.6 : wBurn)); };
     const hpOf = s => s.hp + (s.f.reassemble && !s.f.rose ? s.f.max * REASSEMBLE_HP * REASSEMBLE_CHANCE : 0) + (s.f.split ? 14 * 2 * 0.8 : 0);

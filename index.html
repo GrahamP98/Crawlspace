@@ -196,12 +196,12 @@
         <li><b>Wind</b>: <span data-g="windShare">60%</span> of a hit, and the enemy's next blow is <span data-g="windMiss">25%</span> more likely to miss (a big move like a Charge still lands).</li>
         <li><b>Bone Ward</b> (his from the start, at Poor): soaks up the next <span data-g="wardSoak">11/14/18</span> damage (by rank) from blows aimed at you. When it breaks, its shards hit whoever broke it for <span data-g="wardBite">4/6/8</span>. Once it breaks, <span data-g="wardWait">2</span> turns before another.</li>
       </ul>
-      <p><b>Focus</b>: each Strike that lands stores 1 Focus, up to <span data-g="focusMax">3</span> (violet sparks round his hand). His next element spends it all, for +<span data-g="focusEach">15%</span> damage each.</p>
+      <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
       <p><b>Reactions</b>: the elements work together.</p>
       <ul>
         <li><b>Thermal Shock</b>: Fire on a chilled enemy, +<span data-g="shock">50%</span> damage (the chill is used up).</li>
         <li><b>Quench</b>: Frost on a burning enemy puts the fire out, and all its burn damage left lands at once.</li>
-        <li><b>Conduct</b>: Lightning on a soaked enemy jumps to every other enemy.</li>
+        <li><b>Conduct</b>: Lightning on a soaked enemy jumps to every other enemy, for <span data-g="conduct">70%</span> of the damage.</li>
         <li><b>Deep Freeze</b>: Frost on a soaked enemy always freezes it, if it can freeze (the water is used up).</li>
         <li><b>Shatter</b>: Earth on a frozen enemy, +<span data-g="shatter">50%</span> damage. The ice stays on an enemy until the end of your turn after it froze, so Frost then Earth works.</li>
         <li><b>Wildfire</b>: Wind on a burning enemy spreads its fire to every other enemy you can reach.</li>
@@ -209,7 +209,7 @@
       <p><b>Streaks</b>: cast the same element three times in a row and the third unleashes its finisher. <b>Inferno</b> (Fire): every enemy you can reach catches fire. <b>Blizzard</b> (Frost): every enemy is chilled. <b>Storm</b> (Lightning): lightning strikes every other enemy. <b>Flood</b> (Water): every enemy is soaked. <b>Quake</b> (Earth): a hit through armor on every other enemy. <b>Tempest</b> (Wind): every enemy's next blow is likelier to miss. Strike, Bone Ward and potions don't break a streak; casting another element does. Diamonds by his hand count the streak.</p>
       <p><b>Staffs</b> may be bound to an element ("of Embers", "of Ice", "of Storms", "of Tides", "of Stone", "of Winds"): that element's spells hit <span data-g="staffEl">15%</span> harder, and the staff glows its colour. A Warlock also finds <b>elemental perks</b> among his level-up cards, one for each element on his bar: Pyromancer (fires burn a turn longer), Cryomancer (Frost freezes more), Stormcaller (Lightning jumps more), Tidecaller (soakings last longer), Earthshaper (Earth hits harder) and Windcaller (Wind throws blows off more). Each can be taken once.</p>
       <p><b>Weaknesses</b>: every kind of enemy is weak to one element and takes +<span data-g="weak">20%</span> from it. A Warlock sees the element's sign by its name.</p>
-      <p>Spells can't be blocked by shields or struck back at. The numbers on the buttons include Focus, weaknesses and reactions. No spell heals a Warlock, so keep potions for the deep floors.</p>
+      <p>Spells can't be blocked by shields or struck back at. The numbers on the buttons include Charges, weaknesses and reactions. No spell heals a Warlock, so keep potions for the deep floors.</p>
       <p><b>Ranger</b>: a bow from the first fight (an Ash Shortbow, the worst there is), a quiver in place of a shield, leather armor, and no Block. He always has <b>Shoot</b> (a plain hit) and starts with <b>Aimed Shot</b> (spend a turn aiming: the next arrow can't miss and does <span data-g="aimMult">2.5</span> times the damage). <b>Arrow and trap kits</b> teach <b>Fire Arrow</b>, <b>Pinning Shot</b> (an enemy loses its next move), <b>Volley</b> (every enemy at once), <b>Snare</b> (catches an enemy's next melee blow) and <b>Smoke Bomb</b> (each blow at you this turn has a <span data-g="smokeMiss">60%</span> chance to miss, and behind it you line up your next arrow so it can't miss and does <span data-g="smokeMult">1.5</span> times the damage; then <span data-g="smokeWait">3</span> turns before another). Arrows reach a Wyvern on the wing, but a Dark Knight's raised guard catches half of each one. Leathers are light, so perks that give him more health (Vitality, Second Wind) carry a Ranger further than ones that make him hit harder. A merchant won't buy his only bow; he can trade it in for a better one.</p>
       <p>A spellbook or kit can be <b>Poor</b>, <b>Fair</b> or <b>Superior</b>, like gear, and the rank makes some actions stronger (Fire, Bone Ward and Fire Arrow). Finding a better copy of one you know raises it. With a full bar, learning a new one means forgetting one (never Strike, Bone Ward or Shoot).</p>
       <p>In a fight, tap a Warlock's or Ranger's action once to read what it will do to your target, in numbers, and again to use it. You can turn that off in Settings. The buttons show numbers too: "≈14" is about how much a hit should do.</p>
@@ -258,7 +258,7 @@
       <summary>Enemies and their tricks</summary>
       <p>Every enemy has a special ability, and most have a move or two besides their attack. They <b>choose</b> their moves as the fight goes, so you can't count turns, but each has its habits: what it tends to do when it is hurt, or when you have just swung a Heavy at it. A special move can't come back straight away, and the big ones always come round again before long. The badge over each enemy shows its next move, and a move it shows always happens (only a stun stops it). With Pathfinder you also see the move after it. Some moves need gear: only an enemy with a shield can Brace, Guard or Cower, and only a Dark Knight with a steel weapon can Sunder. The message log tells you when anything happens.</p>
       <p>Each floor has its own kinds in its first half and tougher ones past the merchant or campfire. Some groups in the far half are led by a <b>veteran</b> of the first half's kinds: the same enemy, with more health and a harder hit. A veteran has a red <b>V</b> after its name and glows red in the fight. The enemy guarding the stairs is always one of the floor's tougher kind.</p>
-      <p><b>Elemental enemies</b>: from Floor 3 on, some enemies come <b>Burning</b> (an orange glow), <b>Frostbound</b> (blue) or <b>Stormtouched</b> (yellow), with the word before their name. Each is immune to its own element and weak to another in place of its usual weakness: Burning to Water, Frostbound to Fire, Stormtouched to Earth. Nothing can set a Burning enemy alight. A blow of theirs that gets through may carry the element: a Burning enemy may set you alight (<span data-g="pburnDmg">3</span> a turn for <span data-g="pburnTurns">2</span> turns), a Frostbound one may chill you (your next attack is <span data-g="pchill">10%</span> likelier to miss), and a Stormtouched one may stun you (you lose your next move, never twice in a row). It all ends with the fight.</p>
+      <p><b>Elemental enemies</b>: from Floor 3 on, some enemies come <b>Burning</b> (an orange glow), <b>Frostbound</b> (blue) or <b>Stormtouched</b> (yellow), with the word before their name. Each is immune to its own element and weak to another in place of its usual weakness: Burning to Water, Frostbound to Fire, Stormtouched to Earth. Nothing can set a Burning enemy alight, but it is always alight: a Burning Troll can't regenerate. A blow of theirs that gets through may carry the element: a Burning enemy may set you alight (<span data-g="pburnDmg">3</span> a turn for <span data-g="pburnTurns">2</span> turns), a Frostbound one may chill you (your next attack is <span data-g="pchill">10%</span> likelier to miss), and a Stormtouched one may stun you (you lose your next move, never twice in a row). It all ends with the fight.</p>
       <p><b>Sundered</b>: acid and a Sundering blow take 1 off your Defense each (2 at most, so your armor cuts up to 7% less) until the fight ends. <b>Shaken</b>: after a Wail your next attack does 30% less. Both show under your health in a fight.</p>
       <h4>Floors <span class="num">1-2</span></h4>
       <ul>
@@ -1552,31 +1552,34 @@ const CLASS_NAME = {knight: 'Knight', warlock: 'Warlock', ranger: 'Ranger'};
 // the Warlock's spells. 2026-11-24: the elements, each doing what you would expect of it, in place of Siphon (its heal
 // carried him), Hex, Blood Pact, Dread, Pestilence and Corpse Burst
 const SPELL = {
-  strike:    {share: 0.75},                                        // a plain bolt: 75% of a hit
-  flame:     {share: 0.70, burn: [3, 4, 5], turns: 3},             // 70% of a hit, then it burns (by rank: Poor, Fair, Superior)
-  frost:     {share: 0.75, chill: 0.10, turns: 2, freeze: 0.20},   // 75%, and chilled: your spells miss it 10% less for your next 2 turns; 20%: frozen, it loses its next move
-  lightning: {share: 0.85, chance: 0.40, jump: 0.40},              // 85%, and a 40% chance to jump to each other enemy for 40% of the damage
+  strike:    {share: 0.70},                                        // a plain bolt: 70% of a hit
+  flame:     {share: 0.65, burn: [3, 4, 5], turns: 3},             // 65% of a hit, then it burns (by rank: Poor, Fair, Superior)
+  frost:     {share: 0.70, chill: 0.10, turns: 2, freeze: 0.20},   // 70%, and chilled: your spells miss it 10% less for your next 2 turns; 20%: frozen, it loses its next move
+  lightning: {share: 0.80, chance: 0.40, jump: 0.40, conduct: 0.70},   // 80%, and a 40% chance to jump to each other enemy for 40% of the damage (soaked: to every one, for 70%)
   water:     {share: 0.70, turns: 2},                              // 70%, and soaked for your next 2 turns (see the reactions)
-  earth:     {share: 0.90},                                        // 90%, through its armor
-  wind:      {share: 0.60, miss: 0.25},                            // 60%, and its next blow is 25% more likely to miss
+  earth:     {share: 0.85},                                        // 85%, through its armor
+  wind:      {share: 0.60, miss: 0.35},                            // 60%, and its next blow is 35% more likely to miss
   ward:      {soak: [11, 14, 18], wait: 2, bite: [4, 6, 8]}        // once it breaks, 2 of your turns before you can raise another; as it breaks, its shards hit the breaker (by rank)
 };
 // 2026-11-25, the elements working together (from the Warlock Lab):
-// FOCUS: a Strike that lands stores 1 Focus (up to 3); his next element spends it all for +15% damage each.
+// CHARGE: a Strike that lands stores 1 Charge (up to 3); his next element spends them all for +15% damage each.
+// (Called Focus until 2026-11-28, when it was renamed so it can't be mixed up with the Focus perk.)
 // REACTIONS: Fire on a chilled enemy is a Thermal Shock (+50%, the chill used up); Frost on a burning one Quenches it (the
 // burn left lands at once); Lightning on a soaked one Conducts (it jumps to every other enemy); Frost on a soaked one is a
 // Deep Freeze (it freezes, if it can; the water used up); Earth on a frozen one Shatters it (+50%); Wind on a burning one
 // is a Wildfire (the fire spreads to every other enemy you can reach).
 // WEAKNESSES: each kind of enemy takes +20% from one element, shown by its sign on the name plate
-// (tuned 2026-11-25: Focus 20% and weakness 25% made the bots' Warlock win 21%; at 15% and 20% about 16%)
-const ELEM = {focus: 0.15, focusMax: 3, weak: 0.20, shock: 0.50, shatter: 0.50};
+// (tuned 2026-11-25: Charge 20% and weakness 25% made the bots' Warlock win 21%; at 15% and 20% about 16%)
+// (2026-11-28, after pass 2 and a sim bot that plans: the Warlock won 23%. Shares -0.05, Charge 12%, Storm 45%, Quake 28%,
+// with Conduct and Wind made worth casting, and the softer elemental enemies: about 17%)
+const ELEM = {charge: 0.12, chargeMax: 3, weak: 0.20, shock: 0.50, shatter: 0.50};
 const BOLTS = ['flame', 'frost', 'lightning', 'water', 'earth', 'wind'];
 const WEAK = {Troll: 'flame', Slime: 'flame', 'Little Slime': 'flame', Wraith: 'flame', Wyvern: 'frost', Minotaur: 'frost',
   Orc: 'lightning', 'Dark Knight': 'lightning', Skeleton: 'earth', Goblin: 'earth', Bat: 'wind'};
 const EL_COL = {flame: '#ff9a3a', frost: '#a8dcff', lightning: '#ffe45a', water: '#7ae0dc', earth: '#e0b070', wind: '#c8f0c0'};
 const EL_POP = {flame: 'gold', frost: 'frost', lightning: 'zap', water: 'tide', earth: 'stone', wind: 'gale'};
 const COMBO_NAME = {shock: 'Thermal Shock', quench: 'Quench', conduct: 'Conduct', deepfreeze: 'Deep Freeze', shatter: 'Shatter', wildfire: 'Wildfire'};
-let focus = 0, lastEl = null;   // (this fight's Focus, and the last element cast: his magic glows its colour)
+let charges = 0, lastEl = null;   // (this fight's Charges, and the last element cast: his magic glows its colour)
 const isFrozen = t => !!(t && (t.iced || (t.frozen && t.stunned)));   // (iced: frozen solid, its lost move behind it, until your next turn ends)
 // the reaction this spell would set off on t (null: none)
 function comboOf(kind, t) {
@@ -1588,8 +1591,8 @@ function comboOf(kind, t) {
   if (kind === 'wind') return t.burn > 0 && foes.some(f => f !== t && f.hp > 0 && reachable(f) && canBurn(f)) ? 'wildfire' : null;
   return null;
 }
-// how much harder an element hits t: the Focus it spends, a weakness, a Thermal Shock or a Shatter
-const elemMult = (kind, t) => !BOLTS.includes(kind) ? 1 : immuneTo(t, kind) ? 0 : (1 + ELEM.focus * focus) * (t && weakOf(t) === kind ? 1 + ELEM.weak : 1) *
+// how much harder an element hits t: the Charges it spends, a weakness, a Thermal Shock or a Shatter
+const elemMult = (kind, t) => !BOLTS.includes(kind) ? 1 : immuneTo(t, kind) ? 0 : (1 + ELEM.charge * charges) * (t && weakOf(t) === kind ? 1 + ELEM.weak : 1) *
   (staffEl() === kind ? 1 + STAFF_EL_BONUS : 1) * (kind === 'earth' && perkN('earthshaper') ? 1 + PERK_EL.earth : 1) *
   (comboOf(kind, t) === 'shock' ? 1 + ELEM.shock : comboOf(kind, t) === 'shatter' ? 1 + ELEM.shatter : 1);
 // ---- 2026-11-25, pass 2 ----
@@ -1597,7 +1600,7 @@ const elemMult = (kind, t) => !BOLTS.includes(kind) ? 1 : immuneTo(t, kind) ? 0 
 // a streak; another element does): Inferno (every enemy you can reach burns), Blizzard (every one chilled), Storm (lightning
 // strikes every other one), Flood (every one soaked), Quake (a hit through armor on every other one), Tempest (every one's
 // next blow likelier to miss)
-const STREAK = {need: 3, storm: 0.60, quake: 0.35};
+const STREAK = {need: 3, storm: 0.45, quake: 0.28};
 const FINISHER = {flame: 'Inferno', frost: 'Blizzard', lightning: 'Storm', water: 'Flood', earth: 'Quake', wind: 'Tempest'};
 const FINISHER_SAY = {flame: 'every enemy you can reach catches fire', frost: 'every enemy you can reach is chilled', lightning: 'lightning strikes every other enemy you can reach',
   water: 'every enemy you can reach is soaked', earth: 'the ground heaves under every other enemy you can reach, through armor', wind: 'a gale throws off every enemy\'s next blow'};
@@ -1628,17 +1631,20 @@ function spellOf(kind) {
 // immune to their element, weak to another (in place of their own kind's weakness), with a glow of their colour, and a
 // blow of theirs that gets through may carry it (chance): Burning sets you alight (PBURN), Frostbound chills you (your
 // next attack misses PCHILL_MISS more often), Stormtouched stuns you (you lose your next move, never twice in a row)
-const ASPECT_CHANCE = 0.20, ASPECT_FLOOR = 2;
+// (2026-11-28: at 20% of enemies, with blows carrying them 30/35/12% of the time, they cost the Knight's elite builds about
+// 4 points of wins; now 12% and 25/30/8%)
+const ASPECT_CHANCE = 0.12, ASPECT_FLOOR = 2;
 const ASPECT = {
-  burning:      {name: 'Burning', el: 'flame', weak: 'water', col: '255,120,40', bit: 'ember', chance: 0.30},
-  frostbound:   {name: 'Frostbound', el: 'frost', weak: 'flame', col: '140,200,255', bit: 'frost', chance: 0.35},
-  stormtouched: {name: 'Stormtouched', el: 'lightning', weak: 'earth', col: '255,230,100', bit: 'zap', chance: 0.12}
+  burning:      {name: 'Burning', el: 'flame', weak: 'water', col: '255,120,40', bit: 'ember', chance: 0.25},
+  frostbound:   {name: 'Frostbound', el: 'frost', weak: 'flame', col: '140,200,255', bit: 'frost', chance: 0.30},
+  stormtouched: {name: 'Stormtouched', el: 'lightning', weak: 'earth', col: '255,230,100', bit: 'zap', chance: 0.08}
 };
 const PBURN = {dmg: 3, turns: 2}, PCHILL_MISS = 0.10;
 let pburn = 0, pchill = 0, pstun = false, stunGuard = false;   // (you: burning, chilled, stunned; stunGuard: no stun the turn after one)
 const weakOf = f => f ? (f.aspect ? ASPECT[f.aspect].weak : WEAK[f.name]) : null;
 const immuneTo = (f, el) => !!(f && f.aspect && ASPECT[f.aspect].el === el);
 const canBurn = f => !immuneTo(f, 'flame');
+const aflame = f => f.burn > 0 || f.aspect === 'burning';   // (a Burning enemy is always alight: a Burning Troll can't regenerate)
 const foeLabel = f => (f.aspect ? ASPECT[f.aspect].name + ' ' : '') + f.name;
 const SHOT = {
   fire:  {share: 0.8, burn: [3, 4, 5], turns: 3},             // 80% of a hit, then it burns
@@ -1678,9 +1684,9 @@ const keepsAction = id => id === BASE_ACTION[cls] || (cls === 'warlock' && id ==
 // the How to Play numbers for the classes come from the tuning above, so the guide can't go stale
 { const G = {strikeShare: pct(SPELL.strike.share), flameShare: pct(SPELL.flame.share), flameBurn: SPELL.flame.burn.join('/'), flameTurns: String(SPELL.flame.turns),
     frostShare: pct(SPELL.frost.share), frostChill: pct(SPELL.frost.chill), frostTurns: String(SPELL.frost.turns), frostFreeze: pct(SPELL.frost.freeze),
-    boltShare: pct(SPELL.lightning.share), boltChance: pct(SPELL.lightning.chance), boltJump: pct(SPELL.lightning.jump), wardSoak: SPELL.ward.soak.join('/'), waterShare: pct(SPELL.water.share), waterTurns: String(SPELL.water.turns), wardBite: SPELL.ward.bite.join('/'), staffEl: pct(STAFF_EL_BONUS),
+    boltShare: pct(SPELL.lightning.share), boltChance: pct(SPELL.lightning.chance), boltJump: pct(SPELL.lightning.jump), wardSoak: SPELL.ward.soak.join('/'), waterShare: pct(SPELL.water.share), waterTurns: String(SPELL.water.turns), conduct: pct(SPELL.lightning.conduct), wardBite: SPELL.ward.bite.join('/'), staffEl: pct(STAFF_EL_BONUS),
     pburnDmg: String(PBURN.dmg), pburnTurns: String(PBURN.turns), pchill: pct(PCHILL_MISS),
-    earthShare: pct(SPELL.earth.share), windShare: pct(SPELL.wind.share), windMiss: pct(SPELL.wind.miss), focusEach: pct(ELEM.focus), focusMax: String(ELEM.focusMax),
+    earthShare: pct(SPELL.earth.share), windShare: pct(SPELL.wind.share), windMiss: pct(SPELL.wind.miss), chargeEach: pct(ELEM.charge), chargeMax: String(ELEM.chargeMax),
     weak: pct(ELEM.weak), shock: pct(ELEM.shock), shatter: pct(ELEM.shatter),
     aimMult: String(SHOT.aim.mult), smokeMiss: pct(SHOT.smoke.miss), smokeWait: String(SHOT.smoke.wait), smokeMult: String(SHOT.smoke.mult), wardWait: String(SPELL.ward.wait)};
   document.querySelectorAll('#howto [data-g]').forEach(el => { if (G[el.dataset.g]) el.textContent = G[el.dataset.g]; }); }
@@ -1748,15 +1754,18 @@ const WEIGHTS = {
 };
 const WEIGHT_CHANCE = 0.25;     // a piece of gear found or on sale is light this often, and heavy this often
 // a piece of gear: slot k, tier, and wt 'light', 'heavy' or none (standard)
-function gearOf(k, tier, wt) {
-  if (cls !== 'knight' && CLASS_GEAR[cls][k]) return {name: CLASS_GEAR[cls][k][tier], power: CLASS_GEAR[cls].power[k][tier], tier};   // (no light or heavy class gear yet)
+// std: the standard gear (swords, maces, daggers, plate...) whatever class you play: an enemy's. (Until 2026-11-28 enemies
+// took your class's gear: in a Warlock's run an Orc carried an Ebony Staff and a Velvet Robe, its chest armor counted 1
+// less, and no enemy had light or heavy gear.)
+function gearOf(k, tier, wt, std = false) {
+  if (!std && cls !== 'knight' && CLASS_GEAR[cls][k]) return {name: CLASS_GEAR[cls][k][tier], power: CLASS_GEAR[cls].power[k][tier], tier};   // (no light or heavy class gear yet)
   const [name, pow] = slots[k].items[tier];
   if (!wt || k === 'shield') return {name, power: pow, tier};
   const W = WEIGHTS[wt];
   if (k === 'weapon') return {name: W.weapon.names[tier], power: W.weapon.power[tier], tier, wt};
   return {name: W.armor[k][tier], power: pow, tier, wt};
 }
-const rollWeight = k => { if (k === 'shield' || cls !== 'knight') return undefined; const r = Math.random(); return r < WEIGHT_CHANCE ? 'light' : r < 2 * WEIGHT_CHANCE ? 'heavy' : undefined; };
+const rollWeight = (k, std = false) => { if (k === 'shield' || (!std && cls !== 'knight')) return undefined; const r = Math.random(); return r < WEIGHT_CHANCE ? 'light' : r < 2 * WEIGHT_CHANCE ? 'heavy' : undefined; };
 const wtOf = k => worn[k] && worn[k].wt;
 const weaponCrit = () => wtOf('weapon') ? WEIGHTS[wtOf('weapon')].weapon.crit : 0;
 const weaponMiss = () => (wtOf('weapon') ? WEIGHTS[wtOf('weapon')].weapon.miss : 0) + (pchill > 0 ? PCHILL_MISS : 0);   // (chilled by a Frostbound enemy: you miss more)
@@ -1960,7 +1969,7 @@ function planMove(f, n, prev, ahead = false) {
     case 'Orc': return !f.cry && prev !== 'warcry' && others.length && !others.some(o => o.cry || o.next === 'warcry') ? choose(['warcry', n === 0 ? 0.65 : 0.5]) : 'attack';
     case 'Troll':
       // licks its wounds below half health (more likely the lower it is), never while it burns; throws a Boulder when ready
-      if (hurt < 0.5 && !f.licked && prev !== 'lick' && !(f.burn > 0) && Math.random() < 0.3 + (0.5 - hurt) * 1.4) return 'lick';
+      if (hurt < 0.5 && !f.licked && prev !== 'lick' && !aflame(f) && Math.random() < 0.3 + (0.5 - hurt) * 1.4) return 'lick';
       return due('boulder') ? 'boulder' : ready('boulder') ? choose(['boulder', 0.45 + (blocked ? 0 : 0.1)]) : 'attack';
     case 'Wraith':   // wails to shake you, more when you are healthy or have just swung heavy at it (never as its first move)
       return n > 0 && ready('wail') ? choose(['wail', 0.2 + (p.hp > p.max * 0.6 ? 0.15 : 0) + (heavyAtMe ? 0.15 : 0)]) : 'attack';
@@ -2096,7 +2105,7 @@ const foeGearMax = t => Math.min(t.gearTier, FOE_GEAR_FLOOR_TIER[Math.min(floor,
 // more (f.cut, f.dodge), each heavy piece the other way and raises its armor cap (f.cap)
 function equipFoe(f, t) {
   if (Math.random() < FOE_GEAR_CHANCE) {
-    const tier = roll(0, foeGearMax(t)), g = gearOf('weapon', tier, rollWeight('weapon'));
+    const tier = roll(0, foeGearMax(t)), g = gearOf('weapon', tier, rollWeight('weapon', true), true);
     f.items.push(g.name);
     f.gear.weapon = tier;
     f.bonus = Math.ceil(g.power / 2);
@@ -2106,7 +2115,7 @@ function equipFoe(f, t) {
   for (let n = 0; n < (t.armorMax || 1); n++) {
     if (Math.random() >= FOE_GEAR_CHANCE) continue;
     const k = free.splice(roll(0, free.length - 1), 1)[0];
-    const tier = roll(0, foeGearMax(t)), g = gearOf(k, tier, rollWeight(k));
+    const tier = roll(0, foeGearMax(t)), g = gearOf(k, tier, rollWeight(k, true), true);
     f.items.push(g.name);
     f.gear[k] = tier;
     f.def += g.power;
@@ -8734,6 +8743,7 @@ function armorGlyph(ctx, slot, t, wv, tint) {
 function drawSlotIcon(slot, x, y, r, tier, tint, wt) {
   const own = cls === 'warlock' && slot === 'weapon' ? 'staff' : cls === 'ranger' && slot === 'weapon' ? 'bow' : cls === 'ranger' && slot === 'shield' ? 'quiver' : null;
   if (own) return pixelIcon(`slot:${own}:${tier}:${tint || ''}`, r, g => classGlyph(g, own, tier, tint), x, y);   // a Warlock's staff, a Ranger's bow and quiver
+  if (cls !== 'knight' && armor.includes(slot)) return pixelIcon(`slot:${cls}:${slot}:${tier}:${tint || ''}`, r, g => classArmorGlyph(g, cls, slot, tier, tint), x, y);   // their own hoods, robes, leathers and boots
   const paint = !wt || slot === 'shield' ? g => slotGlyph(g, slot, tier, tint)
     : slot === 'weapon' ? g => weaponGlyph(g, wt === 'light' ? 'dagger' : 'mace', tier, tint) : g => armorGlyph(g, slot, tier, wt, tint);
   pixelIcon(`slot:${slot}:${tier}:${tint || ''}:${wt || ''}`, r, paint, x, y);
@@ -8760,6 +8770,146 @@ function classGlyph(ctx, kind, t, tint) {
     line(c(t === 2 ? '#c8ccd8' : '#4a2e18'), 1.4, [[-4.4, 6], [-0.6, 7.8]]);
     for (const [x, y, col] of [[2, -8, '#e8e4dc'], [4.4, -7, t === 2 ? '#b02020' : '#e8e4dc'], [-0.2, -9, '#e8e4dc']]) poly(c(col), [[x, y], [x + 1.6, y - 4], [x + 2.4, y - 0.6]]);
   }
+}
+// a Warlock's or a Ranger's own armor as a pixel icon, by slot and tier (Poor, Fair, Superior). Each tier has its own
+// shape, not only its own color. The Warlock: a sackcloth hood, a deep velvet cowl, a bone deathmask in a black hood;
+// sackcloth, velvet and shadowsilk robes; cloth wraps, ribbed bone bracers, silver vambraces with a gem; rag-wrapped
+// feet, soft boots, shadowsilk boots. The Ranger: a hide cap, a green hunter's hood, a wolf's head pelt; a laced hide
+// jerkin, a studded leather jack, a long dark coat; rawhide wraps, laced archer's bracers, plates of horn; hide boots,
+// tall riding boots, stalker boots with a fur cuff. tint: the faded outline of an empty slot
+function classArmorGlyph(ctx, kind, slot, t, tint) {
+  const c = v => tint || v, ink = tint ? shade(tint, 0.45) : '#140e16';
+  const poly = (col, pts) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); ctx.fill(); };
+  const line = (col, w, pts) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
+  const disc = (col, x, y, r) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+  ctx.save();
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const W = kind === 'warlock';
+  if (slot === 'helmet') {
+    if (W) {
+      const cloth = c(['#a8906a', '#6c3c9c', '#2a2430'][t]);
+      if (t === 0) poly(cloth, [[-7, 9], [-8, 1], [-6, -5], [-1, -8], [4, -10.5], [3.5, -7], [6.5, -3], [8, 3], [7, 9]]);   // its peak flopping over
+      else poly(cloth, [[-9, 9], [-9.5, 0], [-7, -6.5], [0, -10], [7, -6.5], [9.5, 0], [9, 9]]);                       // deep and wide
+      poly(ink, [[-4.5, 9], [-5.2, 1.5], [-2.5, -3.8], [2.5, -3.8], [5.2, 1.5], [4.5, 9]]);                                  // the face, in shadow
+      if (t === 0) line(c('#7a6448'), 0.9, [[-4, -6.5], [-1.5, -3]]);                                                     // a rough seam
+      if (t === 1) line(c('#e0b850'), 1.1, [[-4.8, 9], [-5.5, 1.3], [-2.7, -4.3], [2.7, -4.3], [5.5, 1.3], [4.8, 9]]);   // gold edging round the face
+      if (t === 2) {                                                                                                       // the deathmask
+        poly(c('#ece4cc'), [[-3.6, -2.6], [3.6, -2.6], [3.4, 3.2], [0, 6.6], [-3.4, 3.2]]);
+        disc(ink, -1.6, 0.2, 1.05); disc(ink, 1.6, 0.2, 1.05); line(ink, 0.7, [[-1, 4], [1, 4]]);
+        line(c('#b02838'), 1.2, [[-9, 8.6], [9, 8.6]]);
+      }
+    } else if (t === 0) {                                                                                                  // a round hide cap with a fur rim
+      poly(c('#8a5a30'), [[-7, 3], [-6.4, -3.5], [-3, -7.5], [3, -7.5], [6.4, -3.5], [7, 3]]);
+      line(c('#5a3a1e'), 0.9, [[0, -7.5], [0, 2]]);
+      poly(c('#cdb088'), [[-8.5, 1.5], [8.5, 1.5], [8, 5.5], [-8, 5.5]]);
+      for (const x of [-6, -2.5, 1, 4.5]) line(c('#a88a60'), 0.8, [[x, 2.2], [x + 1, 5]]);
+    } else if (t === 1) {                                                                                                  // a green hood, its long tail behind
+      poly(c('#24401f'), [[-5, -6], [-9.5, -9], [-10.5, -3], [-8, 2]]);
+      poly(c('#3c6c34'), [[-8, 9], [-8.5, 0], [-5.5, -6.5], [1, -9], [6.5, -5.5], [8.5, 1.5], [8, 9]]);
+      poly(ink, [[-4, 9], [-4.6, 1.5], [-1.5, -3.5], [3, -3], [5, 2], [4.4, 9]]);
+      line(c('#5c9450'), 0.9, [[-5.5, -6.5], [1, -9], [6.5, -5.5]]);
+    } else {                                                                                                               // a wolf's head, worn as a hood
+      poly(c('#8a8680'), [[-8.5, 9], [-9, 0], [-7.5, -5.5], [-6.5, -8.5], [-3.5, -6.5], [3.5, -6.5], [6.5, -8.5], [7.5, -5.5], [9, 0], [8.5, 9]]);   // a broad head, short pointed ears
+      poly(c('#5a4a48'), [[-6.4, -7.2], [-4.6, -6], [-6.6, -4.8]]); poly(c('#5a4a48'), [[6.4, -7.2], [4.6, -6], [6.6, -4.8]]);   // inside its ears
+      poly(c('#cfc8bc'), [[-4, -1.5], [4, -1.5], [3, 3.5], [1.2, 6], [-1.2, 6], [-3, 3.5]]);                              // its long pale muzzle
+      disc(ink, 0, 5, 1.3);
+      disc(c('#ffb030'), -4, -3, 1); disc(c('#ffb030'), 4, -3, 1);                                                         // amber eyes
+      poly(ink, [[-6, 9.5], [-5, 7.5], [5, 7.5], [6, 9.5]]);                                                               // your face below its jaw
+    }
+  } else if (slot === 'chest') {
+    if (W) {
+      const cloth = c(['#a8906a', '#6c3c9c', '#2a2430'][t]);
+      if (t === 0) {                                                                                                       // a sackcloth robe, a rope belt
+        poly(cloth, [[-4, -9], [4, -9], [7, -6], [6, 9], [-6, 9], [-7, -6]]);
+        poly(ink, [[-2, -9], [2, -9], [0, -5]]);
+        line(c('#d8c090'), 1.4, [[-6.4, 0], [6.4, 0]]); line(c('#d8c090'), 1, [[-1, 0], [-2, 5]]); line(c('#d8c090'), 1, [[1, 0], [2, 4.5]]);
+        line(c('#7a6448'), 0.8, [[-4, 5], [-3, 8.5]]); line(c('#7a6448'), 0.8, [[3.5, 3], [4.5, 8]]);
+      } else if (t === 1) {                                                                                                // a velvet robe with gold trim down its front, wide sleeves
+        poly(cloth, [[-4, -9], [4, -9], [9.5, -3], [8, 0], [6.5, -1], [7, 9.5], [-7, 9.5], [-6.5, -1], [-8, 0], [-9.5, -3]]);
+        poly(ink, [[-2.2, -9], [2.2, -9], [0, -4.5]]);
+        line(c('#e0b850'), 1.2, [[0, -4.5], [0, 9.5]]); line(c('#e0b850'), 1, [[-7, 9], [7, 9]]);
+      } else {                                                                                                             // a shadowsilk robe: a high collar, crimson trim, a silver clasp
+        poly(cloth, [[-4.5, -8], [4.5, -8], [9.5, -3], [8.5, 9.5], [-8.5, 9.5], [-9.5, -3]]);
+        poly(c('#1a141e'), [[-5.5, -10], [-2, -7], [2, -7], [5.5, -10], [4.5, -6], [-4.5, -6]]);                            // the collar
+        line(c('#b02838'), 1.2, [[-2, -6], [-3.5, 9.5]]); line(c('#b02838'), 1.2, [[2, -6], [3.5, 9.5]]);
+        disc(c('#d8dde6'), 0, -5.2, 1.5);
+      }
+    } else if (t === 0) {                                                                                                  // a hide jerkin, laced up the front
+      poly(c('#9a6a3c'), [[-4.5, -8.5], [4.5, -8.5], [7.5, -5], [6.5, 8.5], [-6.5, 8.5], [-7.5, -5]]);
+      line(c('#5a3a1e'), 0.9, [[0, -6.5], [0, 8.5]]);
+      for (const y of [-4, -0.5, 3, 6.5]) line(c('#e0cfa8'), 0.9, [[-1.6, y - 1], [1.6, y + 1]]);
+      poly(c('#5a3a1e'), [[-2, -8.5], [2, -8.5], [0, -6]]);
+    } else if (t === 1) {                                                                                                  // a leather jack: darker, shoulder pieces, rows of studs
+      poly(c('#6a3e22'), [[-4.5, -8.5], [4.5, -8.5], [8, -5], [7, 9], [-7, 9], [-8, -5]]);
+      poly(c('#4a2a16'), [[-8.5, -6], [-4, -8.8], [-4, -5], [-8, -3]]); poly(c('#4a2a16'), [[8.5, -6], [4, -8.8], [4, -5], [8, -3]]);
+      poly(c('#3a6c34'), [[-2, -8.5], [2, -8.5], [0, -6]]);
+      for (const y of [-1.5, 2.5, 6]) for (const x of [-4, 0, 4]) disc(c('#c8ccd8'), x, y, 0.75);
+    } else {                                                                                                               // a long dark coat: collar up, belted, its skirts to the knee
+      poly(c('#26302a'), [[-4.5, -8], [4.5, -8], [8.5, -4.5], [9.5, 10], [-9.5, 10], [-8.5, -4.5]]);
+      line(c('#141a16'), 0.9, [[0, 3], [0, 10]]);                                                                         // where its skirts part
+      poly(c('#3a4a40'), [[-5.5, -10], [-1.5, -7.5], [-3, -3], [-6.5, -6]]); poly(c('#3a4a40'), [[5.5, -10], [1.5, -7.5], [3, -3], [6.5, -6]]);
+      line(c('#5a3a1e'), 1.6, [[-8.8, 1.5], [8.8, 1.5]]); poly(c('#c8ccd8'), [[-1.2, 0.4], [1.2, 0.4], [1.2, 2.6], [-1.2, 2.6]]);
+    }
+  } else if (slot === 'bracers') {
+    if (W) {
+      if (t === 0) {                                                                                                       // cloth wound round the forearm
+        poly(c('#a8906a'), [[-5, -8], [3, -8], [5, 8], [-3, 8]]);
+        for (const y of [-5, -1.5, 2, 5.5]) line(c('#7a6448'), 1, [[-4.6, y + 1.2], [4.2, y - 1.2]]);
+        line(c('#a8906a'), 1.2, [[3, 7], [6.5, 9.5]]);                                                                    // a loose end
+      } else if (t === 1) {                                                                                                // a bracer of bone, ribbed
+        poly(c('#ddd4bc'), [[-5.5, -8], [4.5, -8], [6, 8], [-4, 8]]);
+        for (const y of [-5.5, -2, 1.5, 5]) line(c('#a89a80'), 1.1, [[-5.2, y], [5.2, y]]);
+        disc(ink, 0.3, -0.2, 0.9);
+      } else {                                                                                                             // a silver vambrace, flared, a violet gem in it
+        poly(c('#b8bec8'), [[-6.5, -9], [5.5, -9], [6.5, 8], [-4.5, 8]]);
+        poly(c('#e4e8ee'), [[-6.5, -9], [-2, -9], [-1, 8], [-4.5, 8]]);
+        line(c('#7a808a'), 0.9, [[-6, -6.5], [5.8, -6.5]]); line(c('#7a808a'), 0.9, [[-4.4, 5.5], [6.2, 5.5]]);
+        poly(c('#b07ae8'), [[0.5, -3.2], [2.6, -0.5], [0.5, 2.2], [-1.6, -0.5]]);
+      }
+    } else if (t === 0) {                                                                                                  // rawhide strips wound round
+      poly(c('#c8a070'), [[-5, -8], [3, -8], [5, 8], [-3, 8]]);
+      for (const y of [-4, 1, 6]) line(c('#8a6440'), 1.2, [[-4.4, y + 1.5], [4.4, y - 1.5]]);
+    } else if (t === 1) {                                                                                                  // an archer's bracer: leather, laced, a green edge
+      poly(c('#7a4a28'), [[-5.5, -8.5], [4.5, -8.5], [6, 8.5], [-4, 8.5]]);
+      line(c('#3c6c34'), 1.1, [[-5.2, -7.4], [4.6, -7.4]]); line(c('#3c6c34'), 1.1, [[-3.8, 7.4], [5.8, 7.4]]);
+      for (const y of [-4, -0.5, 3]) { line(c('#e0cfa8'), 0.8, [[-1.6, y], [1.8, y + 2.4]]); line(c('#e0cfa8'), 0.8, [[1.8, y], [-1.6, y + 2.4]]); }
+    } else {                                                                                                               // plates of horn over leather
+      poly(c('#4a2e1a'), [[-5.5, -8.5], [4.5, -8.5], [6, 8.5], [-4, 8.5]]);
+      for (const [y, w] of [[-6.5, 4], [-1.5, 4.5], [3.5, 5]]) poly(c('#e6d6b0'), [[-w, y], [w - 0.5, y - 1.2], [w, y + 2.4], [-w + 0.5, y + 3.4]]);
+      for (const [y, w] of [[-6.5, 4], [-1.5, 4.5], [3.5, 5]]) line(c('#a89070'), 0.7, [[-w + 0.5, y + 1.6], [w - 0.5, y + 0.6]]);
+    }
+  } else {                                                                                                                 // greaves: feet and boots
+    if (W) {
+      if (t === 0) {                                                                                                       // a bare foot wrapped in rags
+        poly(c('#a8906a'), [[-4, -6], [2, -6], [2.5, 3], [8, 5], [8.5, 8.5], [-4.5, 8.5]]);
+        for (const y of [-3.5, -0.5, 2.5]) line(c('#7a6448'), 1, [[-4, y + 1], [2.4, y - 1]]);
+        line(c('#7a6448'), 1, [[1, 5], [3.5, 8.5]]); line(c('#7a6448'), 1, [[4.5, 4.6], [6.5, 8.5]]);
+        line(c('#a8906a'), 1.2, [[-3.5, -6], [-6.5, -9]]);                                                                // a trailing end
+      } else if (t === 1) {                                                                                                // a soft boot, folded over at the top
+        poly(c('#5a3a6a'), [[-4, -6.5], [2.5, -6.5], [3, 3], [8.5, 5], [8.5, 8.5], [-4.5, 8.5]]);
+        poly(c('#7a5090'), [[-5, -9], [3.5, -9], [3, -6], [-4.5, -5.5]]);
+        line(c('#3a2448'), 0.9, [[-4.5, 7.4], [8.5, 7.4]]);
+      } else {                                                                                                             // a shadowsilk boot, tall, a pointed toe, a silver buckle
+        poly(c('#2a2430'), [[-4, -9.5], [3, -9.5], [3, 2.5], [6.5, 4], [10, 7.5], [6, 8.5], [-4.5, 8.5]]);
+        line(c('#b02838'), 1.1, [[-4, -8.6], [3, -8.6]]); line(c('#b02838'), 1, [[3, 2.6], [6.5, 4.2]]);
+        poly(c('#d8dde6'), [[-1.5, -3], [1.5, -3], [1.5, -0.6], [-1.5, -0.6]]);
+      }
+    } else if (t === 0) {                                                                                                  // a plain hide boot, ankle-high
+      poly(c('#8a5a30'), [[-4, -4], [2.5, -4], [3, 3], [8, 4.5], [8.5, 8.5], [-4.5, 8.5]]);
+      line(c('#5a3a1e'), 1, [[-4.5, 7.4], [8.5, 7.4]]); line(c('#c8a878'), 0.8, [[-3.5, -3], [2, -3]]);
+    } else if (t === 1) {                                                                                                  // a tall riding boot with a turned-down cuff
+      poly(c('#5a3520'), [[-4, -7], [2.5, -7], [3, 3], [8.5, 4.5], [8.5, 8.5], [-4.5, 8.5]]);
+      poly(c('#9a6a3c'), [[-5, -10], [3.5, -10], [3, -6.5], [-4.5, -6.5]]);
+      poly(c('#2a1a10'), [[-4.5, 6.8], [8.5, 6.8], [8.5, 8.5], [-4.5, 8.5]]);
+      line(c('#c8ccd8'), 0.9, [[3, 5.4], [5.6, 4.6]]);                                                                    // a spur strap
+    } else {                                                                                                               // a stalker's boot: soft and dark, a fur cuff, a buckle
+      poly(c('#2e2a26'), [[-4, -6.5], [2.5, -6.5], [3, 3], [9, 5], [9, 8.5], [-4.5, 8.5]]);
+      poly(c('#8a8680'), [[-5.5, -10], [3.5, -10], [3.5, -6.5], [-5.5, -6.5]]);
+      for (const x of [-4.5, -2, 0.5, 3]) line(c('#c8c2b8'), 0.8, [[x, -10], [x - 0.6, -7]]);
+      poly(c('#c8ccd8'), [[-2, -1.5], [1, -1.5], [1, 0.8], [-2, 0.8]]);
+    }
+  }
+  ctx.restore();
 }
 function slotGlyph(ctx, slot, t, tint) {                                       // (ctx: the icon's own canvas)
   const M = tint ? {base: tint, dark: shade(tint, 0.5), trim: tint, leather: tint, wood: tint, cloth: tint, hilt: shade(tint, 0.7), blade: tint}
@@ -9560,10 +9710,13 @@ function heroScreen(L, add, menu) {
     ctx.font = textFont(10, 400); ctx.fillStyle = '#8a8070';
     ctx.fillText(label, x + 23, y + 29);
   })});
-  const barH = cls === 'knight' ? 0 : 22, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
-  if (barH) add({draw: () => {                                          // a Warlock's spells, a Ranger's tricks
+  // a Warlock's spells, a Ranger's tricks: on two lines when they don't fit on one (a Warlock's bar holds five)
+  ctx.font = textFont(12);
+  const barLines = cls === 'knight' ? [] : sbWrap(`${cls === 'warlock' ? 'Spells' : 'Tricks'}: ${barLine()}`, P.w - 24).slice(0, 2);
+  const barH = barLines.length ? 7 + 15 * barLines.length : 0, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
+  if (barH) add({draw: () => {
     ctx.font = textFont(12); ctx.fillStyle = '#e8d8b0'; ctx.textAlign = 'left';
-    ctx.fillText(fitText(`${cls === 'warlock' ? 'Spells' : 'Tricks'}: ${barLine()}`, P.w - 24), P.x + 12, sy + 80);
+    barLines.forEach((ln, i) => ctx.fillText(fitText(ln, P.w - 24), P.x + 12, sy + 80 + i * 15));
   }});
   add({draw: () => {
     if (owned.length) { const dv = dividerOrn(Math.round(P.w - 84)); drawOrn(dv, P.x + 70, py + 2); }   // a flowered rule beside the heading
@@ -9906,7 +10059,7 @@ function foesAttack(mult = 1, blocking = false) {
     if (f.regen) {
       if (f.noRegen) {
         f.noRegen = false;
-      } else if (burning) {
+      } else if (aflame(f)) {
         if (f.hp < f.max) msg.textContent += ` The flames stop the ${f.name} from regenerating.`;
       } else if (f.hp < f.max) {
         const heal = Math.min(f.regen, f.max - f.hp);
@@ -10431,7 +10584,7 @@ const barLine = () => classBar.map(id => ACTION[id].name + (RANKED.includes(id) 
 
 // ---- a fight for a Warlock or a Ranger: everything that lasts a fight starts over ----
 function classFightStart() {
-  focus = 0; lastEl = null; streak = {el: null, n: 0};
+  charges = 0; lastEl = null; streak = {el: null, n: 0};
   ward = wardMax = wardWait = 0; snareOn = null; snareLast = false; smoke = false; smokeLast = false; aimed = false; armed = null;
 }
 const volleyShare = () => RANGER.volley + RANGER.perQuiver * power('shield');
@@ -10459,9 +10612,9 @@ function tapAction(id) {
 function spellSub(id) {
   const R = rankOf(id), t = liveTarget();
   switch (id) {
-    case 'strike': return {sub: `≈${hitOn(t, SPELL.strike.share)} ` + (focus >= ELEM.focusMax ? 'F max' : `+F${focus ? ' ' + focus : ''}`)};
+    case 'strike': return {sub: `≈${hitOn(t, SPELL.strike.share)} ` + (charges >= ELEM.chargeMax ? 'C max' : `+C${charges ? ' ' + charges : ''}`)};   // (C: Charge)
   }
-  if (BOLTS.includes(id)) {                                                // an element: its number with Focus, a weakness and a reaction in it
+  if (BOLTS.includes(id)) {                                                // an element: its number with Charges, a weakness and a reaction in it
     const S = spellOf(id), c = comboOf(id, t), n = `≈${hitOn(t, S.share * elemMult(id, t), id === 'earth')}`;
     const tone = {flame: 'fire', frost: 'frost', lightning: 'storm', water: 'tide', earth: 'stone', wind: 'gale'}[id];
     if (immuneTo(t, id)) return {tone, size: id === 'lightning' ? 17 : undefined, sub: 'immune'};
@@ -10495,12 +10648,12 @@ function explainOf(id) {
   if (!BOLTS.includes(id)) return base;
   const t = liveTarget(), T = t ? `the ${foeLabel(t)}` : 'your target', c = comboOf(id, t), w = [];
   if (immuneTo(t, id)) return `${T[0].toUpperCase() + T.slice(1)} is immune to ${ACTION[id].name}: it would do nothing to it.` + (streak.el === id && streak.n === STREAK.need - 1 ? ` It would still unleash ${FINISHER[id]}: ${FINISHER_SAY[id]}.` : '');
-  if (focus) w.push(`It spends your ${focus} Focus: +${pct(ELEM.focus * focus)} damage.`);
+  if (charges) w.push(`It spends your ${charges} Charge${charges === 1 ? '' : 's'}: +${pct(ELEM.charge * charges)} damage.`);
   if (t && weakOf(t) === id) w.push(`${T[0].toUpperCase() + T.slice(1)} is weak to ${ACTION[id].name}: +${pct(ELEM.weak)} damage.`);
   if (staffEl() === id) w.push(`Your staff is bound to ${ACTION[id].name}: +${pct(STAFF_EL_BONUS)} damage.`);
   if (c === 'shock') w.push(`It is chilled, so this is a Thermal Shock: +${pct(ELEM.shock)} damage, and the chill is used up.`);
   if (c === 'quench') w.push(`It is burning, so this quenches the fire: the ${(t.burnDmg || 0) * t.burn} burn damage left lands at once.`);
-  if (c === 'conduct') w.push('It is soaked, so the water conducts the lightning: it jumps to every other enemy.');
+  if (c === 'conduct') w.push(`It is soaked, so the water conducts the lightning: it jumps to every other enemy for ${pct(SPELL.lightning.conduct)} of what it does.`);
   if (c === 'deepfreeze') w.push(t.stunned || t.stunProof ? 'It is soaked, but it can\'t freeze again just now.' : 'It is soaked, so this is a Deep Freeze: it freezes solid for sure. The water is used up.');
   if (c === 'shatter') w.push(`It is frozen, so the stone shatters it: +${pct(ELEM.shatter)} damage.`);
   if (c === 'wildfire') w.push('It is burning, so the wind fans the fire onto every other enemy you can reach.');
@@ -10512,7 +10665,7 @@ function explainOf(id) {
 function explainBase(id) {
   const R = rankOf(id), t = liveTarget(), T = t ? `the ${t.name}` : 'your target', b = blowOf(t), its = b ? ` (its ${b.name} for ${b.dmg})` : '';
   switch (id) {
-    case 'strike': return `Hit ${T} with a bolt of magic for about ${hitOn(t, SPELL.strike.share)}. Shields can't block it, and nothing can strike back at it. If it lands it stores 1 Focus (you have ${focus} of ${ELEM.focusMax}): your next element spends it all, for +${pct(ELEM.focus)} damage each.`;
+    case 'strike': return `Hit ${T} with a bolt of magic for about ${hitOn(t, SPELL.strike.share)}. Shields can't block it, and nothing can strike back at it. If it lands it stores 1 Charge (you have ${charges} of ${ELEM.chargeMax}): your next element spends them all, for +${pct(ELEM.charge)} damage each.`;
     case 'flame': {
       const burn = SPELL.flame.burn[R], turns = spellOf('flame').turns;
       return `Hit ${T} with a bolt of fire for about ${hitOn(t, SPELL.flame.share)}. Then it burns for ${burn} at the start of each of its turns, for ${turns} turns (${burn * turns} in all)` +
@@ -10634,7 +10787,7 @@ function classTurn(kind) {
       react = 'block'; at = null;
     } else {                                                               // a bolt: plain (Strike), of fire, of ice, or lightning
       const S = spellOf(kind), words = WARLOCK_WORDS[kind] || WARLOCK_WORDS.strike, el = BOLTS.includes(kind);
-      const combo = comboOf(kind, t), weakHit = el && weakOf(t) === kind, spent = el ? focus : 0, immune = el && immuneTo(t, kind);
+      const combo = comboOf(kind, t), weakHit = el && weakOf(t) === kind, spent = el ? charges : 0, immune = el && immuneTo(t, kind);
       cue('cast', {len: 0.25}); after(0.16);
       if (kind === 'lightning') { cue('zap', {who: t, len: 0.35}); after(0.08); }
       else { cue('bolt', {who: t, el: kind, len: 0.3}); after(0.2); }
@@ -10642,11 +10795,11 @@ function classTurn(kind) {
       const o = {share: S.share * elemMult(kind, t), spell: true, pierce: kind === 'earth', shaken, hit: words[0], miss: words[1]};
       const first = immune ? {result: 'immune', dealt: 0, dmg: 0} : classHit(t, o);
       if (immune) { popup(t, 'IMMUNE', 'miss'); msg.textContent += `The ${foeLabel(t)} is immune to your ${ACTION[kind].name}.`; }
-      if (el) { lastEl = kind; if (spent) { focus = 0; msg.textContent += ` (Focus ×${spent})`; } }
+      if (el) { lastEl = kind; if (spent) { charges = 0; msg.textContent += ` (Charge ×${spent})`; } }
       if (first.result !== 'miss' && !immune) {
         if (weakHit) { popup(t, 'WEAK!', EL_POP[kind]); msg.textContent += ` It is weak to ${ACTION[kind].name}!`; }
         if (combo) { after(0.05); popup(t, COMBO_NAME[combo].toUpperCase(), EL_POP[kind], true); }
-        if (kind === 'strike') { focus = Math.min(ELEM.focusMax, focus + 1); msg.textContent += ` Focus ${focus}/${ELEM.focusMax}.`; }
+        if (kind === 'strike') { charges = Math.min(ELEM.chargeMax, charges + 1); msg.textContent += ` Charge ${charges}/${ELEM.chargeMax}.`; }
         else if (kind === 'flame' && t.hp > 0) {                           // it burns (again: its turns start over)
           if (combo === 'shock') { t.chill = 0; cue('shock', {who: t, len: 0.35}); msg.textContent += ' Thermal Shock! The ice cracks apart.'; }
           const burn = S.burn[R];
@@ -10697,7 +10850,7 @@ function classTurn(kind) {
           if (combo === 'conduct') msg.textContent += ' Conduct! The water carries it to them all.';
           for (const f of foes.filter(f => f !== t && f.hp > 0 && reachable(f) && !immuneTo(f, 'lightning'))) {
             if (!(combo === 'conduct' || Math.random() < S.chance)) continue;
-            const d = Math.max(1, Math.round(first.dmg * S.jump));
+            const d = Math.max(1, Math.round(first.dmg * (combo === 'conduct' ? S.conduct : S.jump)));
             after(0.09); cue('arc', {who: f, from: t, len: 0.3});
             msg.textContent += ` It jumps to the ${f.name} for ${Math.min(d, f.hp)}.`;
             damageFoe(f, d, false, 'zap');
@@ -11063,9 +11216,9 @@ function drawClassMarks(now) {
       for (const [dx, dy] of [[0, -2], [-2, 0], [2, 0], [0, 2], [0, 0]]) clsPx(x + dx, y + dy, on ? (dx || dy ? col : '#ffffff') : '#3a3440', on ? 1 : 0.7);
     }
   }
-  if (cls === 'warlock' && focus > 0 && fightBoxes.hero) {                // Focus: violet sparks circling your hand
+  if (cls === 'warlock' && charges > 0 && fightBoxes.hero) {              // Charges: violet sparks circling your hand
     const hand = handSpot(fightBoxes.hero);
-    for (let i = 0; i < focus; i++) { const a = t * 2.4 + i / ELEM.focusMax * Math.PI * 2, x = hand.x + Math.cos(a) * 9, y = hand.y + Math.sin(a) * 5;
+    for (let i = 0; i < charges; i++) { const a = t * 2.4 + i / ELEM.chargeMax * Math.PI * 2, x = hand.x + Math.cos(a) * 9, y = hand.y + Math.sin(a) * 5;
       clsGlow(x, y, 12, '190,120,255', 0.75); clsPx(x - 2, y, '#d8b8ff'); clsPx(x, y, '#ffffff'); clsPx(x, y - 2, '#f0e0ff'); clsPx(x, y + 2, '#b890ff'); }
   }
   const w = shownWard(), hb = fightBoxes.hero;
@@ -11780,12 +11933,12 @@ const journalCount = () => journalLoad().runs.length + (journalRun && !journalRu
 // It is written after every tap and whenever the game goes out of sight, and thrown away the moment the run ends, so
 // there is only ever one, and it always holds what has already happened: reopening the game never undoes a bad turn.
 // Continue on the title screen picks it up. Bump SAVE_V whenever what is saved changes shape: older saves are then dropped
-const SAVE_KEY = 'crawlspace:run', SAVE_V = 6;   // 2: enemy moves (each enemy's next, then, acts...), sunder and weak; 3: classes; 4: the Warlock's elements; 5: Focus, Water/Earth/Wind; 6: streaks, elemental enemies
+const SAVE_KEY = 'crawlspace:run', SAVE_V = 6;   // 2: enemy moves (each enemy's next, then, acts...), sunder and weak; 3: classes; 4: the Warlock's elements; 5: Charge (then called Focus), Water/Earth/Wind; 6: streaks, elemental enemies
 function runSnapshot() {
   return {v: SAVE_V, floor, map, opened: [...opened], visited: [...visited], enemies, p, prev, worn, perks,
     level, xp, levelUps, bonusDmg, hand, redraws, secondWinds, coins, potions, maxPotions, shopPotionsLeft, poison, sunder, weak,
     scrolls, bagSlots, scrollNow, pending, shopStock, shopTitle, shopMode, combatView, fightSeed,
-    cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed, focus, lastEl, streak, pburn, pchill, pstun,
+    cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed, charges, lastEl, streak, pburn, pchill, pstun,
     phase: finale ? 'won' : phase,                                        // (the Ogre King is falling: the win is already yours)
     current: enemies.indexOf(current), scene: enemies.findIndex(e => e.group === sceneFoes), target: sceneFoes.indexOf(target),
     run: {...run, start: undefined, elapsed: Date.now() - run.start},     // the clock stops while the game is closed
@@ -11816,7 +11969,7 @@ function restoreRun(s) {
   ({level, xp, levelUps, bonusDmg, hand, redraws, secondWinds, coins, potions, maxPotions, shopPotionsLeft, poison, sunder, weak,
     scrolls, bagSlots, scrollNow, pending, shopStock, shopTitle, shopMode, combatView, fightSeed, phase,
     cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed} = s);
-  focus = s.focus || 0; lastEl = s.lastEl || null; streak = s.streak || {el: null, n: 0}; pburn = s.pburn || 0; pchill = s.pchill || 0; pstun = !!s.pstun;
+  charges = s.charges ?? s.focus ?? 0; lastEl = s.lastEl || null; streak = s.streak || {el: null, n: 0}; pburn = s.pburn || 0; pchill = s.pchill || 0; pstun = !!s.pstun;   // (saves from before 2026-11-28 call Charge focus)
   slots.shield.label = cls === 'ranger' ? 'Quiver' : 'Shield';
   // the fight on screen: the enemy you walked into, its group, and your target (saved by position, so they are the same objects)
   current = enemies[s.current] || null;
