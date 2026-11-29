@@ -8003,6 +8003,10 @@ function paintButton(b) {
   if (b.fade !== undefined && b.fade < 1) { ctx.save(); ctx.globalAlpha *= 0.2 + 0.5 * b.fade; paintButton({...b, fade: undefined, enabled: true}); ctx.restore(); return; }
   const off = b.enabled === false, lit = isLit(b), tone = b.tone || 'plain', [top, bottom, edge] = TONES[tone];
   const {x, y, w, h} = b, gilt = tone === 'gold' && !off;
+  // (2026-11-29 polish) a Warlock's spell with a reaction ready, or the third of a streak: the button glows, pulsing, gold
+  // for a reaction and its element's colour for a finisher
+  const hot = b.hot && !off, hk = hot ? 0.55 + 0.45 * Math.sin(performance.now() / 1000 * 4.2) : 0, hcol = b.fin && EL_COL[b.id] ? EL_COL[b.id] : '#ffc850';
+  if (hot) { ctx.save(); ctx.shadowColor = hcol; ctx.shadowBlur = 9 + 9 * hk; chamfer(x - 1, y - 1, w + 2, h + 2, 7); ctx.fillStyle = '#060508'; ctx.fill(); ctx.restore(); }
   chamfer(x - 1, y - 1, w + 2, h + 2, 7); ctx.fillStyle = '#060508'; ctx.fill();          // the dark outline
   const ig = ctx.createLinearGradient(0, y, 0, y + h);                                        // the frame
   ig.addColorStop(0, off ? '#38343b' : gilt ? '#c89a4a' : '#7a737e');
@@ -8024,6 +8028,7 @@ function paintButton(b) {
   ctx.globalAlpha *= off ? 0.6 : 0.7;
   chamfer(fx + 0.5, fy + 0.5, fw - 1, fh - 1, 3.6); ctx.strokeStyle = off ? '#34303a' : edge; ctx.lineWidth = 1; ctx.stroke();
   ctx.restore();
+  if (hot) { ctx.save(); ctx.globalAlpha = 0.45 + 0.45 * hk; chamfer(x + 0.6, y + 0.6, w - 1.2, h - 1.2, 6); ctx.strokeStyle = hcol; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
   if (!off) { rivet(x + 1.6, y + h / 2); rivet(x + w - 1.6, y + h / 2); }
   const size = b.size || 21, cx = x + w / 2, dy = lit ? 1 : 0;
   const ly = (b.sub ? y + h / 2 + 1 : y + h / 2 + size * 0.32) + dy;
@@ -8047,9 +8052,11 @@ function paintButton(b) {
     centerText(b.gem, gx, gy + 3.5, textFont(back ? 8 : 9, 700), off ? '#8a8494' : '#ffffff');
   }
   if (b.sub) {                                                            // (a narrow button, five to a row: smaller print)
-    const fs = w < 60 ? 9.5 : 11;
+    const room = w - (w < 60 ? 7 : 14);
+    let fs = w < 60 ? 9.5 : 11;
     ctx.font = textFont(fs);
-    centerText(fitText(b.sub, w - (w < 60 ? 7 : 14)), cx, y + h / 2 + 14 + dy, textFont(fs), off ? '#5a5460' : b.hot ? '#ffd060' : '#c9b994');
+    while (fs > 7.5 && ctx.measureText(b.sub).width > room) ctx.font = textFont(fs -= 0.5);   // (2026-11-29 polish: smaller before it is cut, so a finisher's name fits)
+    centerText(fitText(b.sub, room), cx, y + h / 2 + 14 + dy, textFont(fs), off ? '#5a5460' : b.hot ? '#ffd060' : '#c9b994');
   }
 }
 // a row in a menu list: a line of text, small print under it, and a price or a tag on the right
@@ -10996,7 +11003,7 @@ function spellSub(id) {
     const cost = manaCost(id), gem = String(cost);
     if (mana < cost) return {tone, size: id === 'lightning' ? 17 : undefined, enabled: false, gem, sub: 'no mana'};
     if (immuneTo(t, id)) return {tone, size: id === 'lightning' ? 17 : undefined, gem, sub: 'immune'};
-    if (streak.el === id && streak.n === STREAK.need - 1) return {tone, size: id === 'lightning' ? 17 : undefined, hot: true, gem, sub: `${n} ${FINISHER[id].toLowerCase()}`};   // (the third in a row)
+    if (streak.el === id && streak.n === STREAK.need - 1) return {tone, size: id === 'lightning' ? 17 : undefined, hot: true, fin: true, gem, sub: `${n} ${FINISHER[id].toLowerCase()}`};   // (the third in a row)
     // (a reaction it would set off: its name, in gold)
     const tag = c === 'shock' ? 'shock' : c === 'quench' ? 'quench' : c === 'conduct' ? 'all' : c === 'deepfreeze' ? 'freeze' : c === 'shatter' ? 'shatter' : c === 'wildfire' ? 'spread'
       : id === 'flame' ? `+${S.burn[R]}×${S.turns}` : id === 'frost' ? 'chill' : id === 'lightning' ? 'jump' : id === 'water' ? 'soak' : id === 'earth' ? 'pierce' : 'gust';
