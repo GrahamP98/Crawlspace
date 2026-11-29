@@ -10014,6 +10014,12 @@ function bagTab(L, add) {
     enabled: phase === 'explore', edge: ENCH_GLOW[s.id], act: () => useBagScroll(i)})).concat(
     Array.from({length: Math.max(0, bagSlots - scrolls.length)}, (_, i) => ({id: 'bagEmpty:' + i, text: 'Empty', note: 'room for a scroll', enabled: false,
       icon: (ix, iy) => pixelIcon('ghostScroll', 10, g => shopGlyph(g, 'satchel', 0), ix, iy)}))), 52);
+  const rowsEnd = top + 40 + bagSlots * 56, room = P.y + P.h - 16 - rowsEnd;   // (2026-11-29 polish) the space under the rows: your satchel, large and faint
+  if (room > 150) add({draw: () => {
+    const cy = rowsEnd + room / 2, r = Math.min(46, room * 0.28);
+    ctx.save(); ctx.globalAlpha = 0.16; pixelIcon('shop:satchel:big', r, g => shopGlyph(g, 'satchel', 0), P.x + P.w / 2, cy); ctx.restore();
+    const dv = dividerOrn(Math.round(Math.min(180, P.w - 80))); drawOrn(dv, P.x + P.w / 2 - dv.width / 2, Math.round(cy + r + 18), false, 1, 0.45);
+  }});
 }
 
 // ---- the log history: newest at the bottom, a page at a time ----
