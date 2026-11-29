@@ -9141,7 +9141,36 @@ function paintSlot(b) {
     drawEnchIcon(it.ench.id, b.x + b.w - 12, b.y + 14, 8, glow);
     drawTierPips(b.x + b.w - 11, b.y + b.h - 8, it.ench.t, glow);
   }
-}function paintBadge(b) {
+}// (2026-11-29 polish) a Warlock's grimoire on the Hero panel, in the shield's place: his spells' tier, set by his staff
+function paintGrimoire(b) {
+  const t = staffTier(), picked = overlay && overlay.pick === b.id;
+  ctx.fillStyle = picked || isLit(b) ? '#372f3e' : '#211c27';
+  chamfer(b.x, b.y, b.w, b.h, 5); ctx.fill();
+  ctx.save(); ctx.clip(); stoneGrain(b.x, b.y, b.w, b.h, idSeed(b.id), 70);
+  ctx.fillStyle = 'rgba(255,236,200,0.07)'; ctx.fillRect(b.x, b.y, b.w, 1); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(b.x, b.y + b.h - 1.2, b.w, 1.2);
+  ctx.restore();
+  chamfer(b.x, b.y, b.w, b.h, 5); ctx.strokeStyle = TIER_EDGE[t]; ctx.lineWidth = picked ? 2.2 : 1.2; ctx.stroke();
+  ctx.save(); ctx.globalAlpha = 0.35; ctx.lineWidth = 0.8; chamfer(b.x + 3, b.y + 3, b.w - 6, b.h - 6, 3); ctx.stroke(); ctx.restore();
+  drawBookIcon(b.x + 16, b.y + b.h / 2, 11, t, null);
+  ctx.textAlign = 'left';
+  ctx.font = textFont(14); ctx.fillStyle = ['#d8b88a', '#e4e6ee', '#ffd060'][t]; ctx.fillText(TIERS[t], b.x + 31, b.y + 19);
+  ctx.font = textFont(9.5, 400); ctx.fillStyle = '#8a8070'; ctx.fillText('spells', b.x + 31, b.y + 31);
+  drawTierPips(b.x + b.w - 12, b.y + b.h - 8, t, ['#d8b88a', '#e4e6ee', '#ffd060'][t]);
+}
+// (2026-11-29 polish) a Warlock's bar on the Hero panel: a chip for each place on it, the spell's book, its name, its mana
+function paintSpellChips(x, y, w) {
+  const n = barSize(), gap = 4, cw = (w - gap * (n - 1)) / n, t = staffTier();
+  for (let i = 0; i < n; i++) {
+    const id = classBar[i], cx = x + i * (cw + gap), edge = !id ? '#3a3440' : id === 'strike' ? '#bb92ff' : id === 'ward' ? '#d8ccb0' : EL_COL[id] || '#bb92ff';
+    chamfer(cx, y + 2, cw, 36, 4); ctx.fillStyle = id ? '#1d1923' : 'rgba(14,12,18,0.6)'; ctx.fill();
+    ctx.strokeStyle = edge; ctx.lineWidth = id ? 1 : 0.8; ctx.globalAlpha = id ? 0.85 : 1; ctx.stroke(); ctx.globalAlpha = 1;
+    if (!id) { centerText('free', cx + cw / 2, y + 24, textFont(10, 400), '#5e5866'); continue; }
+    drawBookIcon(cx + cw / 2, y + 15, 7.5, t, id === 'strike' ? null : id);
+    centerText(ACTION[id].label, cx + cw / 2, y + 34, textFont(9.5), '#e8d8b0');
+    manaGem(cx + cw - 6, y + 9, id === 'strike' ? '+' + MANA.strike : String(manaCost(id)), 0.72);
+  }
+}
+function paintBadge(b) {
   if (overlay && overlay.pick === b.id) {
     ctx.strokeStyle = '#fc3';
     ctx.lineWidth = 1.6;
@@ -9183,6 +9212,7 @@ function paintNiche(x, y, w, h, feet) {
 }
 // what the Hero panel says about the slot or perk you tapped
 function heroDetail(pick) {
+  if (pick === 'spells') return `Your staff makes every spell ${TIERS[staffTier()]}. A better staff raises them all at once.` + (classBar.length < barSize() ? ` Room for ${barSize() - classBar.length} more on your bar.` : '');
   if (pick && pick.startsWith('slot:')) {
     const k = pick.slice(5), it = worn[k];
     if (!it) return `${slots[k].label}: nothing worn.`;
@@ -9831,7 +9861,7 @@ function heroScreen(L, add, menu) {
          act: () => { o.tab = tab; o.pick = null; }, draw: paintTab});
   add({id: 'close', x: P.x + P.w - 44, y: P.y + 6, w: 38, h: 36, act: () => { overlay = null; }, draw: paintClose});
   if (o.tab === 'bag') return bagTab(L, add);
-  const y0 = P.y + 48, rest = 40 + 70 + 88 + (cls === 'knight' ? 0 : 22);   // (a Warlock's or a Ranger's bar under the stats)              // detail, stats (three rows), perks below the doll
+  const y0 = P.y + 48, rest = 40 + 70 + 88 + (cls === 'knight' ? 0 : cls === 'warlock' ? 50 : 22);   // (a Warlock's or a Ranger's bar under the stats)              // detail, stats (three rows), perks below the doll
   const dollH = Math.max(96, Math.min(240, P.y + P.h - 8 - rest - y0));
   const bw = 74, bh = 40, lx = P.x + 8, rx = P.x + P.w - 8 - bw, step = (dollH - bh) / 2;
   // armor down the right, from head to feet; weapon, shield and bracers down the left
@@ -9843,6 +9873,8 @@ function heroScreen(L, add, menu) {
   }});
   for (const k of classSlots())
     add({id: 'slot:' + k, slot: k, x: at[k][0], y: at[k][1], w: bw, h: bh, act: () => { o.pick = 'slot:' + k; }, draw: paintSlot});
+  if (cls === 'warlock')                                 // (where a Knight's shield hangs: his grimoire, at the tier his staff gives every spell)
+    add({id: 'spells', x: at.shield[0], y: at.shield[1], w: bw, h: bh, act: () => { o.pick = 'spells'; }, draw: paintGrimoire});
   const dy = y0 + dollH + 4;
   add({draw: () => {                                     // what you tapped
     ctx.fillStyle = '#18151c';
@@ -9867,8 +9899,9 @@ function heroScreen(L, add, menu) {
   })});
   // a Warlock's spells, a Ranger's tricks: on two lines when they don't fit on one (a Warlock's bar holds five)
   ctx.font = textFont(12);
-  const barLines = cls === 'knight' ? [] : sbWrap(`${cls === 'warlock' ? 'Spells' : 'Tricks'}: ${barLine()}`, P.w - 24).slice(0, 2);
-  const barH = barLines.length ? 7 + 15 * barLines.length : 0, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
+  const barLines = cls === 'ranger' ? sbWrap(`Tricks: ${barLine()}`, P.w - 24).slice(0, 2) : [];
+  const barH = cls === 'warlock' ? 50 : barLines.length ? 7 + 15 * barLines.length : 0, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
+  if (cls === 'warlock') add({draw: () => paintSpellChips(P.x + 8, sy + 70, P.w - 16)});   // (his bar: a chip for each spell, its book, its name, its mana)
   if (barH) add({draw: () => {
     ctx.font = textFont(12); ctx.fillStyle = '#e8d8b0'; ctx.textAlign = 'left';
     barLines.forEach((ln, i) => ctx.fillText(fitText(ln, P.w - 24), P.x + 12, sy + 80 + i * 15));
