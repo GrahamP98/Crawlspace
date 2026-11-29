@@ -2280,7 +2280,7 @@ function endRun(won, killer) {
   ];
   const slayer = won ? '' : `${killer === BOSS.name ? 'the' : /^[AEIOU]/.test(killer) ? 'an' : 'a'} ${killer}`;
   runSummary = {
-    won, rows, slayer, floor: floor + 1, level, kills: Object.entries(run.kills).sort((a, b) => b[1] - a[1]),
+    won, rows, slayer, floor: floor + 1, level, kills: Object.entries(run.kills).sort((a, b) => (b[0] === BOSS.name) - (a[0] === BOSS.name) || b[1] - a[1]),   // (the King first)
     cause: won ? `The ${BOSS.name} has fallen.` : `Killed by ${slayer}.`,
     notes: [killList && `Defeated: ${killList}`, perkList() && `Perks: ${perkList()}`,
             enchantedList() && `Enchanted gear: ${enchantedList()}`].filter(Boolean)
@@ -10143,13 +10143,18 @@ function summaryScreen(L, add, menu) {
     const room = P.y + P.h - 10 - 48 - 8;
     if (S.kills && S.kills.length && room - y > 56) {                     // what you slew: each kind as it stands on the map, how many under it
       titleText('Slain', P.x + 14, y + 6, 15, '#c8a868', 'left');
-      const per = Math.max(1, Math.floor((P.w - 70) / 30)), fit = Math.max(1, Math.min(2, Math.floor((room - y - 12) / 44))), shown = S.kills.slice(0, per * fit);
+      const per = Math.max(1, Math.floor((P.w - 70) / 30)), fit = Math.max(1, Math.min(2, Math.floor((room - y - 12) / 44))), cap = per * fit, shown = S.kills.slice(0, S.kills.length > cap ? cap - 1 : cap);
       shown.forEach(([name, n], i) => {
         const r = Math.floor(i / per), x = P.x + 66 + (i % per) * 30, fy = y + 22 + r * 44;
         ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, fy, 9, 2.4, 0, 0, Math.PI * 2); ctx.fill();
         ART.drawFoeMini(ctx, name, x, fy);
         centerText(`${TIMES}${n}`, x, fy + 12, textFont(10.5), '#e8dcc0');
       });
+      if (S.kills.length > shown.length) {                                // (more kinds than there is room for: the last place says how many)
+        const i = shown.length, x = P.x + 66 + (i % per) * 30, fy = y + 22 + Math.floor(i / per) * 44;
+        centerText(`+${S.kills.length - shown.length}`, x, fy - 6, textFont(13), '#c8b48a');
+        centerText('more', x, fy + 8, textFont(10, 400), '#9a9080');
+      }
       y += 22 + Math.ceil(shown.length / per) * 44 - 16;
     }
     ctx.font = textFont(12, 400);
