@@ -203,7 +203,7 @@
       <summary>The goal</summary>
       <p>Fight your way down five floors. Every floor is a new random maze. The stairs down sit at the far end of each floor, and an enemy always guards them. On floor 5 the stairs are replaced by the exit, daylight spilling through it, and the <b>Ogre King</b> stands before it. Beat him and you win: you're free.</p>
       <p>You have one life. If your health hits 0, the run ends and you see a summary of how far you got.</p>
-      <p>Your run is saved as you play. Close the game, take a call or go back to the title, and <b>Continue</b> on the title screen picks it up exactly where you left off, with the floor and level you were on written under it. It is saved after every move, so reopening the game never undoes a bad turn. <b>New run</b> starts over and throws the saved run away, so it takes two taps. A run that ends, in death or escape, leaves nothing to continue.</p>
+      <p>Your run is saved as you play. Close the game, take a call or go back to the title, and <b>Continue</b> on the title screen picks it up exactly where you left off, with your class and the floor and level you were on written under it. It is saved after every move, so reopening the game never undoes a bad turn. <b>New run</b> starts over and throws the saved run away, so it takes two taps. A run that ends, in death or escape, leaves nothing to continue.</p>
       <p>The title screen keeps count: a skull for every run that ended in death and a crown for every escape, oldest first.</p>
     </details>
 
@@ -12479,7 +12479,7 @@ function showSaved() {
   playBtn.classList.toggle('minor', !!savedRun);
   playBtn.classList.remove('armed');
   playBtn.textContent = savedRun ? 'New run' : 'Play';
-  if (savedRun) contNote.textContent = `Floor ${savedRun.floor + 1} · Level ${savedRun.level}`;
+  if (savedRun) contNote.textContent = (CLASS_NAME[savedRun.cls] ? `${CLASS_NAME[savedRun.cls]} · ` : '') + `Floor ${savedRun.floor + 1} · Level ${savedRun.level}`;   // (2026-11-29 polish: and which class)
 }
 showSaved();
 // ---- choosing a class: Play opens the choice, and a run starts the moment you pick ----
