@@ -10011,7 +10011,7 @@ function heroScreen(L, add, menu) {
     paragraph(heroDetail(o.pick), P.x + 14, dy + 14, P.w - 28, 14, 2);
   }});
   const sy = dy + 42, dmg = power('weapon') + bonusDmg + purseDmg(), stats = [
-    ['hit', 'Hit', `${8 + dmg}-${14 + dmg}`], ['defense', 'Defense', pct(armorCut(defense(), armorCapNow(), armorExtra()))], ['maxhp', 'Max HP', p.max], ['block', 'Block', cls === 'knight' ? pct(1 - blockMult()) : '\u2014'],
+    ['hit', 'Hit', `${8 + dmg}–${14 + dmg}`], ['defense', 'Defense', pct(armorCut(defense(), armorCapNow(), armorExtra()))], ['maxhp', 'Max HP', p.max], ['block', 'Block', cls === 'knight' ? pct(1 - blockMult()) : '\u2014'],
     ['stun', 'Stun', cls === 'knight' ? pct(stunChance()) : '\u2014'], ['crit', 'Crit', pct(critChance() + (cls === 'ranger' ? RANGER.crit : 0))], ['miss', 'Miss', pct(Math.max(0, PLAYER_MISS + weaponMiss()) * missKeep())], ['flee', 'Flee', pct(fleeChance())]];
   add({draw: () => stats.forEach(([id, label, value], i) => {               // each stat: its symbol, its number, its name under it
     const cw = (P.w - 16) / 4, x = P.x + 8 + (i % 4) * cw, y = sy + Math.floor(i / 4) * 33;
