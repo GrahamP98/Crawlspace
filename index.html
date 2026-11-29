@@ -9580,8 +9580,17 @@ function paintCard(b) {
   const md = medallionOrn(17, m);
   drawOrn(md, cx - 8.5, y + 5);
   titleText(ROMAN[n] || String(n), cx, y + 17.5, 11, mcol(m, 1.2), 'center', 13);
-  // the window: a pointed arch on a tooled ground, crockets up its edge, a fleur-de-lis finial
-  const aw = w - 24, ax = cx - aw / 2, ay = y + 36, ah = Math.max(30, Math.min(h * 0.33, aw * 1.45));
+  // the window: a pointed arch on a tooled ground, crockets up its edge, a fleur-de-lis finial. (2026-11-29 polish: on a
+  // tall card, the window grows into the room the words leave, the two share what is left over, and a small rose window
+  // fills the foot of the card, so a phone's tall cards are no longer half empty)
+  ctx.font = textFont(12); const effL = Math.min(2, wrapText(P.card(n), w - 14).length);
+  ctx.font = textFont(12, 400); const briefL = Math.min(5, wrapText(P.brief(n), w - 12).length);
+  const textH = 47 + effL * 14 + briefL * 14, aw = w - 24, ax = cx - aw / 2;
+  const ah = Math.max(30, Math.min(h * 0.33, aw * 1.45, h - 36 - 20 - textH), Math.min(aw * 2.05, h - 36 - 20 - textH - 70));
+  const spare = Math.max(0, h - 36 - 20 - textH - ah), ay = y + 36 + Math.round(spare * 0.18);
+  const below = y + h - 18 - (ay + ah + textH), roseS = below > 40 ? Math.min(38, Math.round(aw * 0.62), below - 14) : 0;
+  if (roseS) drawOrn(roseOrn(roseS, m), cx - roseS / 2, Math.round(ay + ah + textH + (below - roseS) / 2), false, 1, 0.8);
+  const iconR = Math.min(aw * 0.42, 19 + Math.max(0, ah - 87) * 0.16);
   ctx.save();
   gothicArch(ax, ay, aw, ah); ctx.clip();
   ctx.fillStyle = ctx.createPattern(tooledGround(m), 'repeat'); ctx.fillRect(ax, ay, aw, ah);
@@ -9598,7 +9607,7 @@ function paintCard(b) {
     drawOrn(cr, px - 5, py - 4); drawOrn(cr, 2 * cx - px - 1, py - 4, true);
   }
   const fl = fleurOrn(9, m); drawOrn(fl, cx - 4.5, ay - 10.5);
-  drawPerkIcon(b.perk, cx, ay + ah * 0.6, Math.min(19, aw * 0.33));
+  drawPerkIcon(b.perk, cx, ay + ah * 0.6, ah > 87 ? iconR : Math.min(19, aw * 0.33));
   // its name, a flowered divider, what it gives and what it does
   const ny = ay + ah + 19;
   titleText(P.name, cx, ny, 18, '#f4ead4', 'center', w - 10);
