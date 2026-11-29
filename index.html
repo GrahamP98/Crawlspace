@@ -114,6 +114,10 @@
   #setBtn svg { display: block; width: 100%; height: 100%; }
   #settings .lead { text-align: center; color: #aaa; margin: 0; font-style: italic; }
   #settings button.off { color: #6e665a; border-color: #3e3428; }
+  #settings button[style*="--ico"] { position: relative; }
+  #settings button[style*="--ico"]::before { content: ''; position: absolute; left: 14px; top: 50%; width: 30px; height: 30px; transform: translateY(-50%);
+    background: var(--ico) center / contain no-repeat; image-rendering: pixelated; }
+  #settings button.off[style*="--ico"]::before { opacity: 0.55; }
   #vault h2, #settings h2, #classPick h2 { font-family: var(--title-font); font-weight: 400; font-size: 30px; color: #fc3; margin: 8px 0 0; text-align: center; }
   #vault .lead { text-align: center; color: #aaa; margin: 0; font-style: italic; line-height: 1.4; }
   #vault .vhead { display: grid; justify-items: center; gap: 2px; }
@@ -126,6 +130,8 @@
   #vault .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   #vault .vgrid button { font-size: 18px; padding: 8px 4px 7px; display: grid; justify-items: center; gap: 3px; line-height: 1.2; }
   #vault .sw2 { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35); }
+  #vault .sw2.px { width: 30px; height: 30px; border: 0; border-radius: 0; box-shadow: none; image-rendering: pixelated; }
+  #vault .vcoin { image-rendering: pixelated; width: 24px; height: 24px; box-shadow: none; filter: drop-shadow(0 0 5px rgba(255, 190, 80, 0.45)); }
   #vault .state { font-family: var(--text-font); font-size: 13px; letter-spacing: 0; color: #9a9080; }
   #vault .vgrid button.wearing { border-color: #f2c25a; box-shadow: 0 0 10px rgba(242, 194, 90, 0.35); }
   #vault .vgrid button.wearing .state { color: #f2c25a; }
@@ -8252,7 +8258,7 @@ function lootCardBody() {
 // Lines painted in near-black (ink) stay whole as dark pixels instead of blurring into what's around them.
 // paint(g) draws the symbol in a square 20 units across, centered on 0, 0 ----
 const ICON_PX = 2, iconCache = new Map();
-function pixelIcon(key, r, paint, x, y) {
+function pixelIcon(key, r, paint, x, y, into = ctx) {   // (into: another canvas's context, for the pages outside the game)
   const n = Math.max(5, Math.round(2 * r / ICON_PX)) + 3, ck = key + '|' + n;   // its pixels, plus a border for the outline and the shadow
   let cv = iconCache.get(ck);
   if (!cv) {
@@ -8303,10 +8309,21 @@ function pixelIcon(key, r, paint, x, y) {
     iconCache.set(ck, cv);
   }
   const s = n * ICON_PX;                                                   // one pixel = two units
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(cv, Math.round(x - s / 2 + ICON_PX / 2), Math.round(y - s / 2 + ICON_PX / 2), s, s);
-  ctx.restore();
+  into.save();
+  into.imageSmoothingEnabled = false;
+  into.drawImage(cv, Math.round(x - s / 2 + ICON_PX / 2), Math.round(y - s / 2 + ICON_PX / 2), s, s);
+  into.restore();
+}
+// (2026-11-29 polish) a symbol as a picture for the pages outside the game (the title's Settings): draw(g, x, y) paints it
+// with pixelIcon into a small canvas at twice the size; kept once made
+const iconURLs = new Map();
+function iconURL(key, draw) {
+  if (!iconURLs.has(key)) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 60;
+    const g = cv.getContext('2d'); g.scale(2, 2); draw(g, 15, 15);
+    iconURLs.set(key, `url(${cv.toDataURL()})`);
+  }
+  return iconURLs.get(key);
 }
 
 // ---- the symbols themselves: perks, enchantments, stats, the merchant's goods, the found-gear badges, Settings, the coin
@@ -10814,7 +10831,7 @@ const BOOK_LOOK = {   // the cover, its face, the sigil
   water: ['#173a40', '#2c6670', '#9ff0ee'], earth: ['#3a2a18', '#6a5030', '#e8bc78'], wind: ['#2a3a30', '#4c6650', '#d8f4d0'],
   ward: ['#3a3226', '#6c604a', '#f2e8cc']
 };
-function drawBookIcon(x, y, r, t, id) {
+function drawBookIcon(x, y, r, t, id, into = ctx) {
   const ranger = cls === 'ranger', look = !ranger && BOOK_LOOK[id];
   pixelIcon(`book:${ranger ? 'kit' : 'book'}:${t}:${look ? id : ''}`, r, g => {
     const metal = ['#b07840', '#c8ccd8', '#ffd060'][t];
@@ -10853,7 +10870,7 @@ function drawBookIcon(x, y, r, t, id) {
         g.moveTo(-4.5, 4.5); g.lineTo(0, 4.5); g.arc(0, 6.2, 1.7, -Math.PI / 2, Math.PI * 0.9); g.stroke();
       } else { g.lineWidth = 1.2; g.beginPath(); g.arc(-1, 0, 3.4, 0, Math.PI * 2); g.stroke(); }   // a ring: of bone for the Bone Ward
     }
-  }, x, y);
+  }, x, y, into);
 }
 // the bar, in a line, for the Hero panel: each action and its rank where the rank matters
 const barLine = () => (cls === 'warlock' ? `${TIERS[staffTier()]} by your staff: ` : '') + classBar.map(id => ACTION[id].name + (isRanked(id) ? ` (${TIERS[rankOf(id)]})` : '')).join(' · ') +
@@ -11780,6 +11797,8 @@ setInterval(() => {
 function soundLabels() {
   for (const [btn, on, name] of [[musicBtn, SND.prefs.music, 'Music'], [sfxBtn, SND.prefs.sfx, 'Sounds']]) {
     btn.textContent = `${name}: ${on ? 'On' : 'Off'}`; btn.classList.toggle('off', !on); btn.setAttribute('aria-pressed', String(on));
+    const id = name === 'Music' ? 'music' : 'sounds';                     // (the same symbols as the game's Settings: a lute, a bell)
+    btn.style.setProperty('--ico', iconURL(`ui:${id}:${on}`, (g, x, y) => pixelIcon(`ui:${id}:${on}`, 10, gg => GLYPHS.ui(gg, id, on), x, y, g)));
   }
 }
 musicBtn.onclick = () => { SND.setMusic(!SND.prefs.music); soundLabels(); };
@@ -11991,16 +12010,41 @@ const showHowTo = on => { titleMain.hidden = on; howto.hidden = !on; titleArt.hi
 // the Vault: a look's first tap tries it on (and readies the purchase), a second tap buys it; a look you own is worn with one tap
 let vaultArm = null, vaultTry = null, vaultFrame = 0;
 const vaultView = () => { const v = readVault(); return vaultTry ? {...v.wear, [vaultTry.slot]: vaultTry.id} : v.wear; };
-function swatchOf(slot, id, v) {
-  const L = ART.LOOKS, c = a => `rgb(${a.join(',')})`;
-  if (slot === 'flame') { const f = L.flame[id].c; return `radial-gradient(circle at 50% 62%, ${f[2]}, ${f[1]} 42%, ${f[0]} 78%)`; }
-  if (slot === 'hair') return c(L.hair[id]);
-  if (slot === 'beard') return id === 'none' ? 'transparent' : c(L.hair[v.wear.hair] || L.hair.brown);
-  return `linear-gradient(135deg, ${c(L[slot][id][1])}, ${c(L[slot][id][0])})`;
+// (2026-11-29 polish) each look in the Vault as a symbol in the game's pixels, in its own colours: a flame, a lock of
+// hair, a beard, a ragged tunic, a feather (they were plain colour circles)
+function lookGlyph(g, slot, id, v) {
+  const L = ART.LOOKS, rgb = a => `rgb(${a.join(',')})`;
+  const drop = (cy, s, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, cy - s * 1.5); g.quadraticCurveTo(s * 1.15, cy - s * 0.25, s * 0.9, cy + s * 0.35);
+    g.arc(0, cy + s * 0.35, s * 0.9, 0, Math.PI); g.quadraticCurveTo(-s * 1.15, cy - s * 0.25, 0, cy - s * 1.5); g.fill(); };
+  if (slot === 'flame') { const f = L.flame[id].c; drop(1.6, 6.4, f[0]); drop(3.4, 4.2, f[1]); drop(5, 2.2, f[2]); return; }
+  if (slot === 'hair' || slot === 'beard') {                             // a face, wearing the hair or the beard
+    const col = rgb(slot === 'hair' ? L.hair[id] : L.hair[v.wear.hair] || L.hair.brown);
+    if (slot === 'hair') { g.fillStyle = col; g.beginPath(); g.ellipse(0, 0.6, 7.6, 8.6, 0, 0, Math.PI * 2); g.fill(); }   // (the hair behind the head)
+    g.fillStyle = '#d8a684'; g.beginPath(); g.ellipse(0, 2, 5.2, 6.4, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#a87458'; g.fillRect(1.6, -1, 3.6, 9);                   // (its shadowed side)
+    if (slot === 'hair') { g.fillStyle = col; g.beginPath(); g.moveTo(-6.2, 0); g.quadraticCurveTo(-6, -7.6, 0, -7.4); g.quadraticCurveTo(6, -7.6, 6.2, 0);
+      g.lineTo(4, -2.6); g.lineTo(1.4, -1.4); g.lineTo(-1.6, -3); g.lineTo(-4.2, -1.2); g.closePath(); g.fill(); }
+    else if (id !== 'none') { const low = id === 'long' ? 10 : 7.4; g.fillStyle = col; g.beginPath(); g.moveTo(-5.4, 1.6); g.quadraticCurveTo(-5.6, low - 1.6, 0, low);
+      g.quadraticCurveTo(5.6, low - 1.6, 5.4, 1.6); g.lineTo(3, 3.4); g.lineTo(-3, 3.4); g.closePath(); g.fill(); g.fillRect(-3.4, 2.4, 6.8, 1.6); }
+    g.fillStyle = '#1a1416'; g.fillRect(-3, 0.6, 1.6, 1.6); g.fillRect(1.4, 0.6, 1.6, 1.6);   // its eyes
+    return;
+  }
+  const [dk, lt] = L[slot][id];
+  const gr = g.createLinearGradient(-8, -8, 8, 8); gr.addColorStop(0, rgb(lt)); gr.addColorStop(1, rgb(dk)); g.fillStyle = gr;
+  if (slot === 'rags') {                                                    // a ragged tunic, its hem torn
+    g.beginPath(); g.moveTo(-8.4, -5.4); g.lineTo(-3.6, -8.4); g.lineTo(3.6, -8.4); g.lineTo(8.4, -5.4); g.lineTo(6.4, -1.6); g.lineTo(5.6, -1.8); g.lineTo(5.8, 8.6);
+    g.lineTo(3.4, 6.4); g.lineTo(1.4, 8.8); g.lineTo(-0.8, 6.2); g.lineTo(-3, 8.6); g.lineTo(-5.8, 6.6); g.lineTo(-5.6, -1.8); g.lineTo(-6.4, -1.6); g.closePath(); g.fill();
+    g.fillStyle = '#1a1416'; g.beginPath(); g.moveTo(-2.4, -8.4); g.lineTo(0, -5); g.lineTo(2.4, -8.4); g.closePath(); g.fill();
+    return;
+  }
+  g.beginPath(); g.moveTo(-6.6, 9); g.quadraticCurveTo(-7, -2, 6.8, -9.2); g.quadraticCurveTo(7.6, 2, -6.6, 9); g.fill();   // a plume's feather
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-6.6, 9); g.quadraticCurveTo(-1, -1, 6.8, -9.2); g.stroke();
 }
 function renderVault() {
   const v = readVault();
   vaultCoins.textContent = v.coins;
+  const coin = document.querySelector('#vault .vcoin');                    // (the coin: the game's own, in pixels)
+  if (coin) coin.style.background = iconURL('ui:coin', (g, x, y) => pixelIcon('ui:coin', 10, gg => GLYPHS.ui(gg, 'coin'), x, y, g)) + ' center / contain no-repeat';
   vaultList.textContent = '';
   for (const slot of LOOK_SLOTS) {
     const C = COSMETICS[slot], h = document.createElement('h4'), note = document.createElement('p'), grid = document.createElement('div');
@@ -12010,7 +12054,9 @@ function renderVault() {
       const armed = !!(vaultArm && vaultArm.slot === slot && vaultArm.id === id), trying = !!(vaultTry && vaultTry.slot === slot && vaultTry.id === id);
       b.className = [wearing && 'wearing', (armed || trying) && 'armed', !owned && v.coins < price && 'poor'].filter(Boolean).join(' ');
       const sw = document.createElement('span'), nm = document.createElement('span'), st = document.createElement('span');
-      sw.className = 'sw2'; sw.style.background = swatchOf(slot, id, v); nm.textContent = name; st.className = 'state';
+      const gk = `look:${slot}:${id}:${slot === 'beard' ? v.wear.hair : ''}`;
+      sw.className = 'sw2 px'; sw.style.background = iconURL(gk, (g, x, y) => pixelIcon(gk, 12, gg => lookGlyph(gg, slot, id, v), x, y, g)) + ' center / contain no-repeat';
+      nm.textContent = name; st.className = 'state';
       st.textContent = wearing ? 'Wearing' : owned ? 'Wear' : armed ? `Tap again: ${price}` : trying ? `Need ${price - v.coins} more` : `${price} coins`;
       b.append(sw, nm, st);
       b.onclick = () => vaultTap(slot, id);
@@ -12370,7 +12416,8 @@ function beginRun(c) {
   title.hidden = true; run.start = Date.now(); requestFrames(); draw();
 }
 classBack.onclick = () => showClassPick(false);
-const explainLabel = () => { explainBtn.textContent = `Explain actions: ${explainFirst ? 'On' : 'Off'}`; explainBtn.setAttribute('aria-pressed', explainFirst); };
+const explainLabel = () => { explainBtn.textContent = `Explain actions: ${explainFirst ? 'On' : 'Off'}`; explainBtn.setAttribute('aria-pressed', explainFirst);
+  explainBtn.classList.toggle('off', !explainFirst); explainBtn.style.setProperty('--ico', iconURL('book:explain', (g, x, y) => drawBookIcon(x, y, 10, 1, undefined, g))); };
 explainBtn.onclick = () => { setExplain(!explainFirst); explainLabel(); };
 explainLabel();
 contBtn.onclick = () => {
