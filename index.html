@@ -7285,8 +7285,11 @@ function drawCombat() {
     ctx.textAlign = 'center';
     outlinedText(`${hp}/${p.max}`, hb.x, hb.y + 16, '#fff');
     // what the enemies have done to you this fight: armor eaten away, your nerve shaken by a Wail
-    const marks = [sunder ? `Armor −${sunder}` : '', weak ? 'Shaken' : '', pburn ? 'Burning' : '', pchill ? 'Chilled' : '', pstun ? 'Stunned' : '', shownWard() > 0 ? `Ward ${shownWard()}` : '', aimed ? (aimed === 'sure' ? 'Lined up' : 'Aiming') : ''].filter(Boolean).join(' · ');
-    if (marks && !over) { ctx.font = `600 11px ${GAME_FONT}`; outlinedText(marks, hb.x, hb.y + 30, '#e8a070'); }
+    // (2026-11-29 polish: each a small chip, its sign and its word in its own colour, like the signs on the enemies' plates)
+    const marks = [sunder && ['armor', `Armor −${sunder}`, '#c8ccd6'], weak && ['shaken', 'Shaken', '#c8a0ff'], pburn && ['burn', 'Burning', EL_COL.flame],
+      pchill && ['chill', 'Chilled', EL_COL.frost], pstun && ['stun', 'Stunned', '#66ddff'], shownWard() > 0 && ['ward', `Ward ${shownWard()}`, '#f2e8cc'],
+      aimed && ['off', aimed === 'sure' ? 'Lined up' : 'Aiming', '#f0c048']].filter(Boolean);
+    if (marks.length && !over) heroMarks(marks, hb.x, hb.y + 21);
   }
   // each enemy's name over its head, with its green health bar under the name (kept on screen at the edges)
   ctx.font = `600 11px ${GAME_FONT}`;
@@ -7555,8 +7558,12 @@ function drawTopBar() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
   ctx.font = `600 13px ${GAME_FONT}`;
-  // the last argument squeezes the text to fit if a wider backup font is showing
-  ctx.fillText(`Lv ${level} - Floor ${floor + 1}/${FLOORS}`, 8, 14, 140);
+  // the words in old gold, the numbers in white, a middle dot between (squeezed to fit if a wider backup font is showing)
+  const lvParts = [['Lv ', '#c8b48a'], [String(level), '#ffffff'], ['  ·  Floor ', '#c8b48a'], [`${floor + 1}/${FLOORS}`, '#ffffff']];
+  const lvSq = Math.min(1, 140 / lvParts.reduce((s2, [t2]) => s2 + ctx.measureText(t2).width, 0));
+  let lvX = 8;
+  for (const [t2, c2] of lvParts) { const w2 = ctx.measureText(t2).width * lvSq; ctx.fillStyle = c2; ctx.fillText(t2, lvX, 14, w2); lvX += w2; }
+  ctx.fillStyle = '#fff';
   const hp = shownHp('player');                                            // (in a fight, as of the last blow that has landed)
   bar(12, 19, 132, 13, hp, p.max, poison ? 'poison' : 'hp', 'top');      // purple while poisoned
   ctx.font = `600 11px ${GAME_FONT}`;
@@ -10848,11 +10855,32 @@ const EL_SIGN = {flame: ['..#..', '.##..', '.###.', '##.##', '.###.'], frost: ['
 // (2026-11-29 polish) what is on an enemy, as a sign after its name: burning, chilled, soaked (the elements' own signs),
 // frozen (an ice crystal) and off balance (a gold target)
 const STATUS_SIGN = {burn: ['flame', EL_COL.flame], chill: ['frost', EL_COL.frost], soak: ['water', EL_COL.water],
-  ice: [['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..'], '#e8f8ff'], off: [['.###.', '#...#', '#.#.#', '#...#', '.###.'], '#f0c048']};   // (off balance: a target, your next hit on it can't miss)
-function statusSign(m, x, y) {
+  ice: [['..#..', '.#.#.', '#.#.#', '.#.#.', '..#..'], '#e8f8ff'],
+  armor: [['#####', '##.##', '#.#.#', '.#.#.', '..#..'], '#c8ccd6'], shaken: [['.###.', '#.#.#', '#####', '.#.#.', '.....'], '#c8a0ff'],
+  stun: [['..#..', '.###.', '#####', '.###.', '.#.#.'], '#66ddff'], ward: [['#####', '#...#', '#...#', '.#.#.', '..#..'], '#f2e8cc'], off: [['.###.', '#...#', '#.#.#', '#...#', '.###.'], '#f0c048']};   // (off balance: a target, your next hit on it can't miss)
+function statusSign(m, x, y, tile = true) {
   const [rows, col] = STATUS_SIGN[m], R = typeof rows === 'string' ? EL_SIGN[rows] : rows;
-  ctx.fillStyle = 'rgba(6,4,8,0.75)'; ctx.fillRect(x - 6, y - 6, 12, 12);
+  if (tile) { ctx.fillStyle = 'rgba(6,4,8,0.75)'; ctx.fillRect(x - 6, y - 6, 12, 12); }
   ctx.fillStyle = col; R.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') ctx.fillRect(x - 5 + i * 2, y - 5 + j * 2, 2, 2); }));
+}
+// (2026-11-29 polish) what is on you in a fight, as chips under your health: a sign and a word each, in two rows if need be
+function heroMarks(list, cx, y) {
+  ctx.font = textFont(10);
+  const chips = list.map(([m, word, col]) => ({m, word, col, w: 19 + ctx.measureText(word).width})), rows = [[]];
+  let rw = 0;
+  for (const c of chips) { if (rw && rw + c.w + 3 > 196) { rows.push([]); rw = 0; } rows[rows.length - 1].push(c); rw += c.w + 3; }
+  rows.forEach((row, j) => {
+    const total = row.reduce((s2, c) => s2 + c.w, 0) + 3 * (row.length - 1);
+    let x = Math.round(Math.max(4, Math.min(284 - total, cx - total / 2)));
+    for (const c of row) {
+      const yy = y + j * 16;
+      chamfer(x, yy, c.w, 14, 3); ctx.fillStyle = 'rgba(8,6,10,0.8)'; ctx.fill(); ctx.strokeStyle = c.col; ctx.globalAlpha = 0.65; ctx.lineWidth = 0.8; ctx.stroke(); ctx.globalAlpha = 1;
+      statusSign(c.m, x + 8, yy + 7, false);
+      ctx.font = textFont(10); ctx.fillStyle = c.col; ctx.textAlign = 'left'; ctx.fillText(c.word, x + 15, yy + 10.5);
+      x += c.w + 3;
+    }
+  });
+  ctx.textAlign = 'center';
 }
 function elSign(el, x, y) { ctx.fillStyle = EL_COL[el]; EL_SIGN[el].forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') ctx.fillRect(x - 5 + i * 2, y - 5 + j * 2, 2, 2); })); }
 // a book (or a kit of arrows) as a little pixel picture: its cover, its clasp; the rank shows in the clasp's metal.
