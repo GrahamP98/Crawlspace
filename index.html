@@ -7274,7 +7274,13 @@ function drawCombat() {
       (f.off && !dead ? ' (off balance)' : '') + (f.chill > 0 && !dead ? ' (chilled)' : '') + (f.soak > 0 && !dead ? ' (soaked)' : '') + (f.iced && !dead ? ' (frozen)' : '');
     const half = ctx.measureText(label).width / 2, cx = Math.max(half + 4, Math.min(284 - half, (b.x0 + b.x1) / 2)), top = Math.max(b.y0, dead ? 26 : 44);
     if (!dead && phase !== 'loot') { drawIntent(f, Math.max(30, Math.min(258, cx)), top - 26); ctx.font = `600 11px ${GAME_FONT}`; }
-    if (!dead) {                                                           // a dark plaque with a gilt edge behind the name and its bar
+    if (!dead && f.boss) {                                                 // (2026-11-29 polish) the Ogre King's: a gilt plate, a crown each side, a longer bar
+      const pw = Math.max(112, ctx.measureText(label).width + 44), px = Math.max(2, Math.min(286 - pw, cx - pw / 2));
+      chamfer(px, top - 26, pw, 25, 4); ctx.fillStyle = 'rgba(28,12,10,0.82)'; ctx.fill(); ctx.strokeStyle = '#e8b848'; ctx.lineWidth = 1.2; ctx.stroke();
+      chamfer(px + 2.5, top - 23.5, pw - 5, 20, 3); ctx.strokeStyle = 'rgba(240,192,72,0.32)'; ctx.lineWidth = 0.8; ctx.stroke();
+      pixelIcon('boss:crown', 5, crownGlyph, px + 11, top - 14); pixelIcon('boss:crown', 5, crownGlyph, px + pw - 11, top - 14);
+      bar(Math.max(4, Math.min(284 - (pw - 40), cx - (pw - 40) / 2)), top - 9, pw - 40, 5, fh, f.max, 'hp', f);
+    } else if (!dead) {                                                    // a dark plaque with a gilt edge behind the name and its bar
       const pw = Math.max(54, ctx.measureText(label).width + 12), px = Math.max(2, Math.min(286 - pw, cx - pw / 2));
       chamfer(px, top - 24, pw, 22, 3); ctx.fillStyle = 'rgba(14,10,16,0.62)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,170,80,0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
       bar(Math.max(4, Math.min(236, cx - 24)), top - 9, 48, 5, fh, f.max, 'hp', f);
@@ -7288,15 +7294,38 @@ function drawCombat() {
       outlinedText('V', xv, top - 12, '#ff5040');
       if (post) outlinedText(post, xv + ctx.measureText('V').width, top - 12, '#fff');
       ctx.textAlign = 'center';
-    } else outlinedText(label, cx, top - 12, dead ? '#777' : '#fff');
+    } else outlinedText(label, cx, top - 12, dead ? '#777' : f.boss ? '#ffd870' : '#fff');
   }
   ctx.textAlign = 'left';
+  if (boss && !F && !over) bossTitle(now);                                 // (his name on a banderole as his fight opens)
   drawSpellCard();                                                         // (what a tapped action will do)
   if (F) drawFinale(t);
   if (intro < 1) { ctx.fillStyle = `rgba(6,4,8,${Math.pow(1 - intro, 2) * 0.9})`; ctx.fillRect(-10, -10, CANVAS_W + 20, PLAY_H + 20); }   // out of the dark
   ctx.restore();
 }
 
+// (2026-11-29 polish) a small gold crown, the Ogre King's mark on his name plate
+function crownGlyph(g) {
+  g.fillStyle = '#d89a28'; g.beginPath(); g.moveTo(-8.6, 6.4); g.lineTo(-8.6, -4.6); g.lineTo(-4.2, -0.4); g.lineTo(0, -8); g.lineTo(4.2, -0.4); g.lineTo(8.6, -4.6); g.lineTo(8.6, 6.4); g.closePath(); g.fill();
+  g.fillStyle = '#ffe08a'; g.fillRect(-8.6, 2.6, 17.2, 3.8);
+  g.fillStyle = '#c81e30'; g.fillRect(-1.8, 2.8, 3.6, 3.2);
+  g.fillStyle = '#fff2b8'; for (const [x, y] of [[-8.6, -4.6], [0, -8], [8.6, -4.6]]) { g.beginPath(); g.arc(x, y, 1.7, 0, Math.PI * 2); g.fill(); }
+}
+// (2026-11-29 polish) as the Ogre King's fight opens, his name on a banderole across the hall: in, held, gone
+const BOSS_TITLE = {in: 0.35, hold: 1.9, out: 0.7};
+function bossTitle(now) {
+  const s = (now - fightIntro) / 1000 - FIGHT_INTRO_MS / 1000, T = BOSS_TITLE;
+  if (s < 0 || s > T.in + T.hold + T.out || phase !== 'choice') return;
+  const a = s < T.in ? s / T.in : s < T.in + T.hold ? 1 : 1 - (s - T.in - T.hold) / T.out, y = 50 - 6 * (1 - Math.min(1, s / T.in));
+  ctx.save();
+  const band = ctx.createLinearGradient(0, y - 28, 0, y + 28);
+  band.addColorStop(0, 'rgba(4,2,6,0)'); band.addColorStop(0.5, `rgba(4,2,6,${0.55 * a})`); band.addColorStop(1, 'rgba(4,2,6,0)');
+  ctx.fillStyle = band; ctx.fillRect(0, y - 28, CANVAS_W, 56);
+  drawOrn(ribbonOrn(252, 30), 18, y - 15, false, 1, a);
+  ctx.globalAlpha = a;
+  titleText(`The ${BOSS.name}`, 144, y + 5, 22, '#5a1e14', 'center', 200);
+  ctx.restore();
+}
 // tap an enemy on the combat screen to target it: the living enemy whose figure you tapped, the nearest one
 // if figures overlap (a group stands in depth, the ones in front partly hiding the ones behind)
 function tapTarget(cx, cy) {
