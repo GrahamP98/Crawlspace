@@ -186,15 +186,15 @@
       <summary>Classes</summary>
       <p>You choose a class before every run. Each finds only its own gear: a Knight finds swords and shields, a Warlock staffs and robes, a Ranger bows, quivers and leathers. While the game is being playtested, all three are open.</p>
       <p><b>Knight</b>: the class you know. <b>Normal</b>, <b>Heavy</b> and <b>Block</b> in a fight, a shield for blocking, and the heaviest armor.</p>
-      <p><b>Warlock</b>: a staff and spells, robes instead of armor, and no shield, so no Block. His bar holds up to five spells. He always has <b>Strike</b>, a plain bolt of magic for <span data-g="strikeShare">75%</span> of a hit, and starts with <b>Bone Ward</b>. <b>Spellbooks</b> turn up where a Knight would find a shield, and merchants sell one. Each teaches an element, or ranks up his ward:</p>
+      <p><b>Warlock</b>: a staff and spells, robes instead of armor, and no shield, so no Block. His bar holds up to five spells. He always has <b>Strike</b>, a plain bolt of magic for <span data-g="strikeShare">75%</span> of a hit, and starts with <b>Bone Ward</b>. <b>Spellbooks</b> turn up where a Knight would find a shield, and merchants sell one. Each teaches an element. A Warlock's spellbooks have no rank: his <b>staff</b> sets the tier of every spell, Poor with a Gnarled Staff (or none), Fair with an Ebony Staff, Superior with an Obsidian Staff. The numbers below go Poor/Fair/Superior. A spellbook he already knows sells for <span data-g="bookDup">10</span> coins.</p>
       <ul>
-        <li><b>Fire</b>: <span data-g="flameShare">70%</span> of a hit, then the enemy burns for <span data-g="flameBurn">3/4/5</span> damage a turn (by the book's rank) for <span data-g="flameTurns">3</span> turns. Setting it alight again starts its turns over. A burning Troll can't regenerate.</li>
-        <li><b>Frost</b>: <span data-g="frostShare">75%</span> of a hit, and the enemy is chilled for your next <span data-g="frostTurns">2</span> turns: your spells miss it <span data-g="frostChill">10%</span> less often. <span data-g="frostFreeze">20%</span> of the time it also freezes solid and loses its next move, though never twice in a row.</li>
-        <li><b>Lightning</b>: <span data-g="boltShare">85%</span> of a hit, and then it may jump: each other enemy has a <span data-g="boltChance">40%</span> chance to be struck too, for <span data-g="boltJump">40%</span> of the damage.</li>
-        <li><b>Water</b>: <span data-g="waterShare">70%</span> of a hit, and the enemy is soaked for your next <span data-g="waterTurns">2</span> turns.</li>
-        <li><b>Earth</b>: <span data-g="earthShare">90%</span> of a hit that goes straight through armor.</li>
-        <li><b>Wind</b>: <span data-g="windShare">60%</span> of a hit, and the enemy's next blow is <span data-g="windMiss">25%</span> more likely to miss (a big move like a Charge still lands).</li>
-        <li><b>Bone Ward</b> (his from the start, at Poor): soaks up the next <span data-g="wardSoak">11/14/18</span> damage (by rank) from blows aimed at you. When it breaks, its shards hit whoever broke it for <span data-g="wardBite">4/6/8</span>. Once it breaks, <span data-g="wardWait">2</span> turns before another.</li>
+        <li><b>Fire</b>: <span data-g="flameShare">70%</span> of a hit, then the enemy burns for <span data-g="flameBurn">3/4/5</span> damage a turn for <span data-g="flameTurns">3</span> turns. Setting it alight again starts its turns over. A burning Troll can't regenerate.</li>
+        <li><b>Frost</b>: <span data-g="frostShare">75%</span> of a hit, and the enemy is chilled for your next <span data-g="frostTurns">2</span> turns: your spells miss it <span data-g="frostChill">10%</span> less often. <span data-g="frostFreeze">15/20/25%</span> of the time it also freezes solid and loses its next move, though never twice in a row.</li>
+        <li><b>Lightning</b>: <span data-g="boltShare">85%</span> of a hit, and then it may jump: each other enemy has a <span data-g="boltChance">30/40/50%</span> chance to be struck too, for <span data-g="boltJump">40%</span> of the damage.</li>
+        <li><b>Water</b>: <span data-g="waterShare">70%</span> of a hit, and the enemy is soaked for your next <span data-g="waterTurns">1/2/3</span> turns.</li>
+        <li><b>Earth</b>: <span data-g="earthShare">80/85/90%</span> of a hit that goes straight through armor.</li>
+        <li><b>Wind</b>: <span data-g="windShare">60%</span> of a hit, and the enemy's next blow is <span data-g="windMiss">30/35/40%</span> more likely to miss (a big move like a Charge still lands).</li>
+        <li><b>Bone Ward</b> (his from the start): soaks up the next <span data-g="wardSoak">10/12/14</span> damage from blows aimed at you. When it breaks, its shards hit whoever broke it for <span data-g="wardBite">3/4/5</span>. Once it breaks, <span data-g="wardWait">2</span> turns before another.</li>
       </ul>
       <p><b>Mana</b>: he starts every fight with <span data-g="manaMax">12</span> mana (the blue bar under his health). Every spell but Strike costs some, shown on its button: Bone Ward <span data-g="costWard">2</span>, Wind <span data-g="costWind">1</span>, Water <span data-g="costWater">1</span>, Frost <span data-g="costFrost">2</span>, Lightning <span data-g="costLightning">2</span>, Earth <span data-g="costEarth">2</span>, Fire <span data-g="costFlame">3</span>. Strike costs nothing and gives <span data-g="manaBack">2</span> back. A streak's finisher costs nothing extra. Mana is full again at the start of every fight.</p>
       <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
@@ -212,7 +212,7 @@
       <p><b>Weaknesses</b>: every kind of enemy is weak to one element and takes +<span data-g="weak">20%</span> from it. A Warlock sees the element's sign by its name.</p>
       <p>Spells can't be blocked by shields or struck back at. The numbers on the buttons include Charges, weaknesses and reactions, and the blue gem on each button is its mana cost (+2 on Strike: mana back). No spell heals a Warlock, so keep potions for the deep floors.</p>
       <p><b>Ranger</b>: a bow from the first fight (an Ash Shortbow, the worst there is), a quiver in place of a shield, leather armor, and no Block. He always has <b>Shoot</b> (a plain hit) and starts with <b>Aimed Shot</b> (spend a turn aiming: the next arrow can't miss and does <span data-g="aimMult">2.5</span> times the damage). <b>Arrow and trap kits</b> teach <b>Fire Arrow</b>, <b>Pinning Shot</b> (an enemy loses its next move), <b>Volley</b> (every enemy at once), <b>Snare</b> (catches an enemy's next melee blow) and <b>Smoke Bomb</b> (each blow at you this turn has a <span data-g="smokeMiss">60%</span> chance to miss, and behind it you line up your next arrow so it can't miss and does <span data-g="smokeMult">1.5</span> times the damage; then <span data-g="smokeWait">3</span> turns before another). Arrows reach a Wyvern on the wing, but a Dark Knight's raised guard catches half of each one. Leathers are light, so perks that give him more health (Vitality, Second Wind) carry a Ranger further than ones that make him hit harder. A merchant won't buy his only bow; he can trade it in for a better one.</p>
-      <p>A spellbook or kit can be <b>Poor</b>, <b>Fair</b> or <b>Superior</b>, like gear, and the rank makes some actions stronger (Fire, Bone Ward and Fire Arrow). Finding a better copy of one you know raises it. With a full bar, learning a new one means forgetting one (never Strike, Bone Ward or Shoot).</p>
+      <p>A Ranger's kit can be <b>Poor</b>, <b>Fair</b> or <b>Superior</b>, like gear, and the rank makes Fire Arrow stronger. Finding a better copy of one you know raises it. (A Warlock's spellbooks have no rank: his staff sets his spells'.) With a full bar, learning a new one means forgetting one (never Strike, Bone Ward or Shoot).</p>
       <p>In a fight, tap a Warlock's or Ranger's action once to read what it will do to your target, in numbers, and again to use it. You can turn that off in Settings. The buttons show numbers too: "≈14" is about how much a hit should do.</p>
     </details>
 
@@ -1301,10 +1301,10 @@ const PERKS = {
     info: k => `Every fire you start (Fire, Inferno, Wildfire) burns for ${PERK_EL.burn} more turn. You can only take it once.`},
   cryomancer: {name: 'Cryomancer', rarity: 'uncommon', once: true, cls: 'warlock', el: 'frost',
     brief: k => 'Frost freezes more often. Once only.', card: k => `Freeze +${pct(PERK_EL.freeze)}`,
-    info: k => `Frost freezes its target ${pct(SPELL.frost.freeze + PERK_EL.freeze)} of the time instead of ${pct(SPELL.frost.freeze)}. You can only take it once.`},
+    info: k => `Frost freezes its target ${Math.round(PERK_EL.freeze * 100)}% more often (${pct(spellOf('frost').freeze)} with your staff now). You can only take it once.`},
   stormcaller: {name: 'Stormcaller', rarity: 'uncommon', once: true, cls: 'warlock', el: 'lightning',
     brief: k => 'Lightning jumps more often. Once only.', card: k => `Jumps +${pct(PERK_EL.jump)}`,
-    info: k => `Lightning jumps to each other enemy ${pct(SPELL.lightning.chance + PERK_EL.jump)} of the time instead of ${pct(SPELL.lightning.chance)}. You can only take it once.`},
+    info: k => `Lightning jumps to each other enemy ${Math.round(PERK_EL.jump * 100)}% more often (${pct(spellOf('lightning').chance)} with your staff now). You can only take it once.`},
   tidecaller: {name: 'Tidecaller', rarity: 'uncommon', once: true, cls: 'warlock', el: 'water',
     brief: k => 'Soakings last a turn longer. Once only.', card: k => `Soak +${PERK_EL.soak} turn`,
     info: k => `Enemies you soak (Water, Flood) stay soaked for ${PERK_EL.soak} more turn. You can only take it once.`},
@@ -1313,7 +1313,7 @@ const PERKS = {
     info: k => `Your Earth spells hit ${pct(PERK_EL.earth)} harder. You can only take it once.`},
   windcaller: {name: 'Windcaller', rarity: 'uncommon', once: true, cls: 'warlock', el: 'wind',
     brief: k => 'Wind throws blows off more. Once only.', card: k => `Gust +${pct(PERK_EL.gust)}`,
-    info: k => `An enemy you hit with Wind (or a Tempest) is ${pct(SPELL.wind.miss + PERK_EL.gust)} more likely to miss with its next blow, instead of ${pct(SPELL.wind.miss)}. You can only take it once.`},
+    info: k => `An enemy you hit with Wind (or a Tempest) is ${Math.round(PERK_EL.gust * 100)}% more likely still to miss with its next blow (${pct(spellOf('wind').miss)} with your staff now). You can only take it once.`},
   purse: {name: 'Tight Purse', rarity: 'uncommon', once: true,
     brief: k => 'No theft. More gold. Coins add damage. Once only.',
     card: k => `Gold +${pct(purseBonus(k))}, coins hit`,
@@ -1554,13 +1554,18 @@ const CLASS_NAME = {knight: 'Knight', warlock: 'Warlock', ranger: 'Ranger'};
 // carried him), Hex, Blood Pact, Dread, Pestilence and Corpse Burst
 const SPELL = {
   strike:    {share: 0.70},                                        // a plain bolt: 70% of a hit
-  flame:     {share: 0.65, burn: [3, 4, 5], turns: 3},             // 65% of a hit, then it burns (by rank: Poor, Fair, Superior)
-  frost:     {share: 0.70, chill: 0.10, turns: 2, freeze: 0.20},   // 70%, and chilled: your spells miss it 10% less for your next 2 turns; 20%: frozen, it loses its next move
-  lightning: {share: 0.80, chance: 0.40, jump: 0.40, conduct: 0.70},   // 80%, and a 40% chance to jump to each other enemy for 40% of the damage (soaked: to every one, for 70%)
-  water:     {share: 0.70, turns: 2},                              // 70%, and soaked for your next 2 turns (see the reactions)
-  earth:     {share: 0.85},                                        // 85%, through its armor
-  wind:      {share: 0.60, miss: 0.35},                            // 60%, and its next blow is 35% more likely to miss
-  ward:      {soak: [11, 14, 18], wait: 2, bite: [4, 6, 8]}        // once it breaks, 2 of your turns before you can raise another; as it breaks, its shards hit the breaker (by rank)
+// (2026-11-29, the user's design: a Warlock's spellbooks have no rank. His staff's tier sets every spell's: a Gnarled Staff
+// or none Poor, an Ebony Staff Fair, an Obsidian Staff Superior. Where a spell's number is a list of three, it goes by
+// that tier, through rankOf and spellOf)
+  flame:     {share: 0.65, burn: [3, 4, 5], turns: 3},             // 65% of a hit, then it burns (by your staff: Poor, Fair, Superior)
+  frost:     {share: 0.70, chill: 0.10, turns: 2, freeze: [0.15, 0.20, 0.25]},   // 70%, and chilled: your spells miss it 10% less for your next 2 turns; 15/20/25%: frozen, it loses its next move
+  lightning: {share: 0.80, chance: [0.30, 0.40, 0.50], jump: 0.40, conduct: 0.70},   // 80%, and a 30/40/50% chance to jump to each other enemy for 40% of the damage (soaked: to every one, for 70%)
+  water:     {share: 0.70, turns: [1, 2, 3]},                      // 70%, and soaked for your next 1/2/3 turns (see the reactions; 1 is just enough for a follow-up next turn)
+  earth:     {share: [0.80, 0.85, 0.90]},                          // 80/85/90%, through its armor
+  wind:      {share: 0.60, miss: [0.30, 0.35, 0.40]},              // 60%, and its next blow is 30/35/40% more likely to miss
+  ward:      {soak: [10, 12, 14], wait: 2, bite: [3, 4, 5]}        // once it breaks, 2 of your turns before you can raise another; as it breaks, its shards hit the breaker (by your staff)
+  // (2026-11-29: with the staff setting its tier, the ward was mostly Fair or Superior; at 11/14/18, bite 4/6/8, the elite bot won
+  // 35%. At 10/12/14, bite 3/4/5, about 17%)
 };
 // 2026-11-25, the elements working together (from the Warlock Lab):
 // CHARGE: a Strike that lands stores 1 Charge (up to 3); his next element spends them all for +15% damage each.
@@ -1626,8 +1631,10 @@ function alignStaff(k, g) {
 // WARLOCK PERKS: one for each element, dealt only to a Warlock with that element on his bar, once only (see PERKS)
 const PERK_EL = {burn: 1, freeze: 0.10, jump: 0.20, soak: 1, earth: 0.15, gust: 0.10};
 // a spell's numbers with your elemental perks in them
+const TIERED = ['freeze', 'chance', 'turns', 'share', 'miss'];   // (a spell's numbers that go by the staff's tier when they are lists)
 function spellOf(kind) {
-  const S = SPELL[kind] || SPELL.strike;
+  const S0 = SPELL[kind] || SPELL.strike, R = rankOf(kind), S = {...S0};
+  for (const k of TIERED) if (Array.isArray(S0[k])) S[k] = S0[k][R];
   if (kind === 'flame' && perkN('pyromancer')) return {...S, turns: S.turns + PERK_EL.burn};
   if (kind === 'frost' && perkN('cryomancer')) return {...S, freeze: S.freeze + PERK_EL.freeze};
   if (kind === 'lightning' && perkN('stormcaller')) return {...S, chance: S.chance + PERK_EL.jump};
@@ -1675,7 +1682,7 @@ const ACTION = {   // name: its full name; label: on its button
 };
 const BASE_ACTION = {warlock: 'strike', ranger: 'shoot'};
 const STARTER = {warlock: 'ward', ranger: 'aim'};   // (Poor until a better book raises it)
-const OPTIONS = {warlock: ['flame', 'frost', 'lightning', 'water', 'earth', 'wind', 'ward'], ranger: ['fire', 'pin', 'aim', 'volley', 'snare', 'smoke']};
+const OPTIONS = {warlock: ['flame', 'frost', 'lightning', 'water', 'earth', 'wind'], ranger: ['fire', 'pin', 'aim', 'volley', 'snare', 'smoke']};
 const SHORT = {   // one line each
   strike: 'A plain bolt of magic at one enemy.', shoot: 'A plain arrow at one enemy.',
   flame: 'A bolt of fire that sets one enemy burning.', frost: 'A shard of ice: the enemy is easier to hit, and may freeze solid.',
@@ -1691,20 +1698,23 @@ const BAR_SIZE = 4, barSize = () => cls === 'warlock' ? 5 : BAR_SIZE;
 // actions you can never forget: the base one, and a Warlock's Bone Ward
 const keepsAction = id => id === BASE_ACTION[cls] || (cls === 'warlock' && id === 'ward');
 // the How to Play numbers for the classes come from the tuning above, so the guide can't go stale
+const tiersPct = a => a.map(v => Math.round(v * 100)).join('/') + '%';   // (Poor/Fair/Superior: 15/20/25%)
+const BOOK_DUP = 10;   // a spellbook a Warlock knows already: sold for this on the spot (here, ahead of the guide's numbers, which read it)
 { const G = {strikeShare: pct(SPELL.strike.share), flameShare: pct(SPELL.flame.share), flameBurn: SPELL.flame.burn.join('/'), flameTurns: String(SPELL.flame.turns),
-    frostShare: pct(SPELL.frost.share), frostChill: pct(SPELL.frost.chill), frostTurns: String(SPELL.frost.turns), frostFreeze: pct(SPELL.frost.freeze),
-    boltShare: pct(SPELL.lightning.share), boltChance: pct(SPELL.lightning.chance), boltJump: pct(SPELL.lightning.jump), wardSoak: SPELL.ward.soak.join('/'), waterShare: pct(SPELL.water.share), waterTurns: String(SPELL.water.turns), manaMax: String(MANA.max), manaBack: String(MANA.strike),
+    frostShare: pct(SPELL.frost.share), frostChill: pct(SPELL.frost.chill), frostTurns: String(SPELL.frost.turns), frostFreeze: tiersPct(SPELL.frost.freeze),
+    boltShare: pct(SPELL.lightning.share), boltChance: tiersPct(SPELL.lightning.chance), boltJump: pct(SPELL.lightning.jump), wardSoak: SPELL.ward.soak.join('/'), waterShare: pct(SPELL.water.share), waterTurns: SPELL.water.turns.join('/'), bookDup: String(BOOK_DUP), manaMax: String(MANA.max), manaBack: String(MANA.strike),
     costWard: String(MANA.cost.ward), costWind: String(MANA.cost.wind), costWater: String(MANA.cost.water), costFrost: String(MANA.cost.frost),
     costLightning: String(MANA.cost.lightning), costEarth: String(MANA.cost.earth), costFlame: String(MANA.cost.flame), conduct: pct(SPELL.lightning.conduct), wardBite: SPELL.ward.bite.join('/'), staffEl: pct(STAFF_EL_BONUS),
     pburnDmg: String(PBURN.dmg), pburnTurns: String(PBURN.turns), pchill: pct(PCHILL_MISS),
-    earthShare: pct(SPELL.earth.share), windShare: pct(SPELL.wind.share), windMiss: pct(SPELL.wind.miss), chargeEach: pct(ELEM.charge), chargeMax: String(ELEM.chargeMax),
+    earthShare: tiersPct(SPELL.earth.share), windShare: pct(SPELL.wind.share), windMiss: tiersPct(SPELL.wind.miss), chargeEach: pct(ELEM.charge), chargeMax: String(ELEM.chargeMax),
     weak: pct(ELEM.weak), shock: pct(ELEM.shock), shatter: pct(ELEM.shatter),
     aimMult: String(SHOT.aim.mult), smokeMiss: pct(SHOT.smoke.miss), smokeWait: String(SHOT.smoke.wait), smokeMult: String(SHOT.smoke.mult), wardWait: String(SPELL.ward.wait)};
   document.querySelectorAll('#howto [data-g]').forEach(el => { if (G[el.dataset.g]) el.textContent = G[el.dataset.g]; }); }
 const RANKED = ['flame', 'ward', 'fire'];   // the actions a book's rank makes stronger (the rest get their strength from your weapon)
-const BOOK_PRICE = [20, 35, 55];                 // a spellbook or a kit at a merchant, by rank
+const isRanked = id => RANKED.includes(id) && cls !== 'warlock';   // (a Warlock's books have no rank: his staff's tier sets his spells')
+const BOOK_PRICE = [20, 35, 55];                 // a spellbook or a kit at a merchant, by rank (a Warlock's spellbook: the middle one)
 const bookNoun = () => cls === 'ranger' ? 'Kit' : 'Spellbook';
-const bookName = b => `${bookNoun()} of ${ACTION[b.id].name}` + (RANKED.includes(b.id) ? ` (${TIERS[b.t]})` : '');
+const bookName = b => `${bookNoun()} of ${ACTION[b.id].name}` + (isRanked(b.id) ? ` (${TIERS[b.t]})` : '');
 // each class's gear: names by tier (Poor, Fair, Superior) and what each piece is worth (the Knight's are the slots below).
 // 2026-11-24: every Warlock and Ranger armor piece is +1, +2 or +3 Defense by tier (4, 8 and 12 for a full set); the
 // Knight, the armored class, keeps one more (his chest piece is +2, +3 or +4: 5, 9 and 13)
@@ -1733,7 +1743,8 @@ const setExplain = on => { explainFirst = on; armed = null; try { localStorage.s
 const classUnlocked = c => true;
 // the gear slots your class fills (a Warlock has no shield: he reads his spellbooks instead; a Ranger's is his quiver)
 const classSlots = () => cls === 'warlock' ? Object.keys(slots).filter(k => k !== 'shield') : Object.keys(slots);
-const rankOf = id => ranks[id] || 0;
+const staffTier = () => worn.weapon ? worn.weapon.tier : 0;   // (a Warlock with no staff casts at Poor)
+const rankOf = id => cls === 'warlock' ? staffTier() : (ranks[id] || 0);   // (a Warlock's spells go by his staff; a Ranger's kits by their own rank)
 
 let level = 1, xp = 0, levelUps = 0, bonusDmg = 0;
 // the campfire at the last camp, halfway through floor 5: it lasts for one thing, either a rest (heal a share of
@@ -1817,8 +1828,10 @@ const makeStock = tier => [
     return {type: 'gear', slot: k, ...g, price: gearPrice(g)};
   }),
   ...(cls === 'knight' ? [] : [(() => {                                  // a Warlock's merchant has a spellbook; a Ranger's, a kit
-    const id = OPTIONS[cls][roll(0, OPTIONS[cls].length - 1)], b = {id, t: tier};
-    return {type: 'book', id, t: tier, tier, name: bookName(b), price: BOOK_PRICE[tier]};
+    // (a Warlock's merchant sells a spell he doesn't know yet, at one price: his books have no rank)
+    const W = cls === 'warlock', pool = W ? OPTIONS[cls].filter(id => !classBar.includes(id)) : [], ids = pool.length ? pool : OPTIONS[cls];
+    const id = ids[roll(0, ids.length - 1)], t = W ? 1 : tier, b = {id, t};
+    return {type: 'book', id, t, tier: t, name: bookName(b), price: BOOK_PRICE[t]};
   })()])
 ];
 let shopStock = [], shopTitle = '';
@@ -10474,7 +10487,7 @@ function setClass(c) {
 // what a found or bought spellbook (or kit) would do for you: 'learn' (a free place on the bar), 'rank' (it raises one
 // you know), 'known' (you know it as well or better already) or 'full' (learning it means forgetting another)
 function bookFit(b) {
-  if (classBar.includes(b.id)) return RANKED.includes(b.id) && rankOf(b.id) < b.t ? 'rank' : 'known';
+  if (classBar.includes(b.id)) return isRanked(b.id) && rankOf(b.id) < b.t ? 'rank' : 'known';
   return classBar.length < barSize() ? 'learn' : 'full';
 }
 // learn a spellbook's (or a kit's) action, putting it in place of forget if the bar is full
@@ -10487,9 +10500,9 @@ function learnBook(b, forget = null) {
 }
 // a spellbook or a kit among your finds: one of your class's actions, ranked by the floor like gear
 function bookLoot() {
-  const fresh = OPTIONS[cls].filter(id => !classBar.includes(id) || (RANKED.includes(id) && rankOf(id) < 2));
+  const fresh = OPTIONS[cls].filter(id => !classBar.includes(id) || (isRanked(id) && rankOf(id) < 2));
   const id = (fresh.length ? fresh : OPTIONS[cls])[roll(0, (fresh.length ? fresh : OPTIONS[cls]).length - 1)];
-  pending = {type: 'book', id, t: lootTier('book')};
+  pending = {type: 'book', id, t: cls === 'warlock' ? 1 : lootTier('book')};   // (a Warlock's book has no rank)
   phase = 'loot';
   lootAt = performance.now();
   saleArm = null;
@@ -10508,9 +10521,18 @@ function bookButtons() {
     {id: 'forget:back', label: 'Keep', sub: 'all of them', fade: ready, enabled: ready >= 1, act: () => { b.forgetting = false; saleArm = null; }}];
   const lv = saleArmed('leaveItem');
   return [
+    fit === 'known' && cls === 'warlock' ? {id: 'sellBook', label: 'Sell', sub: `+${BOOK_DUP}`, tone: 'gold', fade: ready, enabled: ready >= 1, act: sellBook} :   // (one he knows: worth a few coins)
     {id: 'learn', label: fit === 'rank' ? 'Rank up' : 'Learn', sub: fit === 'known' ? 'known' : fit === 'full' ? 'bar is full' : undefined, tone: 'gold',
      fade: ready, enabled: ready >= 1 && fit !== 'known', act: () => { if (fit === 'full') { b.forgetting = true; saleArm = null; } else finishBook(null); }},
     {id: 'leaveItem', label: lv ? 'Leave?' : 'Leave', sub: lv ? 'tap again' : undefined, fade: ready, enabled: ready >= 1, act: leaveItem}];
+}
+// a spellbook a Warlock knows already, sold on the spot
+function sellBook() {
+  if (phase !== 'loot' || !pending || pending.type !== 'book' || bookFit(pending) !== 'known') return;
+  const got = earn(BOOK_DUP);
+  msg.textContent = `You know ${ACTION[pending.id].name} already. You sell the book for ${got} coins.`;
+  SND.fx('sell');
+  closeLoot();
 }
 function finishBook(forget) {
   if (phase !== 'loot' || !pending || pending.type !== 'book') return;
@@ -10521,9 +10543,9 @@ function finishBook(forget) {
 // the card for a spellbook or kit: what it teaches, at its rank, and what it would do to your bar
 function bookCardBody() {
   const b = pending, x = 8, w = 272, fit = bookFit(b), y0 = view.controls;
-  const lines = [SHORT[b.id], rankLine(b.id, b.t),
+  const lines = [SHORT[b.id], cls === 'warlock' ? staffLine(b.id) : rankLine(b.id, b.t),
     fit === 'learn' ? 'There is room for it on your bar.' : fit === 'rank' ? `You know it at ${TIERS[rankOf(b.id)]}: this raises it to ${TIERS[b.t]}.`
-      : fit === 'known' ? `You know it already, at ${TIERS[rankOf(b.id)]}.` : b.forgetting ? `Pick an action to forget for it. ${cls === 'warlock' ? 'Strike and Bone Ward stay' : `${ACTION[BASE_ACTION[cls]].name} stays`}.` : 'Your bar is full: learning it means forgetting one.'];
+      : fit === 'known' ? (cls === 'warlock' ? `You know it already: you can sell the book for ${BOOK_DUP} coins.` : `You know it already, at ${TIERS[rankOf(b.id)]}.`) : b.forgetting ? `Pick an action to forget for it. ${cls === 'warlock' ? 'Strike and Bone Ward stay' : `${ACTION[BASE_ACTION[cls]].name} stays`}.` : 'Your bar is full: learning it means forgetting one.'];
   ctx.font = textFont(12.5);
   const wrapped = lines.flatMap(l => sbWrap(l, w - 24)), h = 30 + wrapped.length * 15 + 8, y = y0 - h - 6;
   ctx.save();
@@ -10533,10 +10555,23 @@ function bookCardBody() {
   ctx.strokeStyle = cls === 'ranger' ? '#9dbb74' : '#bb92ff'; ctx.lineWidth = 1.4; ctx.stroke();
   drawBookIcon(x + 22, y + 18, 10, b.t, b.id);
   titleText(`${bookNoun()}: ${ACTION[b.id].name}`, x + 38, y + 23, 18, '#ffd890', 'left', w - 90);
-  if (RANKED.includes(b.id)) centerText(TIERS[b.t], x + w - 30, y + 20, textFont(12), ['#b9a58a', '#d9d4c8', '#ffd060'][b.t]);
+  if (isRanked(b.id)) centerText(TIERS[b.t], x + w - 30, y + 20, textFont(12), ['#b9a58a', '#d9d4c8', '#ffd060'][b.t]);
   ctx.font = textFont(12.5); ctx.fillStyle = '#ece1cb'; ctx.textAlign = 'left';
   wrapped.forEach((ln, i) => ctx.fillText(ln, x + 12, y + 44 + i * 15));
   ctx.restore();
+}
+// a Warlock's spell, by his staff's tier, in a line (for his books): Poor, Fair and Superior, and what his staff makes it now
+function staffLine(id) {
+  const S = SPELL[id], now = ` Your staff makes it ${TIERS[staffTier()]} now.`;
+  switch (id) {
+    case 'flame': return `By your staff (Poor, Fair, Superior) it burns ${S.burn.join('/')} a turn.` + now;
+    case 'frost': return `By your staff (Poor, Fair, Superior) it freezes ${tiersPct(S.freeze)} of the time.` + now;
+    case 'lightning': return `By your staff (Poor, Fair, Superior) it jumps ${tiersPct(S.chance)} of the time.` + now;
+    case 'water': return `By your staff (Poor, Fair, Superior) it soaks for ${S.turns.join('/')} turns.` + now;
+    case 'earth': return `By your staff (Poor, Fair, Superior) it hits for ${tiersPct(S.share)} of a hit.` + now;
+    case 'wind': return `By your staff (Poor, Fair, Superior) its next blow is ${tiersPct(S.miss)} likelier to miss.` + now;
+  }
+  return '';
 }
 // what an action does at a rank, in a line (for books, the bar list and the shop)
 function rankLine(id, t) {
@@ -10601,7 +10636,7 @@ function drawBookIcon(x, y, r, t, id) {
   }, x, y);
 }
 // the bar, in a line, for the Hero panel: each action and its rank where the rank matters
-const barLine = () => classBar.map(id => ACTION[id].name + (RANKED.includes(id) ? ` (${TIERS[rankOf(id)]})` : '')).join(' · ') +
+const barLine = () => (cls === 'warlock' ? `${TIERS[staffTier()]} by your staff: ` : '') + classBar.map(id => ACTION[id].name + (isRanked(id) ? ` (${TIERS[rankOf(id)]})` : '')).join(' · ') +
   (classBar.length < barSize() ? ` · ${barSize() - classBar.length} free` : '');
 
 // ---- a fight for a Warlock or a Ranger: everything that lasts a fight starts over ----
@@ -10704,8 +10739,8 @@ function explainBase(id) {
       return `Strike ${T} with lightning for about ${d}. Then it may jump to each other enemy: each has a ${pct(spellOf('lightning').chance)} chance to take ${pct(SPELL.lightning.jump)} of what it did (about ${Math.max(1, Math.round(d * SPELL.lightning.jump))}).` +
         (more ? '' : ' There is no other enemy here for it to jump to.');
     }
-    case 'water': return `Hit ${T} with a burst of water for about ${hitOn(t, SPELL.water.share)}. It is soaked for your next ${spellOf('water').turns} turns: Lightning on it jumps to every other enemy, and Frost on it freezes it for sure.`;
-    case 'earth': return `Hurl a stone at ${T} for about ${hitOn(t, SPELL.earth.share, true)}. It goes straight through armor. On a frozen enemy it shatters the ice for +${pct(ELEM.shatter)}.`;
+    case 'water': return `Hit ${T} with a burst of water for about ${hitOn(t, SPELL.water.share)}. It is soaked for your next ${spellOf('water').turns > 1 ? spellOf('water').turns + ' turns' : 'turn'}: Lightning on it jumps to every other enemy, and Frost on it freezes it for sure.`;
+    case 'earth': return `Hurl a stone at ${T} for about ${hitOn(t, spellOf('earth').share, true)}. It goes straight through armor. On a frozen enemy it shatters the ice for +${pct(ELEM.shatter)}.`;
     case 'wind': return `Hit ${T} with a gust of wind for about ${hitOn(t, SPELL.wind.share)}. Its next blow is ${pct(spellOf('wind').miss)} more likely to miss (a big move like a Charge still lands). On a burning enemy the wind fans the fire onto every other enemy.`;
     case 'ward': return ward > 0 ? `Your ward still holds ${ward} damage. You can't raise another until it breaks.`
       : wardWait > 0 ? `Your last ward broke. You can raise another in ${wardWait} turn${wardWait === 1 ? '' : 's'}.`

@@ -30,7 +30,7 @@ window.__simRules = function (V, KS) {
     if (classBar.length > barSize()) V('bar too long', classBar.join());
     if (!classBar.includes('strike') || !classBar.includes('ward')) V('bar lost Strike or the Ward', classBar.join());
     if (new Set(classBar).size !== classBar.length) V('bar has a duplicate', classBar.join());
-    for (const id of classBar) if (!ACTION[id] || !(id === 'strike' || OPTIONS.warlock.includes(id))) V('bar has a foreign action', id);
+    for (const id of classBar) if (!ACTION[id] || !(id === 'strike' || id === 'ward' || OPTIONS.warlock.includes(id))) V('bar has a foreign action', id);
     for (const [id, r] of Object.entries(ranks)) if (!(r >= 0 && r <= 2)) V('rank out of range', id + ' ' + r);
     if ((phase === 'fight' || phase === 'choice') && foes.some(f => f.hp > 0)) for (const id of classBar) {
       let e = '', b = '';
@@ -64,7 +64,7 @@ window.__simRules = function (V, KS) {
     if (f.aspect === 'burning' && f.burn > 0) V('a Burning enemy is burning', f.name);
     if (f.aspect === 'frostbound' && (f.chill > 0 || f.iced || f.frozen)) V('a Frostbound enemy is chilled or frozen', f.name + ' ' + JSON.stringify({c: f.chill, i: f.iced, fr: f.frozen}));
     if (f.chill && !(f.chill >= 0 && f.chill <= SPELL.frost.turns)) V('chill out of range', f.name + ' ' + f.chill);
-    if (f.soak && !(f.soak >= 0 && f.soak <= SPELL.water.turns + PERK_EL.soak)) V('soak out of range', f.name + ' ' + f.soak);
+    if (f.soak && !(f.soak >= 0 && f.soak <= Math.max(...[].concat(SPELL.water.turns)) + PERK_EL.soak)) V('soak out of range', f.name + ' ' + f.soak);
     if (f.burn > 0 && !(f.burnDmg > 0)) V('burning for nothing', f.name + ' ' + f.burnDmg);
     if (f.burn && !(f.burn >= 0 && f.burn <= 4)) V('burn turns out of range', f.name + ' ' + f.burn);
     // (the Ogre King: each move he lost to a freeze leaves him iced until your next turn ends; and his fight's turns)

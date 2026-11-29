@@ -549,7 +549,7 @@
       const s = bolt(SPELL.lightning.share);
       if (s.hit) { hitFoe(t, s.dmg, s.crit); for (const f of reach) if (f !== t && st.get(f).hp > 0 && !immuneB(f, 'lightning') && (combo === 'conduct' || R() < spellOfB('lightning').chance)) hitFoe(f, Math.max(1, Math.round(s.dmg * (combo === 'conduct' ? SPELL.lightning.conduct || SPELL.lightning.jump : SPELL.lightning.jump))), false); }
     } else if (k === 'water') { const s = bolt(SPELL.water.share); if (s.hit) hitFoe(t, s.dmg, s.crit); }
-    else if (k === 'earth') { const s = bolt(SPELL.earth.share, true); if (s.hit) hitFoe(t, s.dmg, s.crit); }
+    else if (k === 'earth') { const s = bolt(spellOfB('earth').share, true); if (s.hit) hitFoe(t, s.dmg, s.crit); }
     else if (k === 'wind') {
       const s = bolt(SPELL.wind.share);
       if (s.hit) { hitFoe(t, s.dmg, s.crit); const sh = st.get(t); if (sh.hp > 0) sh.gust = true;
@@ -597,7 +597,7 @@
           if (has('frost') && !t.stunProof && !immuneB(t, 'frost')) setupHp += (1 - spellOfB('frost').freeze) * blowB(t);
         }
         if (k === 'frost' && !(t.chill > 0) && has('flame') && canBurnB(t)) setupDmg += ELEM.shock * hitOn(t, SPELL.flame.share) * 0.5;   // chilled: a Thermal Shock (not again)
-        if (k === 'frost' && sh.froze && has('earth')) setupDmg += ELEM.shatter * hitOn(t, SPELL.earth.share, true);    // frozen: a Shatter
+        if (k === 'frost' && sh.froze && has('earth')) setupDmg += ELEM.shatter * hitOn(t, spellOfB('earth').share, true);    // frozen: a Shatter
       }
       if (setupDmg > 0) { const o = sh && sh.hp > 0 ? sh : [...st.values()].find(v => v.hp > 0); if (o) o.hp -= setupDmg * SETUP_KEEP; }
     }
@@ -613,7 +613,7 @@
       if (move === 'roar') st.set({k: 'servant'}, {f: types.find(x => x.name === 'Goblin'), hp: 40});
       if (M.hit) {
         const caught = snareT === f && SNARE_CATCH.includes(move);
-        if (!(caught && !f.boss) && !(smokeOn && R() < SHOT.smoke.miss) && !(s.gust && !M.big && R() < SPELL.wind.miss)) {
+        if (!(caught && !f.boss) && !(smokeOn && R() < SHOT.smoke.miss) && !(s.gust && !M.big && R() < spellOfB('wind').miss)) {
           const cry = crierAlive() && !f.cry ? WARCRY_BONUS : 0;
           let d = blowAt(f, caught ? 0.5 : 1, move, cry);
           if (wardLeft > 0) { const soak = Math.min(wardLeft, d); wardLeft -= soak; d -= soak;
@@ -649,8 +649,8 @@
     const crier = alive.some(s => s.f.cry), warlock = cls === 'warlock', has = id => classBar.includes(id);
     // a Warlock's bolt from here on: his best on the bar, lightning also chipping at the others, his fire kept burning
     const wShare = !warlock ? 0 : Math.max(SPELL.strike.share, has('lightning') ? SPELL.lightning.share : 0, has('frost') ? SPELL.frost.share * (1 + SPELL.frost.chill) : 0, has('flame') ? SPELL.flame.share : 0,
-        has('earth') ? SPELL.earth.share * 1.1 : 0, has('water') ? SPELL.water.share : 0, has('wind') ? SPELL.wind.share * 1.15 : 0)
-      * (has('lightning') ? 1 + SPELL.lightning.chance * SPELL.lightning.jump * Math.max(0, alive.length - 1) : 1);
+        has('earth') ? spellOfB('earth').share * 1.1 : 0, has('water') ? SPELL.water.share : 0, has('wind') ? SPELL.wind.share * 1.15 : 0)
+      * (has('lightning') ? 1 + spellOfB('lightning').chance * SPELL.lightning.jump * Math.max(0, alive.length - 1) : 1);
     const wBurn = warlock && has('flame') ? SPELL.flame.burn[rankOf('flame')] * 0.6 : 0;
     // (mana: his turns from here mix his elements with Strikes, which give MANA.strike back; what he has now buys a few
     // more elements first, over a fight of about 6 more turns)
@@ -680,6 +680,7 @@
   function bookChoice() {
     const b = pending, fit = bookFit(b);
     if (fit === 'learn' || fit === 'rank') return finishBook(null);
+    if (fit === 'known' && cls === 'warlock' && typeof sellBook === 'function') return sellBook();   // (a Warlock's duplicate: a few coins)
     if (fit === 'full') {
       const learned = classBar.filter(id => !(typeof keepsAction === 'function' ? keepsAction(id) : id === BASE_ACTION[cls])), worst = learned.slice().sort((a, c) => (ACT_VAL[a] || 0) - (ACT_VAL[c] || 0))[0];
       if (worst && (ACT_VAL[b.id] || 0) > (ACT_VAL[worst] || 0) + 0.5) return finishBook(worst);
