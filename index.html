@@ -7491,11 +7491,14 @@ function drawMoveHints(now) {
     const row = map[p.y + dy];
     if (!row || !row[p.x + dx] || row[p.x + dx] === '#') continue;
     const cx = CANVAS_W / 2 + dx * (CANVAS_W / 2 - 10), cy = PLAY_H / 2 + dy * (PLAY_H / 2 - 10);
-    const px = -dy, py = dx, s = 6;                          // across the arrow
-    const pts = [[cx - dx * s + px * s, cy - dy * s + py * s], [cx, cy], [cx - dx * s - px * s, cy - dy * s - py * s]];
-    const stroke = (w, col) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
-    stroke(5, `rgba(0,0,0,${a * 0.8})`);
-    stroke(2.4, `rgba(255,204,51,${a})`);
+    // (2026-11-29 polish) a gilt arrowhead, barbed like a spear's, a small lozenge behind it
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(dy, dx));
+    const head = () => { ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(-8, -6); ctx.lineTo(-5, 0); ctx.lineTo(-8, 6); ctx.closePath(); };
+    const lozenge = () => { ctx.beginPath(); ctx.moveTo(-9.5, 0); ctx.lineTo(-12, -2.2); ctx.lineTo(-14.5, 0); ctx.lineTo(-12, 2.2); ctx.closePath(); };
+    ctx.lineWidth = 2.6; ctx.strokeStyle = `rgba(0,0,0,${a * 0.85})`; head(); ctx.stroke(); lozenge(); ctx.stroke();
+    ctx.fillStyle = `rgba(255,204,51,${a})`; head(); ctx.fill(); lozenge(); ctx.fill();
+    ctx.fillStyle = `rgba(255,246,200,${a * 0.9})`; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(-7, -5); ctx.lineTo(-5.4, -1); ctx.closePath(); ctx.fill();   // (its lit edge)
+    ctx.restore();
   }
   ctx.restore();
 }
