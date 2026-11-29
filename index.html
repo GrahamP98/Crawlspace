@@ -9648,19 +9648,65 @@ function campScreen(L, add, menu) {
   if (end - rowsEnd - 10 > 70) add({draw: () => paintCampScene(P.x + 10, rowsEnd + 6, P.w - 20, end - rowsEnd - 10)});
   rowStack(add, P.x + 8, top, rowsEnd, P.w - 16, [
     {id: 'camp:rest', text: 'Rest', note: heal ? `recover ${heal} HP (${pct(CAMP_HEAL_SHARE)} of your max)` : 'you are already at full health',
-      act: () => campChoice('rest')},
+      icon: (ix, iy) => drawStatIcon('maxhp', ix, iy, 11), tag: heal ? `+${heal}` : undefined, act: () => campChoice('rest')},
     {id: 'camp:train', text: 'Train', note: `+${campXp()} XP` + (campXp() >= toNext ? ', enough for a level-up' : `, ${toNext} to your next level`),
-      act: () => campChoice('train')}]);
+      icon: (ix, iy) => pixelIcon('camp:train', 11, trainGlyph, ix, iy), tag: `+${campXp()}`, act: () => campChoice('train')}]);
+}
+// (2026-11-29 polish) the campfire's Train: two blades crossed, a night of drills
+function trainGlyph(g) {
+  for (const s of [-1, 1]) {
+    g.save(); g.scale(s, 1);
+    g.fillStyle = '#c8ccd6'; g.beginPath(); g.moveTo(-8.6, -8.6); g.lineTo(-6.4, -9.2); g.lineTo(5.2, 2.4); g.lineTo(3, 4.6); g.closePath(); g.fill();   // the blade
+    g.strokeStyle = '#f4f6fa'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-7.6, -8.4); g.lineTo(4, 3.2); g.stroke();
+    g.fillStyle = '#d4a446'; g.beginPath(); g.moveTo(1.6, 6.4); g.lineTo(6.8, 1.2); g.lineTo(7.8, 2.2); g.lineTo(2.6, 7.4); g.closePath(); g.fill();   // the guard
+    g.fillStyle = '#6a4424'; g.beginPath(); g.moveTo(5.2, 5.6); g.lineTo(7.4, 7.8); g.lineTo(6.2, 9); g.lineTo(4, 6.8); g.closePath(); g.fill();   // the grip
+    g.fillStyle = '#f2d080'; g.beginPath(); g.arc(7.6, 9.2, 1.4, 0, Math.PI * 2); g.fill();   // the pommel
+    g.restore();
+  }
+}
+// (2026-11-29 polish) the Enchanter's panel, like the merchant's: on the left of the title a seeing-stone on a gilt
+// claw stand, glowing violet; on the right two candles on a dish
+function orbGlyph(g) {
+  g.fillStyle = '#8a6420'; g.fillRect(-6.4, 5.4, 12.8, 2.2);
+  g.fillStyle = '#d4a446'; g.fillRect(-6.4, 5.4, 12.8, 1);
+  for (const s of [-1, 1]) { g.fillStyle = '#b8863a'; g.beginPath(); g.moveTo(s * 4.4, 6.6); g.lineTo(s * 8.4, 10); g.lineTo(s * 6.4, 10); g.lineTo(s * 2.6, 7.2); g.closePath(); g.fill(); }
+  g.fillStyle = '#b8863a'; g.fillRect(-1, 7, 2, 3);
+  const gr = g.createRadialGradient(-2.8, -4.6, 0.6, 0, -1.6, 8.2);
+  gr.addColorStop(0, '#f6e8ff'); gr.addColorStop(0.3, '#b48cff'); gr.addColorStop(0.75, '#5a2ea0'); gr.addColorStop(1, '#2a1250');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, -1.6, 7.8, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#e8d4ff'; g.lineWidth = 1.1; g.beginPath(); g.arc(1, -0.8, 3.6, 0.3, 2.5); g.stroke();
+}
+function candleGlyph(g) {
+  g.fillStyle = '#6a4a1a'; g.beginPath(); g.ellipse(0, 8.4, 8.4, 2, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#d4a446'; g.fillRect(-8, 7.2, 16, 1);
+  g.fillStyle = '#e6dac0'; g.fillRect(-6, -1, 4.4, 9); g.fillRect(1.4, -5, 4.4, 13);
+  g.fillStyle = '#fff6e2'; g.fillRect(-6, -1, 1.2, 5); g.fillRect(1.4, -5, 1.2, 7);
+  g.fillStyle = '#2a2020'; g.fillRect(-4.1, -2.6, 0.9, 1.8); g.fillRect(3.2, -6.6, 0.9, 1.8);
+  for (const [fx, fy] of [[-3.7, -4.6], [3.6, -8.6]]) {
+    g.fillStyle = '#ffa030'; g.beginPath(); g.moveTo(fx, fy - 3.6); g.quadraticCurveTo(fx + 2.2, fy, fx, fy + 1.8); g.quadraticCurveTo(fx - 2.2, fy, fx, fy - 3.6); g.fill();
+    g.fillStyle = '#fff2b0'; g.beginPath(); g.arc(fx, fy + 0.2, 0.9, 0, Math.PI * 2); g.fill();
+  }
+}
+function paintEnchanterHeader(P) {
+  const ox = P.x + 30, oy = P.y + 22, cx = P.x + P.w - 30, cy = P.y + 23;
+  const glow = (col, a, x, y, r) => ctx.drawImage(window.CLASSART.soft(col, a), x - r, y - r, r * 2, r * 2);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  glow('170,110,255', 0.42, ox, oy - 3, 24);
+  glow('255,170,80', 0.34, cx - 2, cy - 8, 22);
+  ctx.restore();
+  pixelIcon('ench:orb', 14, orbGlyph, ox, oy);
+  pixelIcon('ench:candles', 14, candleGlyph, cx, cy);
 }
 function enchanterScreen(L, add, menu) {
   const P = L.panel, it = ench.slot && worn[ench.slot];
-  menu('Enchanter');
+  menu('Enchanter', true);
+  add({draw: () => paintEnchanterHeader(P)});
   let prompt, rows, back = true, sellBtn = false;
   if (ench.sell) {
     prompt = `Sell a scroll? The Enchanter pays ${pct(SELL_SHARE)} of what that enchantment costs here.`;
     rows = scrolls.map((s, i) => {
       const id = 'ench:sell:' + i;
-      return {id, text: `Scroll of ${enchLabel(s)}`, note: saleArmed(id) ? 'Tap again to sell it' : `${ENCHANTS[s.id].desc} (${TIER_NEED[s.t]})`,
+      return {id, text: `Scroll of ${enchLabel(s)}`, note: saleArmed(id) ? 'Tap again to sell it' : `${ENCHANTS[s.id].desc} (${TIER_NEED[s.t]})`, icon: (ix, iy) => drawEnchIcon(s.id, ix, iy, 10, ENCH_GLOW[s.id]),
         price: sellValue(TIER_PRICE[s.t]), edge: ENCH_GLOW[s.id], act: () => sellScroll(i)};
     });
     if (!rows.length) prompt = 'You have no scrolls left to sell.';
@@ -9670,17 +9716,19 @@ function enchanterScreen(L, add, menu) {
     sellBtn = true;
     rows = classSlots().map(k => ({
       id: 'ench:slot:' + k, text: `${slots[k].label}: ${worn[k] ? itemName(worn[k]) : 'empty'}`,
+      icon: (ix, iy) => { const w = worn[k]; drawSlotIcon(k, ix, iy, 11, w ? w.tier : 1, w ? null : '#4a4452', w && w.wt); if (w && w.ench) drawEnchIcon(w.ench.id, ix + 9, iy + 8, 5.5, ENCH_GLOW[w.ench.id]); },
       note: !worn[k] ? 'nothing worn' : worn[k].ench ? `now: ${enchLabel(worn[k].ench)}` : 'no enchantment yet',
       enabled: !!worn[k], edge: worn[k] ? TIER_EDGE[worn[k].tier] : null, act: () => enchanterClick('slot:' + k)}));
   } else if (!ench.id) {
     prompt = `${itemName(it)}: which enchantment?`;
     rows = Object.keys(ENCHANTS).filter(id => enchSlots(id).includes(ench.slot) && (id !== 'balanced' || cls === 'knight')).map(id => ({
-      id: 'ench:id:' + id, text: ENCHANTS[id].name, note: ENCHANTS[id].desc, edge: ENCH_GLOW[id], act: () => enchanterClick('id:' + id)}));
+      id: 'ench:id:' + id, text: ENCHANTS[id].name, note: ENCHANTS[id].desc, edge: ENCH_GLOW[id], icon: (ix, iy) => drawEnchIcon(id, ix, iy, 10, ENCH_GLOW[id]), act: () => enchanterClick('id:' + id)}));
   } else {
     const E = ENCHANTS[ench.id];
     prompt = `${E.name} on your ${itemName(it)}` + (it.ench ? ` (replaces ${enchLabel(it.ench)})` : '');
     rows = TIERS.map((name, t) => ({
       id: 'ench:tier:' + t, text: name, note: E.text(E.vals[t]) + (it.tier < t ? ` (needs ${TIER_NEED[t]})` : ''),
+      icon: (ix, iy) => { drawEnchIcon(ench.id, ix, iy - 4, 8.5, ENCH_GLOW[ench.id]); drawTierPips(ix, iy + 12, t, '#ffd060'); },
       price: TIER_PRICE[t], enabled: it.tier >= t && coins >= TIER_PRICE[t], act: () => enchanterClick('tier:' + t)}));
   }
   const end = menuFooter(L, add, (back ? [{id: 'ench:back', label: 'Back', act: () => { saleArm = null; enchanterClick('back'); }}] : [])
