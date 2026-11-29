@@ -6534,6 +6534,22 @@ function drawMapScene(g, spec) {
   M.torches.forEach((T, i) => { if (V(T.tx, T.ty + 1) === 2) liveFlame(g, T.x, T.y, 0.28, t, i); });
   liveFlame(g, tx, ty, 0.3, t, 9, FL.c);
   for (const G of M.glows) if (G.fire && V(G.tx, G.ty) === 2) liveFlame(g, G.x, G.y, 0.42, t, 5);   // the campfire
+  // (2026-11-29 polish) the dark is not empty: a cold fog drifts slowly through it, and dust hangs in your torchlight,
+  // rising in the warm air. The fog is the same everywhere, so it tells you nothing about what the dark hides
+  const fr = (k, s) => { const v = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
+  g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 6; k++) {
+    const fx = MAP_W * (0.5 + 0.46 * Math.sin(t * 0.019 * (1 + k * 0.37) + k * 1.7)), fy = MAP_H * (0.5 + 0.44 * Math.cos(t * 0.015 * (1 + k * 0.29) + k * 2.3));
+    stamp(g, '58,66,92', 0.2, fx, fy, 70 + 26 * (k % 3), 46 + 16 * (k % 2));
+  }
+  const R = (spec.sight + 0.9) * MT;
+  for (let k = 0; k < 16; k++) {
+    const life = (t * (0.045 + fr(k, 3) * 0.05) + fr(k, 1)) % 1;
+    const x = tx + (fr(k, 2) - 0.5) * 1.6 * R + Math.sin(t * 0.7 + k) * 3, y = ty + R * 0.45 - life * R * 1.15;
+    const a = Math.max(0, 1 - Math.hypot(x - tx, y - ty) / R) * Math.sin(life * Math.PI) * 0.75;
+    if (a > 0.03) { g.fillStyle = `rgba(255,214,150,${a.toFixed(3)})`; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
+  }
+  g.globalCompositeOperation = 'source-over';
   // a group shows how many stand there
   g.font = `600 9px ${'"EB Garamond", Georgia, serif'}`; g.textAlign = 'center';
   for (const f of spec.foes) if (f.count > 1 && V(f.x, f.y) === 2) {
