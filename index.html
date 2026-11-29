@@ -2578,6 +2578,7 @@ let trailUntil = 0;                   // keep drawing while one drains
 let coinShow = null, coinStep = 0, coinGlint = 0;   // the coins the top bar shows, counting up to yours
 let floorFade = -1e9;                 // when you last went down the stairs: the new floor comes up out of the dark
 const FLOOR_FADE_MS = 700;
+let floorTitleAt = -1e9;               // (2026-11-29 polish) when a floor's name last came up over the map: a run's start, the stairs, Continue
 function trailOf(key, hp) {
   const now = performance.now(), T = TRAILS.get(key);
   if (!T || hp >= T.v) { TRAILS.set(key, {v: hp, from: hp, t: now}); return hp; }
@@ -7439,6 +7440,24 @@ function drawMap() {
   if (phase === 'explore' && !over) drawMoveHints(now);
   const k = (now - floorFade) / FLOOR_FADE_MS;                             // down the stairs: the new floor out of the dark
   if (k < 1) { ctx.fillStyle = `rgba(4,3,6,${1 - k * k})`; ctx.fillRect(0, 0, CANVAS_W, PLAY_H); }
+  floorTitle(now);
+}
+// (2026-11-29 polish) as you arrive on a floor, its name comes up over the map like a chapter heading: in, held, gone
+// (it never blocks a tap; the floor's banderole under the map keeps the name after)
+const FLOOR_TITLE = {wait: 0.45, in: 0.5, hold: 1.7, out: 0.8};
+function floorTitle(now) {
+  const T = FLOOR_TITLE, s = (now - floorTitleAt) / 1000 - T.wait;
+  if (s < 0 || s > T.in + T.hold + T.out || phase !== 'explore' || over || overlay) return;
+  const a = s < T.in ? s / T.in : s < T.in + T.hold ? 1 : 1 - (s - T.in - T.hold) / T.out, y = Math.round(PLAY_H * 0.36 + 5 * (1 - Math.min(1, s / T.in)));
+  ctx.save();
+  const band = ctx.createLinearGradient(0, y - 42, 0, y + 34);
+  band.addColorStop(0, 'rgba(4,2,6,0)'); band.addColorStop(0.5, `rgba(4,2,6,${0.62 * a})`); band.addColorStop(1, 'rgba(4,2,6,0)');
+  ctx.fillStyle = band; ctx.fillRect(0, y - 42, CANVAS_W, 76);
+  ctx.globalAlpha = a;
+  centerText(`FLOOR ${ROMAN[floor + 1]}`, 144, y - 19, textFont(11), '#c8a868');
+  titleText(ART.roomTitle(floor), 144, y + 7, 27, '#ffd870', 'center', 250);
+  const dv = dividerOrn(160); drawOrn(dv, 144 - 80, y + 13);
+  ctx.restore();
 }
 
 // small gold arrows at the edges of the map, one for each way you can step from where you stand
@@ -11783,7 +11802,7 @@ function handleTap(pt) {
     else if (potions > potions0) { SND.fx('equip', {}, 0.45); popup('player', '+1 potion', 'heal'); }
   } else if (map[ny][nx] === 'D') {
     SND.fx('stairs');
-    floorFade = performance.now();
+    floorFade = floorTitleAt = performance.now();
     loadFloor(floor + 1);
     msg.textContent = lastFloor()
       ? `You descend to floor ${floor + 1}. The air reeks of ogre...`
@@ -12330,6 +12349,7 @@ function restoreRun(s) {
   logBatchStart = logEntries.length;                                      // (the last message shows, dimmed: nothing replays)
   overlay = null; saleArm = null; turn = null; pops = []; fx = []; mapPos = null;
   fightIntro = floorFade = lootAt = levelDealtAt = performance.now();     // the map comes up out of the dark, the cards deal again
+  if (phase === 'explore') floorTitleAt = floorFade;                      // (and the floor's name over it)
   if (phase === 'loot') setTimeout(refresh, LOOT_TAP_GUARD_MS + 30);
   if (phase === 'won') { phase = 'explore'; combatView = false; endRun(true); }   // closed while the King fell: straight to the victory
 }
@@ -12426,7 +12446,7 @@ function renderClassPick() {
 function beginRun(c) {
   setClass(c);
   classPick.hidden = true; titleMain.hidden = false; titleArt.hidden = false;
-  title.hidden = true; run.start = Date.now(); requestFrames(); draw();
+  title.hidden = true; run.start = Date.now(); floorFade = floorTitleAt = performance.now(); requestFrames(); draw();
 }
 classBack.onclick = () => showClassPick(false);
 const explainLabel = () => { explainBtn.textContent = `Explain actions: ${explainFirst ? 'On' : 'Off'}`; explainBtn.setAttribute('aria-pressed', explainFirst);
