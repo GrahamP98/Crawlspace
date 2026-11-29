@@ -258,7 +258,7 @@
       <summary>Enemies and their tricks</summary>
       <p>Every enemy has a special ability, and most have a move or two besides their attack. They <b>choose</b> their moves as the fight goes, so you can't count turns, but each has its habits: what it tends to do when it is hurt, or when you have just swung a Heavy at it. A special move can't come back straight away, and the big ones always come round again before long. The badge over each enemy shows its next move, and a move it shows always happens (only a stun stops it). With Pathfinder you also see the move after it. Some moves need gear: only an enemy with a shield can Brace, Guard or Cower, and only a Dark Knight with a steel weapon can Sunder. The message log tells you when anything happens.</p>
       <p>Each floor has its own kinds in its first half and tougher ones past the merchant or campfire. Some groups in the far half are led by a <b>veteran</b> of the first half's kinds: the same enemy, with more health and a harder hit. A veteran has a red <b>V</b> after its name and glows red in the fight. The enemy guarding the stairs is always one of the floor's tougher kind.</p>
-      <p><b>Elemental enemies</b>: from Floor 3 on, some enemies come <b>Burning</b> (an orange glow), <b>Frostbound</b> (blue) or <b>Stormtouched</b> (yellow), with the word before their name. Each is immune to its own element and weak to another in place of its usual weakness: Burning to Water, Frostbound to Fire, Stormtouched to Earth. Nothing can set a Burning enemy alight, but it is always alight: a Burning Troll can't regenerate. A blow of theirs that gets through may carry the element: a Burning enemy may set you alight (<span data-g="pburnDmg">3</span> a turn for <span data-g="pburnTurns">2</span> turns), a Frostbound one may chill you (your next attack is <span data-g="pchill">10%</span> likelier to miss), and a Stormtouched one may stun you (you lose your next move, never twice in a row). It all ends with the fight.</p>
+      <p><b>Elemental enemies</b> (only when you play a Warlock): from Floor 3 on, some enemies come <b>Burning</b> (an orange glow), <b>Frostbound</b> (blue) or <b>Stormtouched</b> (yellow), with the word before their name. Each is immune to its own element and weak to another in place of its usual weakness: Burning to Water, Frostbound to Fire, Stormtouched to Earth. Nothing can set a Burning enemy alight, but it is always alight: a Burning Troll can't regenerate. A blow of theirs that gets through may carry the element: a Burning enemy may set you alight (<span data-g="pburnDmg">3</span> a turn for <span data-g="pburnTurns">2</span> turns), a Frostbound one may chill you (your next attack is <span data-g="pchill">10%</span> likelier to miss), and a Stormtouched one may stun you (you lose your next move, never twice in a row). It all ends with the fight.</p>
       <p><b>Sundered</b>: acid and a Sundering blow take 1 off your Defense each (2 at most, so your armor cuts up to 7% less) until the fight ends. <b>Shaken</b>: after a Wail your next attack does 30% less. Both show under your health in a fight.</p>
       <h4>Floors <span class="num">1-2</span></h4>
       <ul>
@@ -1627,7 +1627,8 @@ function spellOf(kind) {
   if (kind === 'wind' && perkN('windcaller')) return {...S, miss: S.miss + PERK_EL.gust};
   return S;
 }
-// ELEMENTAL ENEMIES: from floor 3 on, ASPECT_CHANCE of the ordinary enemies come Burning, Frostbound or Stormtouched:
+// ELEMENTAL ENEMIES, in a Warlock's runs only (2026-11-29: they are his puzzle; they had cost the Knight's elite builds
+// about 2 points of wins): from floor 3 on, ASPECT_CHANCE of the ordinary enemies come Burning, Frostbound or Stormtouched:
 // immune to their element, weak to another (in place of their own kind's weakness), with a glow of their colour, and a
 // blow of theirs that gets through may carry it (chance): Burning sets you alight (PBURN), Frostbound chills you (your
 // next attack misses PCHILL_MISS more often), Stormtouched stuns you (you lose your next move, never twice in a row)
@@ -2148,7 +2149,7 @@ function makeGroup(zone, e) {
     const t = pick(i === 0 ? (mixLead ? zone - 1 : zone) : roll(Math.max(0, zone - 1), zone)), hp = Math.round(t.hp * hpX * (vet ? VETERAN_HP : 1));
     const f = {...t, hp, max: hp, dmg: t.dmg.map(v => Math.round(v * dmgX * (vet ? VETERAN_DMG : 1))), bonus: 0, def: 0, items: [], gear: {}};
     if (vet) f.vet = true;                                                // (a V by its name and a red glow round it in fights)
-    if (floor >= ASPECT_FLOOR && Math.random() < ASPECT_CHANCE) { const A = Object.keys(ASPECT); f.aspect = A[roll(0, A.length - 1)]; }   // (an elemental enemy, see ASPECT)
+    if (cls === 'warlock' && floor >= ASPECT_FLOOR && Math.random() < ASPECT_CHANCE) { const A = Object.keys(ASPECT); f.aspect = A[roll(0, A.length - 1)]; }   // (an elemental enemy, in a Warlock's run: see ASPECT)
     if (t.gearTier !== undefined) equipFoe(f, t);
     return f;
   });
