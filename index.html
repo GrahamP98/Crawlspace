@@ -2266,7 +2266,7 @@ function endRun(won, killer) {
   ];
   const slayer = won ? '' : `${killer === BOSS.name ? 'the' : /^[AEIOU]/.test(killer) ? 'an' : 'a'} ${killer}`;
   runSummary = {
-    won, rows, slayer, floor: floor + 1, level,
+    won, rows, slayer, floor: floor + 1, level, kills: Object.entries(run.kills).sort((a, b) => b[1] - a[1]),
     cause: won ? `The ${BOSS.name} has fallen.` : `Killed by ${slayer}.`,
     notes: [killList && `Defeated: ${killList}`, perkList() && `Perks: ${perkList()}`,
             enchantedList() && `Enchanted gear: ${enchantedList()}`].filter(Boolean)
@@ -6580,6 +6580,12 @@ function setLook(look) {
 const drawFlame = (g, x, y, s, t, look) => liveFlame(g, x, y, s, t, 3, flameOf({...LOOK, ...look}).c);
 // the merchant's wagon, big, for the shop menu (x, y: the middle of the ground under it)
 const drawWagon = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); merchantWagon(g, -16, -29, [120, 80, 172]); g.restore(); };
+// (2026-11-29 polish) an enemy as it stands on the map, small, its feet at x, y: the end of a run shows what you slew this way
+const drawFoeMini = (g, name, x, y) => {
+  const K = KINDS[name] || KINDS.Goblin, boss = name === 'Ogre King';
+  const S = figureSprite(`foe:${name}:{}:0`, () => K.make({gear: {}, piece: 0}, 0.4), true, boss ? 28 : K.idle === 'flap' ? 16 : 24, K.idle === 'flap' ? 34 : 28);
+  g.drawImage(S.cv, Math.round(x - S.ax), Math.round(y - S.ay));
+};
 // ======================================================================
 // CLASSES: the Warlock and the Ranger, built the way you are
 // (feet at 0,0, facing right, the left foot forward, the far side dimmed). gear = {cls, weapon, offhand, helmet,
@@ -7134,7 +7140,7 @@ window.CLASSART = {classDoll, soft};   // (the class choice before a run shows e
 
 // which classes stand behind you on the title (the unlocked ones); a change rebuilds the scene
 const setTitleClasses = list => { if (list.join() !== T_SHOWN.join()) { T_SHOWN = list.slice(); titleRoom = null; } };
-return {setTitleClasses, drawFight, drawDoll, drawMap: drawMapScene, drawTitle, roomTitle, roomFor, ROOM_OF_FLOOR, KINDS, LOOKS, setLook, drawFlame, drawCamp, drawWagon, drawStrip};
+return {setTitleClasses, drawFight, drawDoll, drawMap: drawMapScene, drawTitle, roomTitle, roomFor, ROOM_OF_FLOOR, KINDS, LOOKS, setLook, drawFlame, drawCamp, drawWagon, drawStrip, drawFoeMini};
 })();
 
 
@@ -10043,19 +10049,35 @@ function summaryScreen(L, add, menu) {
       titleText(S.won ? 'You escaped the dungeon!' : `Slain on floor ${floor + 1}`, P.x + P.w / 2, P.y + 34, 25, S.won ? '#fc3' : '#e8604a', 'center', P.w - 20);
       centerText(S.cause, P.x + P.w / 2, P.y + 56, `italic 400 14px ${GAME_FONT}`, '#aaa298');
     }
-    S.rows.forEach(([label, value], i) => {
+    S.rows.forEach(([label, value], i) => {                               // (2026-11-29 polish: a ledger, dotted leaders from each word to its number)
       const x = P.x + 14 + (i < half ? 0 : cw + 8), y = y0 + (i % half) * 18;
       ctx.font = textFont(12, 400); ctx.fillStyle = '#9a9080'; ctx.textAlign = 'left';
       ctx.fillText(label, x, y);
-      ctx.font = textFont(13); ctx.fillStyle = '#f4ead4'; ctx.textAlign = 'right';
+      const lw = ctx.measureText(label).width;
+      ctx.font = textFont(13);
+      const vw = ctx.measureText(String(value)).width;
+      ctx.fillStyle = 'rgba(200,168,104,0.32)';
+      for (let dx = x + lw + 5; dx < x + cw - 8 - vw - 4; dx += 4) ctx.fillRect(Math.round(dx), y - 2, 1, 1);
+      ctx.fillStyle = '#f4ead4'; ctx.textAlign = 'right';
       ctx.fillText(String(value), x + cw - 8, y);
     });
     ctx.textAlign = 'left';
-    ctx.font = textFont(12, 400);
-    ctx.fillStyle = '#a8a094';
     let y = y0 + half * 18 + 10;
     const room = P.y + P.h - 10 - 48 - 8;
-    for (const note of S.notes) {
+    if (S.kills && S.kills.length && room - y > 56) {                     // what you slew: each kind as it stands on the map, how many under it
+      titleText('Slain', P.x + 14, y + 6, 15, '#c8a868', 'left');
+      const per = Math.max(1, Math.floor((P.w - 70) / 30)), fit = Math.max(1, Math.min(2, Math.floor((room - y - 12) / 44))), shown = S.kills.slice(0, per * fit);
+      shown.forEach(([name, n], i) => {
+        const r = Math.floor(i / per), x = P.x + 66 + (i % per) * 30, fy = y + 22 + r * 44;
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, fy, 9, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ART.drawFoeMini(ctx, name, x, fy);
+        centerText(`${TIMES}${n}`, x, fy + 12, textFont(10.5), '#e8dcc0');
+      });
+      y += 22 + Math.ceil(shown.length / per) * 44 - 16;
+    }
+    ctx.font = textFont(12, 400);
+    ctx.fillStyle = '#a8a094';
+    for (const note of S.notes.filter(n => !(S.kills && S.kills.length && /^Defeated: /.test(n) && room - (y0 + half * 18 + 10) > 56))) {
       const lines = Math.max(0, Math.min(3, Math.floor((room - y) / 15)));
       if (!lines) break;
       y += paragraph(note, P.x + 14, y, P.w - 28, 15, lines) * 15 + 5;
