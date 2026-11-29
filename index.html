@@ -11029,8 +11029,12 @@ function rangerSub(id) {
   return {};
 }
 // what an action will do, in plain words and in numbers for your target
+// (2026-11-29 polish) the parts of an element's explanation, kept as it is written, so its card can set them out: what it
+// does, each bonus on a line of its own, the streak, the mana (the text itself is unchanged)
+let explainParts = null;
 function explainOf(id) {
   const base = explainBase(id);
+  explainParts = null;
   if (!BOLTS.includes(id)) return base;
   const t = liveTarget(), T = t ? `the ${foeLabel(t)}` : 'your target', c = comboOf(id, t), w = [];
   if (mana < manaCost(id)) return `Not enough mana: ${ACTION[id].name} costs ${manaCost(id)} and you have ${mana}. Strike gives back ${MANA.strike}. ` + base;
@@ -11047,6 +11051,7 @@ function explainOf(id) {
   const more = streak.el === id ? STREAK.need - streak.n : STREAK.need;   // (casts of it still to go for its finisher, this one included)
   const tail = more === 1 ? ` Your third ${ACTION[id].name} in a row: ${FINISHER[id]}! ${FINISHER_SAY[id][0].toUpperCase() + FINISHER_SAY[id].slice(1)}.`
     : ` ${STREAK.need} ${ACTION[id].name} casts in a row unleash ${FINISHER[id]}` + (more < STREAK.need ? ` (${more} to go, this one included).` : '.');
+  explainParts = {id, base, bonus: w.slice(), tail: tail.trim(), fin: more === 1};
   return base + (w.length ? ' ' + w.join(' ') + ' (The number on the button includes all of this.)' : '') + tail + ` It costs ${manaCost(id)} mana (you have ${mana}).`;
 }
 function explainBase(id) {
@@ -11629,10 +11634,19 @@ function sbWrap(text, w) {
   if (line) out.push(line);
   return out;
 }
+// a line of small print with its numbers (+24%, 12 in all) picked out in gold
+function richLine(text, x, y, col, numCol = '#ffd36a') {
+  let at = x;
+  for (const part of String(text).split(/([+−-]?\d+(?:%|\.\d+)?)/)) {
+    if (!part) continue;
+    ctx.fillStyle = /^[+−-]?\d/.test(part) ? numCol : col; ctx.fillText(part, at, y); at += ctx.measureText(part).width;
+  }
+}
 function drawSpellCard() {
   if (!armed || phase !== 'fight' || over) return;
-  const text = explainOf(armed);
+  const text = explainOf(armed), E = explainParts && explainParts.id === armed ? explainParts : null;
   if (!text) return;
+  if (E) return drawElementCard(E);
   ctx.save();
   ctx.font = textFont(13);
   const lines = sbWrap(text, 252), x = 8, w = 272, h = 34 + lines.length * 16 + 20, y = PLAY_H - 6 - h;
@@ -11640,6 +11654,42 @@ function drawSpellCard() {
   titleText(ACTION[armed].name, x + 12, y + 24, 20, '#ffd890', 'left', w - 24);
   ctx.font = textFont(13); ctx.fillStyle = '#ece1cb'; ctx.textAlign = 'left';
   lines.forEach((ln, i) => ctx.fillText(ln, x + 12, y + 44 + i * 16));
+  ctx.font = textFont(11, 400); ctx.fillStyle = '#c9b994';
+  ctx.fillText('Tap it again to use it, or tap another to read that.', x + 12, y + h - 9);
+  ctx.restore();
+}
+// (2026-11-29 polish) an element's card, set out: its name and mana gem; what it does; each bonus on its own line, a gold
+// mark before it and its numbers in gold; the streak in the element's colour (lit when this cast is the finisher)
+function drawElementCard(E) {
+  const id = E.id, x = 8, w = 272, col = EL_COL[id] || '#ffd890';
+  ctx.save();
+  ctx.font = textFont(13); const baseL = sbWrap(E.base, 252);
+  ctx.font = textFont(12); const bonusL = E.bonus.map(b => sbWrap(b, 238)), tailL = sbWrap(E.tail, 238);
+  const nB = bonusL.reduce((n, l) => n + l.length, 0), note = E.bonus.length > 0;
+  const h = 36 + baseL.length * 16 + (nB ? 6 + nB * 15 + E.bonus.length * 2 : 0) + (note ? 14 : 0) + 6 + tailL.length * 15 + 22, y = Math.max(4, PLAY_H - 6 - h);
+  chamfer(x, y, w, h, 4); ctx.fillStyle = 'rgba(12,9,14,0.95)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,170,80,0.85)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = col; ctx.globalAlpha = 0.55; ctx.fillRect(x + 1, y + 6, 2, h - 12); ctx.globalAlpha = 1;   // (a stripe of its element down the edge)
+  titleText(ACTION[id].name, x + 12, y + 24, 20, '#ffd890', 'left', w - 90);
+  manaGem(x + w - 46, y + 17, String(manaCost(id)), 1.25);                // its mana: the gem, and what you have
+  ctx.font = textFont(10, 400); ctx.fillStyle = '#8e98e8'; ctx.textAlign = 'left'; ctx.fillText(`of ${mana}`, x + w - 36, y + 21);
+  let yy = y + 44;
+  ctx.font = textFont(13); ctx.fillStyle = '#ece1cb'; ctx.textAlign = 'left';
+  baseL.forEach(ln => { richLine(ln, x + 12, yy, '#ece1cb', '#ffffff'); yy += 16; });
+  if (nB) {
+    yy += 4;
+    ctx.font = textFont(12);
+    for (const L of bonusL) {
+      ctx.fillStyle = '#e8b848'; ctx.beginPath(); ctx.moveTo(x + 17, yy - 8); ctx.lineTo(x + 20.5, yy - 4.5); ctx.lineTo(x + 17, yy - 1); ctx.lineTo(x + 13.5, yy - 4.5); ctx.closePath(); ctx.fill();
+      L.forEach(ln => { richLine(ln, x + 26, yy, '#d8ccb4'); yy += 15; });
+      yy += 2;
+    }
+    ctx.font = textFont(10.5, 400); ctx.fillStyle = '#8a8070'; ctx.fillText('The number on the button includes all of this.', x + 26, yy); yy += 14;
+  }
+  yy += 6;
+  ctx.font = textFont(12);
+  ctx.fillStyle = col; ctx.globalAlpha = E.fin ? 1 : 0.55;                 // the streak: its finisher
+  ctx.beginPath(); ctx.moveTo(x + 17, yy - 9); ctx.lineTo(x + 21, yy - 4.5); ctx.lineTo(x + 17, yy); ctx.lineTo(x + 13, yy - 4.5); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  tailL.forEach(ln => { ctx.fillStyle = E.fin ? col : '#b8ae9a'; ctx.fillText(ln, x + 26, yy); yy += 15; });
   ctx.font = textFont(11, 400); ctx.fillStyle = '#c9b994';
   ctx.fillText('Tap it again to use it, or tap another to read that.', x + 12, y + h - 9);
   ctx.restore();
