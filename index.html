@@ -7401,7 +7401,7 @@ function draw() {
   ctx.fillRect(0, 0, c.width, c.height);
   const k = DPR * view.scale, P = view.play, items = screenItems();
   const mk = items.covered ? (overlay ? overlay.kind : over ? 'over' : phase) : null;
-  if (mk !== lastMenuKey) { if (mk && !lastMenuKey) menuOpenAt = performance.now(); lastMenuKey = mk; }
+  if (mk !== lastMenuKey) { if (mk && !lastMenuKey && !calmMotion()) menuOpenAt = performance.now(); lastMenuKey = mk; }
   const mIn = Math.min(1, Math.max(0, (performance.now() - menuOpenAt) / MENU_IN_MS));
   // the play area, in its own 288 x 352 units, scaled into place (not needed under a menu, once it has opened)
   ctx.setTransform(k * P.s, 0, 0, k * P.s, k * P.x, k * P.y);
@@ -7689,6 +7689,8 @@ const openLog = () => { overlay = {kind: 'log', back: 0}; SND.fx('page'); };
 // (2026-11-29 polish) a menu opening over the game (Hero, Bag, a shop, the fire, a level-up, Settings) fades in and rises a
 // little, the game showing through it as it comes
 const MENU_IN_MS = 170;
+// (a phone set to reduce motion: menus come up at once, a ready button glows without pulsing)
+function calmMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 let menuOpenAt = -1e9, lastMenuKey = null;
 const uiAnimating = () => !!(pressed && performance.now() - pressed.t < PRESS_MS) || logStepping() || dealing() || performance.now() - menuOpenAt < MENU_IN_MS + 40 ||
   (hoverId !== null && performance.now() - hoverAt < HOVER_GROW_MS + 40) ||
@@ -8028,7 +8030,7 @@ function paintButton(b) {
   const {x, y, w, h} = b, gilt = tone === 'gold' && !off;
   // (2026-11-29 polish) a Warlock's spell with a reaction ready, or the third of a streak: the button glows, pulsing, gold
   // for a reaction and its element's colour for a finisher
-  const hot = b.hot && !off, hk = hot ? 0.55 + 0.45 * Math.sin(performance.now() / 1000 * 4.2) : 0, hcol = b.fin && EL_COL[b.id] ? EL_COL[b.id] : '#ffc850';
+  const hot = b.hot && !off, hk = hot ? (calmMotion() ? 0.7 : 0.55 + 0.45 * Math.sin(performance.now() / 1000 * 4.2)) : 0, hcol = b.fin && EL_COL[b.id] ? EL_COL[b.id] : '#ffc850';
   if (hot) { ctx.save(); ctx.shadowColor = hcol; ctx.shadowBlur = 9 + 9 * hk; chamfer(x - 1, y - 1, w + 2, h + 2, 7); ctx.fillStyle = '#060508'; ctx.fill(); ctx.restore(); }
   chamfer(x - 1, y - 1, w + 2, h + 2, 7); ctx.fillStyle = '#060508'; ctx.fill();          // the dark outline
   const ig = ctx.createLinearGradient(0, y, 0, y + h);                                        // the frame
