@@ -6602,7 +6602,9 @@ function drawMapScene(g, spec) {
   g.font = `600 9px ${'"EB Garamond", Georgia, serif'}`; g.textAlign = 'center';
   for (const f of spec.foes) if (f.count > 1 && V(f.x, f.y) === 2) {
     const x = f.x * MT + 27, y = f.y * MT + 9;
-    g.lineWidth = 2.4; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeText(`×${f.count}`, x, y); g.fillStyle = '#f4ead4'; g.fillText(`×${f.count}`, x, y);
+    g.fillStyle = 'rgba(10,7,12,0.85)'; g.fillRect(x - 8, y - 8, 16, 11); g.fillStyle = 'rgba(214,170,80,0.7)';   // (2026-11-29 polish: on a small dark tile with a gold rim)
+    g.fillRect(x - 8, y - 8, 16, 1); g.fillRect(x - 8, y + 2, 16, 1); g.fillRect(x - 8, y - 8, 1, 11); g.fillRect(x + 7, y - 8, 1, 11);
+    g.fillStyle = '#f4ead4'; g.fillText(`×${f.count}`, x, y);
   }
   g.textAlign = 'left';
   g.restore();
