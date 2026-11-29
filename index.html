@@ -91,18 +91,19 @@
   #howto .sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; border: 1px solid #666; }
   #howto b { color: #fff; }
   /* hover (or focus, or a press on a phone): gold vines grow from both ends of a title button, curling toward its label */
-  #titleMain .actions button, #backBtn, #vaultBack { position: relative; }
-  #titleMain .actions button::before, #titleMain .actions button::after, #backBtn::before, #backBtn::after, #vaultBack::before, #vaultBack::after {
+  #titleMain .actions button, #backBtn, #vaultBack, #classBack, #setBack { position: relative; }
+  #titleMain .actions button::before, #titleMain .actions button::after, #backBtn::before, #backBtn::after, #vaultBack::before, #vaultBack::after,
+  #classBack::before, #classBack::after, #setBack::before, #setBack::after {
     content: ''; position: absolute; top: 50%; width: min(72px, 20%); aspect-ratio: 64 / 24; pointer-events: none; opacity: 0;
     background: center / contain no-repeat; transition: opacity 0.3s ease-out, transform 0.4s ease-out; }
-  #titleMain .actions button::before, #backBtn::before, #vaultBack::before { left: 7px; transform-origin: left center; transform: translateY(-50%) scaleX(0.2);
+  #titleMain .actions button::before, #backBtn::before, #vaultBack::before, #classBack::before, #setBack::before { left: 7px; transform-origin: left center; transform: translateY(-50%) scaleX(0.2);
     background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></svg>"); }
-  #titleMain .actions button::after, #backBtn::after, #vaultBack::after { right: 7px; transform-origin: right center; transform: translateY(-50%) scaleX(0.2);
+  #titleMain .actions button::after, #backBtn::after, #vaultBack::after, #classBack::after, #setBack::after { right: 7px; transform-origin: right center; transform: translateY(-50%) scaleX(0.2);
     background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g transform='translate(64 0) scale(-1 1)'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></g></svg>"); }
   #titleMain .actions button:is(:hover, :focus-visible, :active)::before, #titleMain .actions button:is(:hover, :focus-visible, :active)::after,
-  :is(#backBtn, #vaultBack):is(:hover, :focus-visible, :active)::before, :is(#backBtn, #vaultBack):is(:hover, :focus-visible, :active)::after {
+  :is(#backBtn, #vaultBack, #classBack, #setBack):is(:hover, :focus-visible, :active)::before, :is(#backBtn, #vaultBack, #classBack, #setBack):is(:hover, :focus-visible, :active)::after {
     opacity: 1; transform: translateY(-50%) scaleX(1); }
-  @media (prefers-reduced-motion: reduce) { #titleMain .actions button::before, #titleMain .actions button::after, #backBtn::before, #backBtn::after, #vaultBack::before, #vaultBack::after { transition: opacity 0.2s; } }  #titleMain .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (prefers-reduced-motion: reduce) { #titleMain .actions button::before, #titleMain .actions button::after, #backBtn::before, #backBtn::after, #vaultBack::before, #vaultBack::after, #classBack::before, #classBack::after, #setBack::before, #setBack::after { transition: opacity 0.2s; } }  #titleMain .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   #titleMain .pair button { font-size: 20px; }
   /* the gear in the title's corner (Settings), and the Settings page: Music and Sounds, each on or off */
   #title #setBtn { position: fixed; z-index: 2; top: max(8px, env(safe-area-inset-top, 0px)); right: 8px; width: 30px; height: 30px; padding: 6px; border-color: rgba(110, 90, 58, 0.45);
@@ -113,7 +114,7 @@
   #setBtn svg { display: block; width: 100%; height: 100%; }
   #settings .lead { text-align: center; color: #aaa; margin: 0; font-style: italic; }
   #settings button.off { color: #6e665a; border-color: #3e3428; }
-  #vault h2, #settings h2 { font-family: var(--title-font); font-weight: 400; font-size: 30px; color: #fc3; margin: 8px 0 0; text-align: center; }
+  #vault h2, #settings h2, #classPick h2 { font-family: var(--title-font); font-weight: 400; font-size: 30px; color: #fc3; margin: 8px 0 0; text-align: center; }
   #vault .lead { text-align: center; color: #aaa; margin: 0; font-style: italic; line-height: 1.4; }
   #vault .vhead { display: grid; justify-items: center; gap: 2px; }
   #vaultArt { width: 220px; height: 200px; display: block; }
@@ -135,11 +136,11 @@
   /* How to Play and the Vault, dressed like the rest: a faint gold lattice behind (the stamped grounds of the old
      painted cards), gold vines either side of each heading (the same vines as the title buttons), flowered dividers,
      fleurs-de-lis for the topics, gilt studs on the Vault's buttons and an arched niche for you to stand in */
-  #title:has(#howto:not([hidden])), #title:has(#vault:not([hidden])), #title:has(#settings:not([hidden])) { background: radial-gradient(ellipse at 50% 20%, rgba(70, 40, 30, 0.35), transparent 70%), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M14 0L28 14L14 28L0 14Z' fill='none' stroke='rgba(217,164,65,0.07)' stroke-width='1'/><circle cx='14' cy='14' r='1.6' fill='rgba(217,164,65,0.12)'/><path d='M14 9.5v2M14 16.5v2M9.5 14h2M16.5 14h2' stroke='rgba(217,164,65,0.09)' stroke-width='0.8'/></svg>"), #07060a; }
-  #howto h2, #vault h2, #settings h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  #howto h2::before, #vault h2::before, #howto h2::after, #vault h2::after, #settings h2::before, #settings h2::after { content: ''; width: 58px; height: 22px; flex: none; background: center / contain no-repeat; }
-  #howto h2::before, #vault h2::before, #settings h2::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></svg>"); }
-  #howto h2::after, #vault h2::after, #settings h2::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g transform='translate(64 0) scale(-1 1)'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></g></svg>"); }
+  #title:has(#howto:not([hidden])), #title:has(#vault:not([hidden])), #title:has(#settings:not([hidden])), #title:has(#classPick:not([hidden])) { background: radial-gradient(ellipse at 50% 20%, rgba(70, 40, 30, 0.35), transparent 70%), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M14 0L28 14L14 28L0 14Z' fill='none' stroke='rgba(217,164,65,0.07)' stroke-width='1'/><circle cx='14' cy='14' r='1.6' fill='rgba(217,164,65,0.12)'/><path d='M14 9.5v2M14 16.5v2M9.5 14h2M16.5 14h2' stroke='rgba(217,164,65,0.09)' stroke-width='0.8'/></svg>"), #07060a; }
+  #howto h2, #vault h2, #settings h2, #classPick h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  #howto h2::before, #vault h2::before, #howto h2::after, #vault h2::after, #settings h2::before, #settings h2::after, #classPick h2::before, #classPick h2::after { content: ''; width: 58px; height: 22px; flex: none; background: center / contain no-repeat; }
+  #howto h2::before, #vault h2::before, #settings h2::before, #classPick h2::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></svg>"); }
+  #howto h2::after, #vault h2::after, #settings h2::after, #classPick h2::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g transform='translate(64 0) scale(-1 1)'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></g></svg>"); }
   #howto details, #howto details:last-of-type { border: 0; padding: 14px 0 6px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 12'><g fill='none' stroke='%23d9a441' stroke-width='1' stroke-linecap='round'><path d='M10 6H98M122 6H210' opacity='0.55'/><path d='M10 6c-3 0-4-3-2-4.4' /><path d='M210 6c3 0 4-3 2-4.4'/></g><g fill='%23d9a441'><circle cx='104' cy='6' r='2.6'/><circle cx='116' cy='6' r='2.6'/><circle cx='110' cy='2.6' r='2.6'/><circle cx='110' cy='9.4' r='2.6'/><circle cx='92' cy='6' r='1.2'/><circle cx='128' cy='6' r='1.2'/></g><circle cx='110' cy='6' r='1.7' fill='%23c8303a'/></svg>") top center / min(240px, 80%) 12px no-repeat; }
   #howto details:last-of-type { box-shadow: none; }
   #howto summary { list-style: none; display: flex; align-items: center; gap: 9px; }
@@ -150,11 +151,29 @@
   #vault h4::after { content: ''; flex: 1; height: 12px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 12'><g fill='none' stroke='%23d9a441' stroke-width='1' stroke-linecap='round'><path d='M10 6H98M122 6H210' opacity='0.55'/><path d='M10 6c-3 0-4-3-2-4.4' /><path d='M210 6c3 0 4-3 2-4.4'/></g><g fill='%23d9a441'><circle cx='104' cy='6' r='2.6'/><circle cx='116' cy='6' r='2.6'/><circle cx='110' cy='2.6' r='2.6'/><circle cx='110' cy='9.4' r='2.6'/><circle cx='92' cy='6' r='1.2'/><circle cx='128' cy='6' r='1.2'/></g><circle cx='110' cy='6' r='1.7' fill='%23c8303a'/></svg>") left center / 220px 12px no-repeat; opacity: 0.7; }
   #vault .vgrid button { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") 4px 4px / 7px 7px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") calc(100% - 4px) 4px / 7px 7px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") 4px calc(100% - 4px) / 7px 7px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") calc(100% - 4px) calc(100% - 4px) / 7px 7px no-repeat, linear-gradient(#1c1519, #0d0a0f); border-radius: 3px; }
   #vaultArt { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200' preserveAspectRatio='none'><defs><radialGradient id='g' cx='50%' cy='62%' r='60%'><stop offset='0' stop-color='%23ffaa5a' stop-opacity='0.16'/><stop offset='1' stop-color='%23000' stop-opacity='0'/></radialGradient></defs><path d='M6 200V70Q6 22 60 4Q114 22 114 70V200Z' fill='%2312101a' stroke='%23060508' stroke-width='5'/><path d='M6 200V70Q6 22 60 4Q114 22 114 70V200Z' fill='url(%23g)'/><path d='M10 200V71Q10 27 60 9Q110 27 110 71V200' fill='none' stroke='rgba(217,164,65,0.35)' stroke-width='1.2'/></svg>") 54px 0 / 112px 200px no-repeat; }
-  /* choosing a class before a run: a card each, its figure on the left */
-  #classList { display: grid; gap: 10px; margin: 4px 0 14px; }
-  #classList button.cpick { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; align-items: center; text-align: left; padding: 8px 12px; font-size: 26px; }
-  #classList button.cpick canvas { grid-row: span 2; width: 76px; height: auto; image-rendering: pixelated; }
-  #classList button.cpick small { display: block; font: 15px var(--text-font); color: #b8a684; line-height: 1.3; letter-spacing: 0; }
+  /* choosing a class before a run: a gilt-studded card each, its figure in a lit niche on the left (classNiche), its
+     name over a gold rule; the card warms to its class's light (--cl) when you point at it, and the cards come in one by one */
+  #classPick .lead { text-align: center; color: #9a917f; margin: 0 0 2px; font-style: italic; font-size: 15px; line-height: 1.4; }
+  #classList { display: grid; gap: 12px; margin: 6px 0 16px; }
+  #classList button.cpick { --cl: 217,164,65; display: grid; grid-template-columns: 100px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 14px; align-items: center;
+    text-align: left; padding: 8px 14px 8px 8px; font-size: 31px; line-height: 1.1; color: #ffe2a0; border: 1px solid #6e5a3a; border-radius: 4px;
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") 5px 5px / 7px 7px no-repeat,
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") calc(100% - 5px) 5px / 7px 7px no-repeat,
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") 5px calc(100% - 5px) / 7px 7px no-repeat,
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0.5L7.5 4L4 7.5L0.5 4Z' fill='%23d9a441'/></svg>") calc(100% - 5px) calc(100% - 5px) / 7px 7px no-repeat,
+      radial-gradient(ellipse 120px 90px at 58px 50%, rgba(var(--cl), 0.14), transparent 70%), linear-gradient(#1d161b, #0c090e);
+    box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.1), inset 0 0 0 3px rgba(0, 0, 0, 0.4), inset 0 0 0 4px rgba(217, 164, 65, 0.13);
+    transition: border-color 0.25s, box-shadow 0.3s, filter 0.3s; animation: cardIn 0.5s ease-out both; }
+  #classList button.cpick:is(:hover, :focus-visible) { border-color: #d9a441; outline: none;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.14), inset 0 0 0 3px rgba(0, 0, 0, 0.4), inset 0 0 0 4px rgba(217, 164, 65, 0.3), 0 0 20px rgba(var(--cl), 0.32); }
+  #classList button.cpick:is(:hover, :focus-visible) canvas { filter: brightness(1.18) saturate(1.1); }
+  #classList button.cpick canvas { grid-row: span 2; width: 100px; height: auto; image-rendering: pixelated; transition: filter 0.3s; }
+  #classList button.cpick span { align-self: end; padding: 0 0 5px; text-shadow: 0 0 12px rgba(var(--cl), 0.5), 0 2px 2px #000;
+    background: linear-gradient(90deg, rgba(217, 164, 65, 0.75), rgba(217, 164, 65, 0)) left bottom / 82% 1px no-repeat; }
+  #classList button.cpick small { align-self: start; display: block; margin-top: 7px; font: 15px var(--text-font); color: #b8a684; line-height: 1.32; letter-spacing: 0; }
+  #classList button.cpick:disabled { filter: grayscale(0.7) brightness(0.7); cursor: default; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { #classList button.cpick { animation: none; } }
 </style>
 <div id="title">
   <canvas id="titleArt" aria-hidden="true"></canvas>
@@ -12077,19 +12096,64 @@ function showClassPick(on) {
   titleMain.hidden = on; classPick.hidden = !on; titleArt.hidden = on; title.scrollTop = 0;
   if (on) renderClassPick(); else startTitle();
 }
+// (2026-11-29 polish) each class stands in a carved niche: a pointed arch of dark stone with a gilt edge and a keystone,
+// a plinth under its feet, and its own light behind it (a torch's amber, a warlock's violet, a ranger's green). The stone
+// is drawn in big pixels like the rest of the game (one pixel = two of the canvas's), the light over it soft
+const CLASS_LIGHT = {knight: '255,172,92', warlock: '176,118,255', ranger: '146,214,118'};
+function classNiche(c, d) {
+  const W = 84, H = 112, lo = document.createElement('canvas'); lo.width = W; lo.height = H;
+  const g = lo.getContext('2d'), hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const arch = (x0, x1, spring, bottom) => {                           // a lancet arch: two arcs meeting in a point
+    const w = x1 - x0, r = w * 0.66, L = x0 + r, R = x1 - r, cx = (x0 + x1) / 2, apex = spring - Math.sqrt(r * r - (cx - L) * (cx - L));
+    g.beginPath(); g.moveTo(x0, bottom); g.lineTo(x0, spring);
+    g.arc(L, spring, r, Math.PI, Math.PI * 2 + Math.atan2(apex - spring, cx - L));
+    g.arc(R, spring, r, Math.atan2(apex - spring, cx - R), 0);
+    g.lineTo(x1, bottom); g.closePath();
+    return apex;
+  };
+  arch(3, W - 3, 44, H); g.fillStyle = '#2c2732'; g.fill();          // the stone round it
+  g.lineWidth = 1.4; g.strokeStyle = '#8f6c2c'; g.stroke();             // its gilt edge
+  const top = arch(10, W - 10, 46, H);
+  const inside = g.createLinearGradient(0, top, 0, H); inside.addColorStop(0, '#060509'); inside.addColorStop(1, '#16121c');
+  g.fillStyle = inside; g.fill();
+  g.lineWidth = 2; g.strokeStyle = '#4a4352'; g.stroke();               // the edge of the opening, catching the light
+  const id = g.getImageData(0, 0, W, H), px = id.data;                  // big pixels: every pixel solid or empty, the stone grained
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const o = (y * W + x) * 4;
+    if (px[o + 3] < 128) { px[o + 3] = 0; continue; }
+    px[o + 3] = 255;
+    const n = hash(x, y), stone = px[o] > 36 && px[o] < 60 && px[o + 2] > 40;
+    const k = stone ? (n < 0.12 ? 0.78 : n > 0.9 ? 1.16 : 1) * (x > W / 2 ? 0.86 : 1.04) : 1;   // (the right side in shadow)
+    for (let j = 0; j < 3; j++) px[o + j] = Math.min(255, px[o + j] * k);
+  }
+  g.putImageData(id, 0, 0);
+  g.fillStyle = '#3d3645'; g.fillRect(W / 2 - 4, 1, 8, 6); g.fillStyle = '#1c1820'; g.fillRect(W / 2 - 4, 6, 8, 1);   // the keystone
+  g.fillStyle = '#d9a441'; g.fillRect(W / 2 - 1, 3, 2, 2);
+  g.fillStyle = '#433c4b'; g.fillRect(20, 99, 44, 3); g.fillStyle = '#211d26'; g.fillRect(18, 102, 48, 10);   // the plinth
+  g.fillStyle = '#5a5262'; g.fillRect(20, 99, 44, 1);
+  if (d) g.drawImage(d.cv, 6, 2);                                        // the figure, its feet on the plinth
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const cg = cv.getContext('2d'); cg.imageSmoothingEnabled = false; cg.drawImage(lo, 0, 0, W * 2, H * 2);
+  cg.save(); cg.globalCompositeOperation = 'lighter';                    // the light: behind the figure, from below, and its own glows
+  cg.beginPath(); cg.rect(20, 0, W * 2 - 40, 204); cg.clip();
+  cg.drawImage(window.CLASSART.soft(CLASS_LIGHT[c], 0.34), 12, 40, W * 2 - 24, 170);
+  cg.drawImage(window.CLASSART.soft(CLASS_LIGHT[c], 0.22), 30, 170, W * 2 - 60, 50);
+  cg.restore();
+  if (d) { cg.globalCompositeOperation = 'lighter'; for (const q of d.glows) { const r = (q.spell ? 15 : 6) * (q.r || 1); cg.drawImage(window.CLASSART.soft(q.col.join(','), q.spell ? 0.75 : 0.5), 12 + q.x - r, 4 + q.y - r, r * 2, r * 2); } }
+  return cv;
+}
 function renderClassPick() {
   classList.innerHTML = '';
-  for (const c of CLASS_IDS) {
-    const b = document.createElement('button'), cv = document.createElement('canvas');
+  CLASS_IDS.forEach((c, i) => {
+    const b = document.createElement('button');
+    let cv;
     b.className = 'cpick';
+    b.style.setProperty('--cl', CLASS_LIGHT[c]);
+    b.style.animationDelay = `${0.08 + i * 0.09}s`;
     try {
       const gear = c === 'knight' ? {weapon: 1, shield: 1, helmet: 1, chest: 1, bracers: 1, greaves: 1} : {cls: c, weapon: 1, helmet: 1, chest: 1, bracers: 1, greaves: 1, ...(c === 'ranger' ? {offhand: 1} : {})};
-      const d = window.CLASSART.classDoll(gear, null, 72, 100, 58);
-      cv.width = d.cv.width * 2; cv.height = d.cv.height * 2;
-      const cg = cv.getContext('2d'); cg.imageSmoothingEnabled = false; cg.drawImage(d.cv, 0, 0, cv.width, cv.height);
-      cg.globalCompositeOperation = 'lighter';
-      for (const q of d.glows) { const r = (q.spell ? 15 : 6) * (q.r || 1); cg.drawImage(window.CLASSART.soft(q.col.join(','), q.spell ? 0.75 : 0.5), q.x - r, q.y - r, r * 2, r * 2); }
-    } catch (e) {}
+      cv = classNiche(c, window.CLASSART.classDoll(gear, null, 72, 100, 58));
+    } catch (e) { cv = document.createElement('canvas'); }
     const name = document.createElement('span'), note = document.createElement('small');
     name.textContent = CLASS_NAME[c]; note.textContent = CLASS_BLURB[c];
     b.append(cv, name, note);
@@ -12097,7 +12161,7 @@ function renderClassPick() {
     if (b.disabled) note.textContent = 'Locked.';
     b.onclick = () => beginRun(c);
     classList.appendChild(b);
-  }
+  });
 }
 function beginRun(c) {
   setClass(c);
