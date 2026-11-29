@@ -464,6 +464,7 @@
   function classOptions(live) {
     const reach = live.filter(f => reachable(f)), opts = [], at = (id, list) => list.forEach(t => opts.push({kind: id, t}));
     for (const id of classBar) {
+      if (cls === 'warlock' && typeof manaCost === 'function' && manaCost(id) > mana) continue;   // (a Warlock without the mana for it)
       switch (id) {
         case 'strike': case 'flame': case 'frost': case 'lightning': case 'water': case 'earth': case 'wind': case 'shoot': case 'fire': at(id, reach); break;
         case 'pin': at(id, reach.filter(t => !t.pinned && !t.stunned)); break;
@@ -632,7 +633,9 @@
     if (poison && k !== 'potion') { hp -= poisonDmg(); cost += poisonDmg() * poison; }
     if (hp <= 0) { if (secondWinds > 0) { cost += SW_COST; hp = Math.max(1, Math.round(p.max * SECOND_WIND_SHARE)); } else return cost + DEATH_COST; }
     cost -= setupHp * SETUP_KEEP;
-    const rest = Math.max(0, classRestCost([...st.values()], aimNext) - wardLeft), avail = healAvail() - (k === 'potion' ? potionHeal() : 0);
+    // (a Warlock's mana after this action: Strike gives some back, the rest cost some)
+    const manaAfter = cls !== 'warlock' || typeof MANA === 'undefined' ? Infinity : k === 'strike' ? Math.min(MANA.max, mana + MANA.strike) : mana - manaCost(k);
+    const rest = Math.max(0, classRestCost([...st.values()], aimNext, manaAfter) - wardLeft), avail = healAvail() - (k === 'potion' ? potionHeal() : 0);
     const next = nextTurn([...st.values()]);
     if (potions - (k === 'potion' ? 1 : 0) > 0 && hp < next * 1.5) cost += (next * 1.5 - hp) * 2.5;
     cost += rest + (rest > hp + avail ? (rest - hp - avail) * 2 : 0);
@@ -640,7 +643,7 @@
   }
   // what the rest of a fight should cost a Warlock or a Ranger in HP, from a state: like restCost, with its own attack
   // (a Warlock's best bolt, fire eating at an enemy, lightning chipping at the rest), an aimed arrow waiting
-  function classRestCost(state, aimNext) {
+  function classRestCost(state, aimNext, manaLeft = Infinity) {
     const alive = state.filter(s => s.hp > 0);
     if (!alive.length) return 0;
     const crier = alive.some(s => s.f.cry), warlock = cls === 'warlock', has = id => classBar.includes(id);
@@ -649,12 +652,20 @@
         has('earth') ? SPELL.earth.share * 1.1 : 0, has('water') ? SPELL.water.share : 0, has('wind') ? SPELL.wind.share * 1.15 : 0)
       * (has('lightning') ? 1 + SPELL.lightning.chance * SPELL.lightning.jump * Math.max(0, alive.length - 1) : 1);
     const wBurn = warlock && has('flame') ? SPELL.flame.burn[rankOf('flame')] * 0.6 : 0;
+    // (mana: his turns from here mix his elements with Strikes, which give MANA.strike back; what he has now buys a few
+    // more elements first, over a fight of about 6 more turns)
+    let wMix = wShare;
+    if (warlock && typeof MANA !== 'undefined' && wShare > SPELL.strike.share && manaLeft !== Infinity) {
+      const els = BOLTS.filter(has), c = els.length ? els.reduce((a, e) => a + manaCost(e), 0) / els.length : 3;
+      const fE = Math.min(1, MANA.strike / (MANA.strike + c) + Math.max(0, manaLeft) / (c * 6));
+      wMix = wShare * fE + SPELL.strike.share * (1 - fE);
+    }
     const per = s => { const f = s.f;
       const cry = crier && !f.cry ? WARCRY_BONUS : 0;
       const raw = (f.dmg[0] + f.dmg[1]) / 2 + (f.bonus || 0) + (f.raged ? RAGE_BONUS : 0) + (f.bloodlust && p.hp < p.max / 2 ? f.bloodlust : 0) + cry;
       return afterArmor(raw, armorNow(), capMe()) * (1 - missMe()) * (1 + FOE_CRIT * (FOE_CRIT_MULT - 1)) * (f.boss ? 1.12 : 1); };
     const thornsEach = enchSum('thorns') * (1 - missMe());
-    const eff = s => { const f = s.f, base = myAvg(f, false) * (warlock ? wShare : 1 + RANGER.crit * (PLAYER_CRIT_MULT - 1) * 0.5);
+    const eff = s => { const f = s.f, base = myAvg(f, false) * (warlock ? wMix : 1 + RANGER.crit * (PLAYER_CRIT_MULT - 1) * 0.5);
       const regen = f.regen && !s.burn && !wBurn && f.aspect !== 'burning' && !enchSum('flaming') ? f.regen * 0.8 : 0;
       const drain = f.drain ? per(s) * f.drain * purityKeep() : 0;
       return Math.max(2, base - regen - drain + thornsEach + (s.burn ? s.burn * 0.6 : wBurn)); };

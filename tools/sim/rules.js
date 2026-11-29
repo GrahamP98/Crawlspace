@@ -17,6 +17,7 @@ window.__simRules = function (V, KS) {
   else if ((streak.n === 0) !== (streak.el === null)) V('streak element and count disagree', JSON.stringify(streak));
   else if (streak.el !== null && !BOLTS.includes(streak.el)) V('streak bad element', streak.el);
   if (lastEl !== null && !BOLTS.includes(lastEl)) V('lastEl bad', lastEl);
+  if (typeof MANA !== 'undefined' && !(Number.isFinite(mana) && mana >= 0 && mana <= MANA.max)) V('mana out of range', mana);
   if (!(ward >= 0 && ward <= Math.max(wardMax, 0))) V('ward out of range', ward + '/' + wardMax);
   if (!(wardWait >= 0 && wardWait <= SPELL.ward.wait)) V('wardWait out of range', wardWait);
   if (!(pburn >= 0 && pburn <= PBURN.turns && Number.isInteger(pburn))) V('your burn out of range', pburn);

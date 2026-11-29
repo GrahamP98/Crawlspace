@@ -196,6 +196,7 @@
         <li><b>Wind</b>: <span data-g="windShare">60%</span> of a hit, and the enemy's next blow is <span data-g="windMiss">25%</span> more likely to miss (a big move like a Charge still lands).</li>
         <li><b>Bone Ward</b> (his from the start, at Poor): soaks up the next <span data-g="wardSoak">11/14/18</span> damage (by rank) from blows aimed at you. When it breaks, its shards hit whoever broke it for <span data-g="wardBite">4/6/8</span>. Once it breaks, <span data-g="wardWait">2</span> turns before another.</li>
       </ul>
+      <p><b>Mana</b>: he starts every fight with <span data-g="manaMax">12</span> mana (the blue bar under his health). Every spell but Strike costs some, shown on its button: Bone Ward <span data-g="costWard">2</span>, Wind <span data-g="costWind">1</span>, Water <span data-g="costWater">1</span>, Frost <span data-g="costFrost">2</span>, Lightning <span data-g="costLightning">2</span>, Earth <span data-g="costEarth">2</span>, Fire <span data-g="costFlame">3</span>. Strike costs nothing and gives <span data-g="manaBack">2</span> back. A streak's finisher costs nothing extra. Mana is full again at the start of every fight.</p>
       <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
       <p><b>Reactions</b>: the elements work together.</p>
       <ul>
@@ -209,7 +210,7 @@
       <p><b>Streaks</b>: cast the same element three times in a row and the third unleashes its finisher. <b>Inferno</b> (Fire): every enemy you can reach catches fire. <b>Blizzard</b> (Frost): every enemy is chilled. <b>Storm</b> (Lightning): lightning strikes every other enemy. <b>Flood</b> (Water): every enemy is soaked. <b>Quake</b> (Earth): a hit through armor on every other enemy. <b>Tempest</b> (Wind): every enemy's next blow is likelier to miss. Strike, Bone Ward and potions don't break a streak; casting another element does. Diamonds by his hand count the streak.</p>
       <p><b>Staffs</b> may be bound to an element ("of Embers", "of Ice", "of Storms", "of Tides", "of Stone", "of Winds"): that element's spells hit <span data-g="staffEl">15%</span> harder, and the staff glows its colour. A Warlock also finds <b>elemental perks</b> among his level-up cards, one for each element on his bar: Pyromancer (fires burn a turn longer), Cryomancer (Frost freezes more), Stormcaller (Lightning jumps more), Tidecaller (soakings last longer), Earthshaper (Earth hits harder) and Windcaller (Wind throws blows off more). Each can be taken once.</p>
       <p><b>Weaknesses</b>: every kind of enemy is weak to one element and takes +<span data-g="weak">20%</span> from it. A Warlock sees the element's sign by its name.</p>
-      <p>Spells can't be blocked by shields or struck back at. The numbers on the buttons include Charges, weaknesses and reactions. No spell heals a Warlock, so keep potions for the deep floors.</p>
+      <p>Spells can't be blocked by shields or struck back at. The numbers on the buttons include Charges, weaknesses and reactions, and the blue gem on each button is its mana cost (+2 on Strike: mana back). No spell heals a Warlock, so keep potions for the deep floors.</p>
       <p><b>Ranger</b>: a bow from the first fight (an Ash Shortbow, the worst there is), a quiver in place of a shield, leather armor, and no Block. He always has <b>Shoot</b> (a plain hit) and starts with <b>Aimed Shot</b> (spend a turn aiming: the next arrow can't miss and does <span data-g="aimMult">2.5</span> times the damage). <b>Arrow and trap kits</b> teach <b>Fire Arrow</b>, <b>Pinning Shot</b> (an enemy loses its next move), <b>Volley</b> (every enemy at once), <b>Snare</b> (catches an enemy's next melee blow) and <b>Smoke Bomb</b> (each blow at you this turn has a <span data-g="smokeMiss">60%</span> chance to miss, and behind it you line up your next arrow so it can't miss and does <span data-g="smokeMult">1.5</span> times the damage; then <span data-g="smokeWait">3</span> turns before another). Arrows reach a Wyvern on the wing, but a Dark Knight's raised guard catches half of each one. Leathers are light, so perks that give him more health (Vitality, Second Wind) carry a Ranger further than ones that make him hit harder. A merchant won't buy his only bow; he can trade it in for a better one.</p>
       <p>A spellbook or kit can be <b>Poor</b>, <b>Fair</b> or <b>Superior</b>, like gear, and the rank makes some actions stronger (Fire, Bone Ward and Fire Arrow). Finding a better copy of one you know raises it. With a full bar, learning a new one means forgetting one (never Strike, Bone Ward or Shoot).</p>
       <p>In a fight, tap a Warlock's or Ranger's action once to read what it will do to your target, in numbers, and again to use it. You can turn that off in Settings. The buttons show numbers too: "≈14" is about how much a hit should do.</p>
@@ -1572,6 +1573,13 @@ const SPELL = {
 // (tuned 2026-11-25: Charge 20% and weakness 25% made the bots' Warlock win 21%; at 15% and 20% about 16%)
 // (2026-11-28, after pass 2 and a sim bot that plans: the Warlock won 23%. Shares -0.05, Charge 12%, Storm 45%, Quake 28%,
 // with Conduct and Wind made worth casting, and the softer elemental enemies: about 17%)
+// MANA (2026-11-29, the user's design): full at the start of every fight; each spell costs its own amount (Strike
+// nothing); Strike gives some back; a streak's finisher costs nothing extra. It keeps him from casting his best spell
+// every turn: the rhythm is spend on elements, Strike to recover
+// (tuned 2026-11-29: at 10 mana and costs 2-4 the elite bot won 11.7%, the average ones 5-6%; at 12 and 1-3, about 17% and 12%)
+const MANA = {max: 12, strike: 2, cost: {ward: 2, wind: 1, water: 1, frost: 2, lightning: 2, earth: 2, flame: 3}};
+let mana = MANA.max;
+const manaCost = id => MANA.cost[id] || 0;
 const ELEM = {charge: 0.12, chargeMax: 3, weak: 0.20, shock: 0.50, shatter: 0.50};
 const BOLTS = ['flame', 'frost', 'lightning', 'water', 'earth', 'wind'];
 const WEAK = {Troll: 'flame', Slime: 'flame', 'Little Slime': 'flame', Wraith: 'flame', Wyvern: 'frost', Minotaur: 'frost',
@@ -1685,7 +1693,9 @@ const keepsAction = id => id === BASE_ACTION[cls] || (cls === 'warlock' && id ==
 // the How to Play numbers for the classes come from the tuning above, so the guide can't go stale
 { const G = {strikeShare: pct(SPELL.strike.share), flameShare: pct(SPELL.flame.share), flameBurn: SPELL.flame.burn.join('/'), flameTurns: String(SPELL.flame.turns),
     frostShare: pct(SPELL.frost.share), frostChill: pct(SPELL.frost.chill), frostTurns: String(SPELL.frost.turns), frostFreeze: pct(SPELL.frost.freeze),
-    boltShare: pct(SPELL.lightning.share), boltChance: pct(SPELL.lightning.chance), boltJump: pct(SPELL.lightning.jump), wardSoak: SPELL.ward.soak.join('/'), waterShare: pct(SPELL.water.share), waterTurns: String(SPELL.water.turns), conduct: pct(SPELL.lightning.conduct), wardBite: SPELL.ward.bite.join('/'), staffEl: pct(STAFF_EL_BONUS),
+    boltShare: pct(SPELL.lightning.share), boltChance: pct(SPELL.lightning.chance), boltJump: pct(SPELL.lightning.jump), wardSoak: SPELL.ward.soak.join('/'), waterShare: pct(SPELL.water.share), waterTurns: String(SPELL.water.turns), manaMax: String(MANA.max), manaBack: String(MANA.strike),
+    costWard: String(MANA.cost.ward), costWind: String(MANA.cost.wind), costWater: String(MANA.cost.water), costFrost: String(MANA.cost.frost),
+    costLightning: String(MANA.cost.lightning), costEarth: String(MANA.cost.earth), costFlame: String(MANA.cost.flame), conduct: pct(SPELL.lightning.conduct), wardBite: SPELL.ward.bite.join('/'), staffEl: pct(STAFF_EL_BONUS),
     pburnDmg: String(PBURN.dmg), pburnTurns: String(PBURN.turns), pchill: pct(PCHILL_MISS),
     earthShare: pct(SPELL.earth.share), windShare: pct(SPELL.wind.share), windMiss: pct(SPELL.wind.miss), chargeEach: pct(ELEM.charge), chargeMax: String(ELEM.chargeMax),
     weak: pct(ELEM.weak), shock: pct(ELEM.shock), shatter: pct(ELEM.shatter),
@@ -2523,7 +2533,7 @@ function takePerk(id) {
 // a health (or XP) bar in an iron frame: a dark trough, blood-red fill with a glint along its top (purple while
 // poisoned, gold for XP). Big ones (the top bar's) get iron end caps with a rivet each, and notches every quarter
 const BAR_FILL = {hp: ['#e0343c', '#7c0c14', 'rgba(255,170,150,0.55)'], poison: ['#b062e8', '#4a1670', 'rgba(236,200,255,0.5)'],
-                  xp: ['#f6c844', '#8e5e0c', 'rgba(255,246,190,0.6)']};
+                  xp: ['#f6c844', '#8e5e0c', 'rgba(255,246,190,0.6)'], mana: ['#6a86ff', '#22308e', 'rgba(205,215,255,0.6)']};
 // what a health bar lost a moment ago, still shown pale while it drains away (key: whose bar)
 const TRAILS = new Map();
 let trailUntil = 0;                   // keep drawing while one drains
@@ -7215,6 +7225,7 @@ function drawCombat() {
   const hb = fightBoxes.hero, hp = shownHp('player');
   if (!mo.hero.fall) {
     bar(hb.x - 26, hb.y0 - 12, 52, 6, hp, p.max, poison ? 'poison' : 'hp', 'hero');
+    if (cls === 'warlock') bar(hb.x - 26, hb.y0 - 2, 52, 3, mana, MANA.max, 'mana');   // (a Warlock's mana, under it)
     ctx.font = `600 13px ${GAME_FONT}`;
     ctx.textAlign = 'center';
     outlinedText(`${hp}/${p.max}`, hb.x, hb.y + 16, '#fff');
@@ -7908,6 +7919,15 @@ function paintButton(b) {
   }
   titleText(b.label, cx, ly + 1.2, size, 'rgba(0,0,0,0.65)', 'center', w - 16);             // cut into the stone
   titleText(b.label, cx, ly, size, off ? '#6a6470' : '#f4ead4', 'center', w - 16);
+  if (b.gem) {                                                            // a Warlock's mana: what the spell costs (or, +, gives back)
+    const gx = x + w - 8, gy = y + 8, back = b.gem[0] === '+';
+    ctx.beginPath(); ctx.moveTo(gx, gy - 7); ctx.lineTo(gx + 6, gy); ctx.lineTo(gx, gy + 7); ctx.lineTo(gx - 6, gy); ctx.closePath();
+    ctx.fillStyle = '#070508'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(gx, gy - 6); ctx.lineTo(gx + 5, gy); ctx.lineTo(gx, gy + 6); ctx.lineTo(gx - 5, gy); ctx.closePath();
+    ctx.fillStyle = off ? '#3a3848' : back ? '#3c6a9a' : '#4a54c8'; ctx.fill();
+    ctx.fillStyle = off ? '#5a5868' : back ? '#a8d8ff' : '#aab4ff'; ctx.fillRect(gx - 2, gy - 4, 2, 2);   // (its glint)
+    centerText(b.gem, gx, gy + 3.5, textFont(back ? 8 : 9, 700), off ? '#8a8494' : '#ffffff');
+  }
   if (b.sub) {                                                            // (a narrow button, five to a row: smaller print)
     const fs = w < 60 ? 9.5 : 11;
     ctx.font = textFont(fs);
@@ -10264,6 +10284,7 @@ function strike(t, heavy, label) {
 // kind: 'normal', 'heavy' or 'block'
 function act(kind) {
   if (over || phase !== 'fight') return;
+  if (cls === 'warlock' && !pstun && manaCost(kind) > mana) { msg.textContent = `Not enough mana: ${ACTION[kind].name} costs ${manaCost(kind)}. Strike gives back ${MANA.strike}.`; draw(); return; }   // (its button is greyed out)
   beginTurn();
   if (pstun) { pstun = false; stunGuard = true; kind = 'stunned'; }       // (stunned by a Stormtouched enemy: this move is lost, and it can't stun you again at once)
   try { takeTurn(kind); } finally { closeTurn(); stunGuard = false; }
@@ -10585,7 +10606,7 @@ const barLine = () => classBar.map(id => ACTION[id].name + (RANKED.includes(id) 
 
 // ---- a fight for a Warlock or a Ranger: everything that lasts a fight starts over ----
 function classFightStart() {
-  charges = 0; lastEl = null; streak = {el: null, n: 0};
+  charges = 0; lastEl = null; streak = {el: null, n: 0}; mana = MANA.max;
   ward = wardMax = wardWait = 0; snareOn = null; snareLast = false; smoke = false; smokeLast = false; aimed = false; armed = null;
 }
 const volleyShare = () => RANGER.volley + RANGER.perQuiver * power('shield');
@@ -10613,20 +10634,23 @@ function tapAction(id) {
 function spellSub(id) {
   const R = rankOf(id), t = liveTarget();
   switch (id) {
-    case 'strike': return {sub: `≈${hitOn(t, SPELL.strike.share)} ` + (charges >= ELEM.chargeMax ? 'C max' : `+C${charges ? ' ' + charges : ''}`)};   // (C: Charge)
+    case 'strike': return {sub: `≈${hitOn(t, SPELL.strike.share)} ` + (charges >= ELEM.chargeMax ? 'C max' : `+C${charges ? ' ' + charges : ''}`), gem: `+${MANA.strike}`};   // (C: Charge; the gem: mana back)
   }
   if (BOLTS.includes(id)) {                                                // an element: its number with Charges, a weakness and a reaction in it
     const S = spellOf(id), c = comboOf(id, t), n = `≈${hitOn(t, S.share * elemMult(id, t), id === 'earth')}`;
     const tone = {flame: 'fire', frost: 'frost', lightning: 'storm', water: 'tide', earth: 'stone', wind: 'gale'}[id];
-    if (immuneTo(t, id)) return {tone, size: id === 'lightning' ? 17 : undefined, sub: 'immune'};
-    if (streak.el === id && streak.n === STREAK.need - 1) return {tone, size: id === 'lightning' ? 17 : undefined, hot: true, sub: `${n} ${FINISHER[id].toLowerCase()}`};   // (the third in a row)
+    const cost = manaCost(id), gem = String(cost);
+    if (mana < cost) return {tone, size: id === 'lightning' ? 17 : undefined, enabled: false, gem, sub: 'no mana'};
+    if (immuneTo(t, id)) return {tone, size: id === 'lightning' ? 17 : undefined, gem, sub: 'immune'};
+    if (streak.el === id && streak.n === STREAK.need - 1) return {tone, size: id === 'lightning' ? 17 : undefined, hot: true, gem, sub: `${n} ${FINISHER[id].toLowerCase()}`};   // (the third in a row)
     // (a reaction it would set off: its name, in gold)
     const tag = c === 'shock' ? 'shock' : c === 'quench' ? 'quench' : c === 'conduct' ? 'all' : c === 'deepfreeze' ? 'freeze' : c === 'shatter' ? 'shatter' : c === 'wildfire' ? 'spread'
       : id === 'flame' ? `+${S.burn[R]}×${S.turns}` : id === 'frost' ? 'chill' : id === 'lightning' ? 'jump' : id === 'water' ? 'soak' : id === 'earth' ? 'pierce' : 'gust';
-    return {tone, size: id === 'lightning' ? 17 : undefined, hot: !!c, sub: `${n} ${tag}`};
+    return {tone, size: id === 'lightning' ? 17 : undefined, hot: !!c, gem, sub: `${n} ${tag}`};
   }
   switch (id) {
-    case 'ward': return {tone: 'bone', enabled: ward <= 0 && wardWait <= 0, sub: ward > 0 ? `holds ${ward}` : wardWait > 0 ? `${wardWait} turn${wardWait === 1 ? '' : 's'}` : `blocks ${SPELL.ward.soak[R]}`};
+    case 'ward': return {tone: 'bone', gem: String(manaCost('ward')), enabled: ward <= 0 && wardWait <= 0 && mana >= manaCost('ward'),
+      sub: ward > 0 ? `holds ${ward}` : wardWait > 0 ? `${wardWait} turn${wardWait === 1 ? '' : 's'}` : mana < manaCost('ward') ? 'no mana' : `blocks ${SPELL.ward.soak[R]}`};
   }
   return {};
 }
@@ -10648,6 +10672,7 @@ function explainOf(id) {
   const base = explainBase(id);
   if (!BOLTS.includes(id)) return base;
   const t = liveTarget(), T = t ? `the ${foeLabel(t)}` : 'your target', c = comboOf(id, t), w = [];
+  if (mana < manaCost(id)) return `Not enough mana: ${ACTION[id].name} costs ${manaCost(id)} and you have ${mana}. Strike gives back ${MANA.strike}. ` + base;
   if (immuneTo(t, id)) return `${T[0].toUpperCase() + T.slice(1)} is immune to ${ACTION[id].name}: it would do nothing to it.` + (streak.el === id && streak.n === STREAK.need - 1 ? ` It would still unleash ${FINISHER[id]}: ${FINISHER_SAY[id]}.` : '');
   if (charges) w.push(`It spends your ${charges} Charge${charges === 1 ? '' : 's'}: +${pct(ELEM.charge * charges)} damage.`);
   if (t && weakOf(t) === id) w.push(`${T[0].toUpperCase() + T.slice(1)} is weak to ${ACTION[id].name}: +${pct(ELEM.weak)} damage.`);
@@ -10661,12 +10686,12 @@ function explainOf(id) {
   const more = streak.el === id ? STREAK.need - streak.n : STREAK.need;   // (casts of it still to go for its finisher, this one included)
   const tail = more === 1 ? ` Your third ${ACTION[id].name} in a row: ${FINISHER[id]}! ${FINISHER_SAY[id][0].toUpperCase() + FINISHER_SAY[id].slice(1)}.`
     : ` ${STREAK.need} ${ACTION[id].name} casts in a row unleash ${FINISHER[id]}` + (more < STREAK.need ? ` (${more} to go, this one included).` : '.');
-  return base + (w.length ? ' ' + w.join(' ') + ' (The number on the button includes all of this.)' : '') + tail;
+  return base + (w.length ? ' ' + w.join(' ') + ' (The number on the button includes all of this.)' : '') + tail + ` It costs ${manaCost(id)} mana (you have ${mana}).`;
 }
 function explainBase(id) {
   const R = rankOf(id), t = liveTarget(), T = t ? `the ${t.name}` : 'your target', b = blowOf(t), its = b ? ` (its ${b.name} for ${b.dmg})` : '';
   switch (id) {
-    case 'strike': return `Hit ${T} with a bolt of magic for about ${hitOn(t, SPELL.strike.share)}. Shields can't block it, and nothing can strike back at it. If it lands it stores 1 Charge (you have ${charges} of ${ELEM.chargeMax}): your next element spends them all, for +${pct(ELEM.charge)} damage each.`;
+    case 'strike': return `Hit ${T} with a bolt of magic for about ${hitOn(t, SPELL.strike.share)}. It costs no mana and gives ${MANA.strike} back (you have ${mana} of ${MANA.max}). Shields can't block it, and nothing can strike back at it. If it lands it stores 1 Charge (you have ${charges} of ${ELEM.chargeMax}): your next element spends them all, for +${pct(ELEM.charge)} damage each.`;
     case 'flame': {
       const burn = SPELL.flame.burn[R], turns = spellOf('flame').turns;
       return `Hit ${T} with a bolt of fire for about ${hitOn(t, SPELL.flame.share)}. Then it burns for ${burn} at the start of each of its turns, for ${turns} turns (${burn * turns} in all)` +
@@ -10684,7 +10709,8 @@ function explainBase(id) {
     case 'wind': return `Hit ${T} with a gust of wind for about ${hitOn(t, SPELL.wind.share)}. Its next blow is ${pct(spellOf('wind').miss)} more likely to miss (a big move like a Charge still lands). On a burning enemy the wind fans the fire onto every other enemy.`;
     case 'ward': return ward > 0 ? `Your ward still holds ${ward} damage. You can't raise another until it breaks.`
       : wardWait > 0 ? `Your last ward broke. You can raise another in ${wardWait} turn${wardWait === 1 ? '' : 's'}.`
-      : `Raise a ward that soaks up the next ${SPELL.ward.soak[R]} damage from blows aimed at you. It stays up between turns until it breaks or the fight ends.`;
+      : mana < manaCost('ward') ? `Not enough mana: the Bone Ward costs ${manaCost('ward')} and you have ${mana}. Strike gives back ${MANA.strike}.`
+      : `Raise a ward that soaks up the next ${SPELL.ward.soak[R]} damage from blows aimed at you. It stays up between turns until it breaks or the fight ends. It costs ${manaCost('ward')} mana (you have ${mana}).`;
     case 'shoot': return (aimed === 'sure' ? `Shoot ${T} from the smoke: it can't miss, and does ${SHOT.smoke.mult} times as much, about ${Math.round(hitOn(t) * SHOT.smoke.mult)}.` : aimed ? `Loose your aimed arrow at ${T}: it can't miss and does ${SHOT.aim.mult} times as much, about ${Math.round(hitOn(t) * SHOT.aim.mult)}.` : `Shoot ${T} for about ${hitOn(t)}, with a ${pct(critChance() + RANGER.crit)} chance to crit.`) +
       (t && t.next === 'wing' ? ' It is up in the air, but your arrows still reach it.' : '') + (t && t.next === 'flit' ? ` It is flitting about: it dodges arrows ${pct(RANGER.flit)} of the time.` : '');
     case 'fire': { const burn = SHOT.fire.burn[R]; return `Shoot a burning arrow at ${T} for about ${Math.round(hitOn(t, SHOT.fire.share) * aimX())}${aimed ? ' (it can\'t miss)' : ''}. Then it burns for ${burn} at the start of each of its turns, for ${SHOT.fire.turns} turns (${burn * SHOT.fire.turns} in all). A burning Troll can't regenerate.`; }
@@ -10778,6 +10804,8 @@ function classTurn(kind) {
     popup('player', 'STUNNED', 'stun'); cue('meStunned', {len: 0.4});
     at = null;
   } else if (cls === 'warlock') {
+    if (kind === 'strike') mana = Math.min(MANA.max, mana + MANA.strike);   // (Strike gives mana back; every other spell pays first, finishers aside)
+    else if (manaCost(kind) && (kind === 'ward' || t)) mana -= manaCost(kind);   // (act won't let a spell through without the mana for it)
     if (kind === 'ward') {
       ward = wardMax = SPELL.ward.soak[R];
       cue('cast', {len: 0.3}); after(0.22); cue('wardUp', {ward, len: 0.55});
@@ -11939,7 +11967,7 @@ function runSnapshot() {
   return {v: SAVE_V, floor, map, opened: [...opened], visited: [...visited], enemies, p, prev, worn, perks,
     level, xp, levelUps, bonusDmg, hand, redraws, secondWinds, coins, potions, maxPotions, shopPotionsLeft, poison, sunder, weak,
     scrolls, bagSlots, scrollNow, pending, shopStock, shopTitle, shopMode, combatView, fightSeed,
-    cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed, charges, lastEl, streak, pburn, pchill, pstun,
+    cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed, charges, lastEl, streak, pburn, pchill, pstun, mana,
     phase: finale ? 'won' : phase,                                        // (the Ogre King is falling: the win is already yours)
     current: enemies.indexOf(current), scene: enemies.findIndex(e => e.group === sceneFoes), target: sceneFoes.indexOf(target),
     run: {...run, start: undefined, elapsed: Date.now() - run.start},     // the clock stops while the game is closed
@@ -11970,7 +11998,7 @@ function restoreRun(s) {
   ({level, xp, levelUps, bonusDmg, hand, redraws, secondWinds, coins, potions, maxPotions, shopPotionsLeft, poison, sunder, weak,
     scrolls, bagSlots, scrollNow, pending, shopStock, shopTitle, shopMode, combatView, fightSeed, phase,
     cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed} = s);
-  charges = s.charges ?? s.focus ?? 0; lastEl = s.lastEl || null; streak = s.streak || {el: null, n: 0}; pburn = s.pburn || 0; pchill = s.pchill || 0; pstun = !!s.pstun;   // (saves from before 2026-11-28 call Charge focus)
+  charges = s.charges ?? s.focus ?? 0; mana = s.mana ?? MANA.max; lastEl = s.lastEl || null; streak = s.streak || {el: null, n: 0}; pburn = s.pburn || 0; pchill = s.pchill || 0; pstun = !!s.pstun;   // (saves from before 2026-11-28 call Charge focus)
   slots.shield.label = cls === 'ranger' ? 'Quiver' : 'Shield';
   // the fight on screen: the enemy you walked into, its group, and your target (saved by position, so they are the same objects)
   current = enemies[s.current] || null;
@@ -12007,7 +12035,7 @@ showSaved();
 // ---- choosing a class: Play opens the choice, and a run starts the moment you pick ----
 const CLASS_BLURB = {
   knight: 'Sword and shield: Normal, Heavy and Block, and the heaviest armor.',
-  warlock: 'A staff and spells: Strike and Bone Ward. Spellbooks teach the elements, which work together.',
+  warlock: 'A staff and spells: Strike and Bone Ward. Spellbooks teach the elements, which work together. Spells cost mana; Strike gives it back.',
   ranger: 'A bow from the start: Shoot and Aimed Shot. Arrow and trap kits teach him more.'
 };
 function showClassPick(on) {
