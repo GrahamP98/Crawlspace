@@ -7389,10 +7389,13 @@ function draw() {
   ctx.fillStyle = '#0d0c10';
   ctx.fillRect(0, 0, c.width, c.height);
   const k = DPR * view.scale, P = view.play, items = screenItems();
-  // the play area, in its own 288 x 352 units, scaled into place (not needed under a menu)
+  const mk = items.covered ? (overlay ? overlay.kind : over ? 'over' : phase) : null;
+  if (mk !== lastMenuKey) { if (mk && !lastMenuKey) menuOpenAt = performance.now(); lastMenuKey = mk; }
+  const mIn = Math.min(1, Math.max(0, (performance.now() - menuOpenAt) / MENU_IN_MS));
+  // the play area, in its own 288 x 352 units, scaled into place (not needed under a menu, once it has opened)
   ctx.setTransform(k * P.s, 0, 0, k * P.s, k * P.x, k * P.y);
   shownView = inCombatScene() ? 'combat' : 'map';
-  if (!items.covered) {
+  if (!items.covered || mIn < 1) {
     if (inCombatScene()) {
       requestFrames();                     // keep the torches and fog moving
       drawCombat();
@@ -7404,7 +7407,9 @@ function draw() {
   }
   // the controls and menus, then the top bar (starting below the notch), all in screen units
   ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (items.covered && mIn < 1) { const e = 1 - (1 - mIn) * (1 - mIn); ctx.globalAlpha = e; ctx.translate(0, Math.round((1 - e) * 10)); }
   paintItems(items);
+  ctx.globalAlpha = 1;
   ctx.setTransform(k, 0, 0, k, 0, k * view.top);
   drawTopBar();
   if (uiAnimating() || mapLive()) requestFrames();
@@ -7667,7 +7672,11 @@ const PRESS_MS = 160;
 const TIER_EDGE = ['#a8743c', '#aab0ba', '#f2f6fc'];   // leather (and cloth), iron, steel
 const RARITY_EDGE = {common: '#8c857c', uncommon: '#cdd4e0', rare: '#f0c048'};   // iron, silver, gold (and the frames differ: studs, then gilt corners)
 const openLog = () => { overlay = {kind: 'log', back: 0}; SND.fx('page'); };
-const uiAnimating = () => !!(pressed && performance.now() - pressed.t < PRESS_MS) || logStepping() || dealing() ||
+// (2026-11-29 polish) a menu opening over the game (Hero, Bag, a shop, the fire, a level-up, Settings) fades in and rises a
+// little, the game showing through it as it comes
+const MENU_IN_MS = 170;
+let menuOpenAt = -1e9, lastMenuKey = null;
+const uiAnimating = () => !!(pressed && performance.now() - pressed.t < PRESS_MS) || logStepping() || dealing() || performance.now() - menuOpenAt < MENU_IN_MS + 40 ||
   (hoverId !== null && performance.now() - hoverAt < HOVER_GROW_MS + 40) ||
   (phase === 'camp' && !overlay && !over) ||                              // the campfire burns
   !!(over && runSummary);                                                  // the torches in the King's hall, the candles by your grave
@@ -9223,7 +9232,7 @@ function paintSpellChips(x, y, w) {
   for (let i = 0; i < n; i++) {
     const id = classBar[i], cx = x + i * (cw + gap), edge = !id ? '#3a3440' : id === 'strike' ? '#bb92ff' : id === 'ward' ? '#d8ccb0' : EL_COL[id] || '#bb92ff';
     chamfer(cx, y + 2, cw, 36, 4); ctx.fillStyle = id ? '#1d1923' : 'rgba(14,12,18,0.6)'; ctx.fill();
-    ctx.strokeStyle = edge; ctx.lineWidth = id ? 1 : 0.8; ctx.globalAlpha = id ? 0.85 : 1; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.strokeStyle = edge; ctx.lineWidth = id ? 1 : 0.8; ctx.globalAlpha *= id ? 0.85 : 1; ctx.stroke(); ctx.restore();
     if (!id) { centerText('free', cx + cw / 2, y + 24, textFont(10, 400), '#5e5866'); continue; }
     drawBookIcon(cx + cw / 2, y + 15, 7.5, t, id === 'strike' ? null : id);
     centerText(ACTION[id].label, cx + cw / 2, y + 34, textFont(9.5), '#e8d8b0');
