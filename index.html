@@ -10559,24 +10559,90 @@ function finishBook(forget) {
   SND.fx('scroll');
   closeLoot();
 }
-// the card for a spellbook or kit: what it teaches, at its rank, and what it would do to your bar
+// the card for a spellbook or kit (2026-11-29 polish: led by a picture and big numbers, like the found-gear card): the book
+// in a tooled arch lit in its element's colour, its name and one line on what it does; a Warlock's book shows its three
+// tiers side by side, the one his staff gives him now lit in gold, and its mana cost on a blue gem; a Ranger's kit, its
+// rank in a line; and under a rule, what it would do to your bar
+const BOOK_TRACK = {   // a Warlock's spell by his staff's tier: what the number is, and its three numbers (Poor, Fair, Superior)
+  flame: ['Burns each turn for', S => S.burn.map(String)],
+  frost: ['Chance to freeze it', S => S.freeze.map(v => Math.round(v * 100) + '%')],
+  lightning: ['Chance to jump to each other enemy', S => S.chance.map(v => Math.round(v * 100) + '%')],
+  water: ['Soaked for', S => S.turns.map(v => `${v} turn${v === 1 ? '' : 's'}`)],
+  earth: ['Hits through armor for', S => S.share.map(v => Math.round(v * 100) + '%')],
+  wind: ['Its next blow likelier to miss by', S => S.miss.map(v => Math.round(v * 100) + '%')]
+};
+// the blue lozenge of a Warlock's mana with a number on it (the fight buttons draw their own small ones in paintButton)
+function manaGem(gx, gy, text, s = 1) {
+  const lz = r => { ctx.beginPath(); ctx.moveTo(gx, gy - r * 7 / 6); ctx.lineTo(gx + r, gy); ctx.lineTo(gx, gy + r * 7 / 6); ctx.lineTo(gx - r, gy); ctx.closePath(); };
+  lz(6 * s); ctx.fillStyle = '#070508'; ctx.fill();
+  lz(5 * s); ctx.fillStyle = '#4a54c8'; ctx.fill();
+  ctx.fillStyle = '#aab4ff'; ctx.fillRect(gx - 2 * s, gy - 4 * s, 2 * s, 2 * s);
+  centerText(text, gx, gy + 3.5 * s, textFont(9 * s, 700), '#ffffff');
+}
+const rgbaOf = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 function bookCardBody() {
-  const b = pending, x = 8, w = 272, fit = bookFit(b), y0 = view.controls;
-  const lines = [SHORT[b.id], cls === 'warlock' ? staffLine(b.id) : rankLine(b.id, b.t),
-    fit === 'learn' ? 'There is room for it on your bar.' : fit === 'rank' ? `You know it at ${TIERS[rankOf(b.id)]}: this raises it to ${TIERS[b.t]}.`
-      : fit === 'known' ? (cls === 'warlock' ? `You know it already: you can sell the book for ${BOOK_DUP} coins.` : `You know it already, at ${TIERS[rankOf(b.id)]}.`) : b.forgetting ? `Pick an action to forget for it. ${cls === 'warlock' ? 'Strike and Bone Ward stay' : `${ACTION[BASE_ACTION[cls]].name} stays`}.` : 'Your bar is full: learning it means forgetting one.'];
-  ctx.font = textFont(12.5);
-  const wrapped = lines.flatMap(l => sbWrap(l, w - 24)), h = 30 + wrapped.length * 15 + 8, y = y0 - h - 6;
+  const b = pending, x = 8, w = 272, fit = bookFit(b), y0 = view.controls, W = cls === 'warlock', track = W ? BOOK_TRACK[b.id] : null;
+  const col = W ? EL_COL[b.id] || '#c49cff' : '#9dbb74';
+  const [say, sayCol] = fit === 'learn' ? ['There is room for it on your bar.', '#a8dc98']
+    : fit === 'rank' ? [`You know it at ${TIERS[rankOf(b.id)]}: this raises it to ${TIERS[b.t]}.`, '#ffd060']
+    : fit === 'known' ? [W ? `You know it already: you can sell the book for ${BOOK_DUP} coins.` : `You know it already, at ${TIERS[rankOf(b.id)]}.`, '#e0cc98']
+    : b.forgetting ? [`Pick an action to forget for it. ${W ? 'Strike and Bone Ward stay' : `${ACTION[BASE_ACTION[cls]].name} stays`}.`, '#ffb070']
+    : ['Your bar is full: learning it means forgetting one.', '#ffb070'];
+  ctx.font = textFont(11.5); const desc = sbWrap(SHORT[b.id], w - 84);
+  ctx.font = textFont(12); const rank = W ? [] : sbWrap(rankLine(b.id, b.t), w - 26), said = sbWrap(say, w - 40);
+  const headH = Math.max(66, 48 + desc.length * 13), midH = track ? 56 : rank.length * 15 + 10, h = headH + midH + said.length * 15 + 12, y = y0 - h - 6;
   ctx.save();
   chamfer(x, y, w, h, 7); ctx.fillStyle = 'rgba(16,13,20,0.96)'; ctx.fill();
   ctx.save(); ctx.clip(); stoneGrain(x, y, w, h, 78, 70); ctx.restore();
   ctx.strokeStyle = '#060508'; ctx.lineWidth = 3; chamfer(x, y, w, h, 7); ctx.stroke();
-  ctx.strokeStyle = cls === 'ranger' ? '#9dbb74' : '#bb92ff'; ctx.lineWidth = 1.4; ctx.stroke();
-  drawBookIcon(x + 22, y + 18, 10, b.t, b.id);
-  titleText(`${bookNoun()}: ${ACTION[b.id].name}`, x + 38, y + 23, 18, '#ffd890', 'left', w - 90);
-  if (isRanked(b.id)) centerText(TIERS[b.t], x + w - 30, y + 20, textFont(12), ['#b9a58a', '#d9d4c8', '#ffd060'][b.t]);
-  ctx.font = textFont(12.5); ctx.fillStyle = '#ece1cb'; ctx.textAlign = 'left';
-  wrapped.forEach((ln, i) => ctx.fillText(ln, x + 12, y + 44 + i * 15));
+  ctx.strokeStyle = W ? '#bb92ff' : '#9dbb74'; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(212,164,70,0.2)'; ctx.lineWidth = 1; chamfer(x + 4, y + 4, w - 8, h - 8, 4); ctx.stroke();
+  const ax = x + 12, ay = y + 12, aw = 44, ah = 48;                       // the book in its arch
+  ctx.save(); gothicArch(ax, ay, aw, ah); ctx.clip();
+  ctx.fillStyle = ctx.createPattern(tooledGround('iron'), 'repeat'); ctx.fillRect(ax, ay, aw, ah);
+  ctx.fillStyle = 'rgba(10,6,12,0.62)'; ctx.fillRect(ax, ay, aw, ah);
+  const gl = ctx.createRadialGradient(ax + aw / 2, ay + ah * 0.62, 1, ax + aw / 2, ay + ah * 0.62, aw * 0.8);
+  gl.addColorStop(0, rgbaOf(col, 0.5)); gl.addColorStop(1, rgbaOf(col, 0));
+  ctx.fillStyle = gl; ctx.fillRect(ax, ay, aw, ah);
+  ctx.restore();
+  gothicArch(ax, ay, aw, ah); ctx.strokeStyle = mcol('gold'); ctx.lineWidth = 1.2; ctx.stroke();
+  drawOrn(fleurOrn(7, 'gold'), ax + aw / 2 - 3.5, ay - 9);
+  drawBookIcon(ax + aw / 2, ay + ah * 0.62, 15, b.t, b.id);
+  ctx.font = textFont(9.5, 400); ctx.fillStyle = '#8a8070'; ctx.textAlign = 'left';   // its name and what it does
+  ctx.fillText(bookNoun().toUpperCase(), x + 68, y + 19);
+  titleText(ACTION[b.id].name, x + 68, y + 41, 23, '#ffd890', 'left', w - 116);
+  if (W) { manaGem(x + w - 24, y + 26, String(manaCost(b.id)), 1.6); centerText('mana', x + w - 24, y + 48, textFont(9, 400), '#8e98e8'); }
+  else if (isRanked(b.id)) centerText(TIERS[b.t], x + w - 32, y + 24, textFont(12), ['#b9a58a', '#d9d4c8', '#ffd060'][b.t]);
+  ctx.font = textFont(11.5); ctx.fillStyle = '#c8bca4'; ctx.textAlign = 'left';
+  desc.forEach((ln, i) => ctx.fillText(ln, x + 68, y + 58 + i * 13));
+  let yy = y + headH;
+  const rule = () => { ctx.fillStyle = 'rgba(212,164,70,0.3)'; ctx.fillRect(x + 12, yy, w - 24, 1); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(x + 12, yy + 1, w - 24, 1); };
+  rule();
+  if (track) {                                                             // its three tiers; the staff's lit in gold
+    const vals = track[1](SPELL[b.id]), now = staffTier(), gap = 5, cw = (w - 24 - gap * 2) / 3;
+    ctx.font = textFont(10.5, 600); ctx.textAlign = 'left'; ctx.fillStyle = col;
+    ctx.fillText(track[0], x + 13, yy + 15);
+    const lw = ctx.measureText(track[0]).width;
+    ctx.font = textFont(10.5, 400); ctx.fillStyle = '#8a8070'; ctx.fillText(' · by your staff', x + 13 + lw, yy + 15);
+    for (let k = 0; k < 3; k++) {
+      const bx = x + 12 + k * (cw + gap), by = yy + 21, bh = 29, on = k === now;
+      chamfer(bx, by, cw, bh, 4);
+      if (on) { ctx.save(); ctx.clip(); ctx.fillStyle = ctx.createPattern(tooledGround('gold'), 'repeat'); ctx.fillRect(bx, by, cw, bh); ctx.fillStyle = 'rgba(24,14,4,0.6)'; ctx.fillRect(bx, by, cw, bh); ctx.restore(); }
+      else { ctx.fillStyle = 'rgba(6,5,8,0.75)'; ctx.fill(); }
+      chamfer(bx, by, cw, bh, 4); ctx.strokeStyle = on ? '#f0c048' : '#3a3440'; ctx.lineWidth = on ? 1.4 : 1; ctx.stroke();
+      drawTierPips(bx + 10, by + 8, k, on ? '#ffd060' : '#5a5462');
+      centerText(TIERS[k], bx + cw / 2 + 5, by + 11, textFont(9, on ? 700 : 400), on ? '#ffe2a0' : '#6e6878');
+      centerText(vals[k], bx + cw / 2, by + 25, textFont(on ? 14 : 12.5, 700), on ? '#ffffff' : '#7e7888');
+    }
+  } else {
+    ctx.font = textFont(12); ctx.fillStyle = '#ece1cb'; ctx.textAlign = 'left';
+    rank.forEach((ln, i) => ctx.fillText(ln, x + 13, yy + 18 + i * 15));
+  }
+  yy += midH; rule();
+  ctx.fillStyle = sayCol;                                                  // what it would do to your bar
+  ctx.beginPath(); ctx.moveTo(x + 18, yy + 10); ctx.lineTo(x + 21.5, yy + 13.5); ctx.lineTo(x + 18, yy + 17); ctx.lineTo(x + 14.5, yy + 13.5); ctx.closePath(); ctx.fill();
+  ctx.font = textFont(12); ctx.textAlign = 'left';
+  said.forEach((ln, i) => ctx.fillText(ln, x + 28, yy + 18 + i * 15));
   ctx.restore();
 }
 // a Warlock's spell, by his staff's tier, in a line (for his books): Poor, Fair and Superior, and what his staff makes it now
