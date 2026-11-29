@@ -23,6 +23,14 @@
      nothing scrolls or zooms; fitScreen() sizes the canvas to the screen */
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0c10; overscroll-behavior: none; }
   #c { position: fixed; top: 0; left: 50%; transform: translateX(-50%); display: block; touch-action: none; }
+  /* (2026-11-29 polish) a wide screen: beside the column, the dark of the dungeon with the menus' faint gilt lattice and
+     a glow of firelight behind the game; the column itself edged in gold and lifted off it by a shadow */
+  @media (min-aspect-ratio: 1/1) {
+    html, body { background: radial-gradient(ellipse 60vh 70vh at 50% 55%, rgba(90, 46, 24, 0.32), transparent 75%),
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M14 0L28 14L14 28L0 14Z' fill='none' stroke='rgba(217,164,65,0.06)' stroke-width='1'/><circle cx='14' cy='14' r='1.6' fill='rgba(217,164,65,0.1)'/></svg>"),
+      radial-gradient(ellipse at 50% 50%, #120e12, #050406 85%); }
+    #c { box-shadow: 0 0 0 1px #060508, 0 0 0 2px rgba(200, 150, 70, 0.45), 0 0 0 4px rgba(6, 5, 8, 0.9), 0 0 0 5px rgba(200, 150, 70, 0.18), 0 0 60px 10px rgba(0, 0, 0, 0.85); }
+  }
   /* portrait only on phones: turned sideways, ask to turn back */
   #rotate { display: none; }
   @media (orientation: landscape) and (pointer: coarse) {
