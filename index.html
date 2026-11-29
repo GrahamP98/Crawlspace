@@ -11667,9 +11667,13 @@ function drawSpellCard() {
   ctx.font = textFont(13);
   const lines = sbWrap(text, 252), x = 8, w = 272, h = 34 + lines.length * 16 + 20, y = PLAY_H - 6 - h;
   chamfer(x, y, w, h, 4); ctx.fillStyle = 'rgba(12,9,14,0.94)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,170,80,0.85)'; ctx.lineWidth = 1; ctx.stroke();
-  titleText(ACTION[armed].name, x + 12, y + 24, 20, '#ffd890', 'left', w - 24);
+  titleText(ACTION[armed].name, x + 12, y + 24, 20, '#ffd890', 'left', w - 90);
+  if (cls === 'warlock' && (armed === 'strike' || armed === 'ward')) {    // (2026-11-29 polish: Strike's and the Ward's mana on a gem, like the elements')
+    manaGem(x + w - 46, y + 17, armed === 'strike' ? '+' + MANA.strike : String(manaCost('ward')), 1.25);
+    ctx.font = textFont(10, 400); ctx.fillStyle = '#8e98e8'; ctx.textAlign = 'left'; ctx.fillText(`of ${mana}`, x + w - 36, y + 21);
+  }
   ctx.font = textFont(13); ctx.fillStyle = '#ece1cb'; ctx.textAlign = 'left';
-  lines.forEach((ln, i) => ctx.fillText(ln, x + 12, y + 44 + i * 16));
+  lines.forEach((ln, i) => richLine(ln, x + 12, y + 44 + i * 16, '#ece1cb', '#ffffff'));
   ctx.font = textFont(11, 400); ctx.fillStyle = '#c9b994';
   ctx.fillText('Tap it again to use it, or tap another to read that.', x + 12, y + h - 9);
   ctx.restore();
