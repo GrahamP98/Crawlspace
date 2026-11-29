@@ -42,6 +42,9 @@
      wrap any number shown in the title font in <span class="num"> */
   .num { font-family: var(--text-font); font-weight: 600; }
   [hidden] { display: none !important; }
+  html { cursor: var(--cur, auto); }
+  #title button, #howto summary, #classList button.cpick { cursor: var(--cur-hand, pointer) !important; }
+  #classList button.cpick:disabled { cursor: var(--cur, default) !important; }
   /* title screen and How to Play: covers the game until you press Play */
   #title {
     position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: #07060a; color: #ddd;
@@ -11820,14 +11823,30 @@ c.addEventListener('pointerdown', e => {
   draw();
   saveRun();
 });
+// (2026-11-29 polish) with a mouse, the cursor is a gilt arrow in the game's pixels, brighter over anything you can tap
+// (the title's pages use it too, through --cur and --cur-hand)
+const CURSORS = (() => {
+  if (!(window.matchMedia && matchMedia('(pointer: fine)').matches)) return null;
+  const rows = ['X..........', 'XX.........', 'XHX........', 'XHGX.......', 'XHGGX......', 'XHGGGX.....', 'XHGGGGX....', 'XHGGGGGX...',
+    'XHGGGGGGX..', 'XHGGGGGGGX.', 'XHGGGXXXXX.', 'XHGXGGX....', 'XGX.XGGX...', 'XX..XGGX...', 'X....XGGX..', '......XX...'];
+  const make = (gold, hi, fall) => {
+    const cv = document.createElement('canvas'); cv.width = 22; cv.height = 32;
+    const g = cv.getContext('2d');
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = ch === 'X' ? '#140c08' : ch === 'H' ? hi : gold; g.fillRect(x * 2, y * 2, 2, 2); } }));
+    return `url(${cv.toDataURL()}) 1 1, ${fall}`;
+  };
+  return {arrow: make('#c8963c', '#f6dc96', 'auto'), hand: make('#ffc850', '#fff6d0', 'pointer')};
+})();
+if (CURSORS) { document.documentElement.style.setProperty('--cur', CURSORS.arrow); document.documentElement.style.setProperty('--cur-hand', CURSORS.hand); c.style.cursor = CURSORS.arrow; }
+const cursorFor = on => CURSORS ? (on ? CURSORS.hand : CURSORS.arrow) : (on ? 'pointer' : '');
 // a mouse over a button or a card: remember it, so its vines grow in, and show the hand pointer
 c.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || drag || !title.hidden) return;
   const it = itemAt(tapPoint(e)), id = it && it.act && it.id ? it.id : null;
-  c.style.cursor = id ? 'pointer' : '';
+  c.style.cursor = cursorFor(!!id);
   if (id !== hoverId) { hoverId = id; hoverAt = performance.now(); draw(); }
 });
-c.addEventListener('pointerleave', () => { if (hoverId !== null) { hoverId = null; c.style.cursor = ''; draw(); } });
+c.addEventListener('pointerleave', () => { if (hoverId !== null) { hoverId = null; c.style.cursor = cursorFor(false); draw(); } });
 c.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const dy = tapPoint(e).y - drag.y0;
