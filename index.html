@@ -9701,9 +9701,13 @@ function paintCard(b) {
   // the window: a pointed arch on a tooled ground, crockets up its edge, a fleur-de-lis finial. (2026-11-29 polish: on a
   // tall card, the window grows into the room the words leave, the two share what is left over, and a small rose window
   // fills the foot of the card, so a phone's tall cards are no longer half empty)
-  ctx.font = textFont(12); const effL = Math.min(2, wrapText(P.card(n), w - 14).length);
-  ctx.font = textFont(12, 400); const briefL = Math.min(5, wrapText(P.brief(n), w - 12).length);
-  const textH = 47 + effL * 14 + briefL * 14, aw = w - 24, ax = cx - aw / 2;
+  const textHOf = id => {                                                  // (the words of the hand's wordiest card set every card's window, so the names line up)
+    const Q = PERKS[id], k = perkN(id) + 1;
+    ctx.font = textFont(12); const e = Math.min(2, wrapText(Q.card(k), w - 14).length);
+    ctx.font = textFont(12, 400); const br = Math.min(5, wrapText(Q.brief(k), w - 12).length);
+    return 47 + e * 14 + br * 14;
+  };
+  const textH = Math.max(...(Array.isArray(hand) && hand.includes(b.perk) ? hand : [b.perk]).map(textHOf)), aw = w - 24, ax = cx - aw / 2;
   const ah = Math.max(30, Math.min(h * 0.33, aw * 1.45, h - 36 - 20 - textH), Math.min(aw * 2.05, h - 36 - 20 - textH - 70));
   const spare = Math.max(0, h - 36 - 20 - textH - ah), ay = y + 36 + Math.round(spare * 0.18);
   const below = y + h - 18 - (ay + ah + textH), roseS = below > 40 ? Math.min(38, Math.round(aw * 0.62), below - 14) : 0;
