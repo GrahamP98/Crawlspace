@@ -374,7 +374,7 @@
       <p>A weapon adds its number to your damage. Armor numbers add up to your <b>Defense</b>, and each point cuts 3.5% off every enemy hit, 45% at most: full Leather (5) cuts 18%, full Iron (9) 32%, and full Steel (13) the full 45%. The Hero tab shows how much yours cuts. What you find depends on the floor: floor 1 is mostly leather with the odd iron piece (but no Chainmail yet), floor 2 is half leather and half iron, Steel first turns up on floor 3, and floor 5 holds only iron and steel. A <b>shield</b> adds nothing to Defense; it makes <b>Block</b> stronger instead: each point stops 10% more of a blocked hit and adds 4% to the stun chance (with no shield Block stops 45%; a Steel Kite Shield, +3, takes it to 70%, the most it can be, and the stun chance from 10% to 22%). Gear drops from fights and chests, and merchants sell it (price = 5 coins per point). Better material also lets you use stronger enchantments.</p>
       <p><b>Light and heavy gear.</b> Every piece but the shield also comes light or heavy (about a quarter of what you find or see for sale is each), and a light or heavy piece has its own look. The loot card and the shop tag each weapon and armor piece <b>Light</b>, <b>Standard</b> or <b>Heavy</b>, and the badge shows a <b>Trade-off</b> when the weight changes; tap a slot in the Hero tab to see what yours does. Weapons: a <b>Dagger</b> (light) has a smaller number but crits 5% more often and misses 4% less; a <b>Mace</b> (heavy) has a bigger number but crits 5% less often and misses 5% more. Armor pieces keep the same number as the standard piece of their material. Each <b>light</b> piece makes your armor cut 1% less of every hit, but enemies miss you 1.75% more often. Each <b>heavy</b> piece makes it cut 1% more, and raises the most it can cut by 1.5% (to 51% with all four), but enemies miss you 1.5% less often. The light pieces: Cloth Hood, Iron Skullcap, Steel Kettle Hat; Padded Gambeson, Brigandine, Steel Breastplate; Cloth Wraps, Iron Splint Bracers, Steel Wristguards; Cloth Foot Wraps, Iron Splint Greaves, Steel Shin Guards. The heavy ones: Leather Helm, Iron Bascinet, Steel Great Bascinet; Leather Cuirass, Iron Scale Mail, Steel Harness; Studded Gauntlets, Iron Gauntlets, Steel Gauntlets; Hobnailed Jackboots, Iron Sabatons, Steel Sabatons. The Hero tab shows what yours add up to.</p>
       <p>Everything you wear shows on your character in fights, from a rusty sword to a steel great helm. You start out in a prisoner's rags: a torn tunic, a bandaged arm and bare feet. Wear all four armor pieces (helmet, chest, bracers and greaves) with the Steel Helm (not the Kettle Hat or the Great Bascinet), and a knight's blue plume streams from it; a beard hides under the closed Steel Helm and Great Bascinet. A full set of Steel adds gold trim, and enchanted gear glows in its enchantment's color. Enemies show their gear the same way (see Fighting).</p>
-      <p>Tap <b>Hero</b> to see yourself in everything you wear, with your six slots around you. Each slot shows its piece's symbol, shaped and colored by its material (a rusty sword, an iron sword, a gold-guarded steel sword, and so on), and its number. An enchanted piece glows and shows its enchantment's symbol, with one, two or three dots for Poor, Fair or Superior. Below are your stats, each with its symbol (the damage range of your hits, Defense, Max HP, how much Block stops, stun, critical hit, miss and flee chances) and your perks. Tap any piece of gear or perk to read what it does. A Warlock has no shield: in its place is his grimoire, showing the tier his staff gives every spell, and his spells are set out under his stats, each with its mana cost (a Ranger's kits the same way, with their ranks). The <b>Bag</b> tab holds your scrolls.</p>
+      <p>Tap <b>Hero</b> to see yourself in everything you wear, with your six slots around you. Each slot shows its piece's symbol, shaped and colored by its material (a rusty sword, an iron sword, a gold-guarded steel sword, and so on), and its number. An enchanted piece glows and shows its enchantment's symbol, with one, two or three dots for Poor, Fair or Superior. Below are your stats, each with its symbol (the damage range of your hits, Defense, Max HP, how much Block stops, stun, critical hit, miss and flee chances) and your perks. Tap any piece of gear or perk (or a Warlock's spell, a Ranger's trick) to read what it does. A Warlock has no shield: in its place is his grimoire, showing the tier his staff gives every spell, and his spells are set out under his stats, each with its mana cost (a Ranger's kits the same way, with their ranks). The <b>Bag</b> tab holds your scrolls.</p>
     </details>
 
     <details>
@@ -9273,7 +9273,8 @@ function paintSpellChips(x, y, w) {
   for (let i = 0; i < n; i++) {
     const R = cls === 'ranger', id = classBar[i], cx = x + i * (cw + gap), edge = !id ? '#3a3440' : R ? (isRanked(id) ? TIER_EDGE[rankOf(id)] : '#9dbb74') : id === 'strike' ? '#bb92ff' : id === 'ward' ? '#d8ccb0' : EL_COL[id] || '#bb92ff';
     chamfer(cx, y + 2, cw, 36, 4); ctx.fillStyle = id ? '#1d1923' : 'rgba(14,12,18,0.6)'; ctx.fill();
-    ctx.save(); ctx.strokeStyle = edge; ctx.lineWidth = id ? 1 : 0.8; ctx.globalAlpha *= id ? 0.85 : 1; ctx.stroke(); ctx.restore();
+    const picked = id && overlay && overlay.pick === 'spell:' + id;
+    ctx.save(); ctx.strokeStyle = picked ? '#ffcc33' : edge; ctx.lineWidth = picked ? 2 : id ? 1 : 0.8; ctx.globalAlpha *= id && !picked ? 0.85 : 1; ctx.stroke(); ctx.restore();
     if (!id) { centerText('free', cx + cw / 2, y + 24, textFont(10, 400), '#5e5866'); continue; }
     drawBookIcon(cx + cw / 2, y + 15, 7.5, R ? rankOf(id) : t, id === 'strike' ? null : id);
     centerText(ACTION[id].label, cx + cw / 2, y + 34, textFont(9.5), '#e8d8b0');
@@ -9323,6 +9324,10 @@ function paintNiche(x, y, w, h, feet) {
 }
 // what the Hero panel says about the slot or perk you tapped
 function heroDetail(pick) {
+  if (pick && pick.startsWith('spell:')) {                                // (a chip on a Warlock's or a Ranger's bar)
+    const id = pick.slice(6);
+    return SHORT[id] + (cls === 'warlock' ? ` ${BOOK_TRACK[id] ? TIERS[staffTier()] + ' by your staff; ' : ''}mana ${id === 'strike' ? '+' + MANA.strike : manaCost(id)}.` : isRanked(id) ? ` ${TIERS[rankOf(id)]}.` : '');
+  }
   if (pick === 'spells') return `Your staff makes every spell ${TIERS[staffTier()]}. A better staff raises them all at once.` + (classBar.length < barSize() ? ` Room for ${barSize() - classBar.length} more on your bar.` : '');
   if (pick && pick.startsWith('slot:')) {
     const k = pick.slice(5), it = worn[k];
@@ -9338,7 +9343,7 @@ function heroDetail(pick) {
     const id = pick.slice(5), n = perkN(id);
     return `${PERKS[id].name} ${TIMES}${n}: ${PERKS[id].info(n)}` + (id === 'secondwind' ? ` Saves left: ${secondWinds}.` : '');
   }
-  return poison ? `You are poisoned for ${poison} more turns. A potion cures it.` : 'Tap a piece of gear or a perk to read about it.';
+  return poison ? `You are poisoned for ${poison} more turns. A potion cures it.` : (cls === 'knight' ? 'Tap a piece of gear or a perk to read about it.' : `Tap a piece of gear, ${cls === 'warlock' ? 'a spell' : 'a trick'} or a perk to read about it.`);
 }
 
 // ---- where the controls go ----
@@ -10015,7 +10020,11 @@ function heroScreen(L, add, menu) {
   // a Warlock's spells, a Ranger's tricks: a chip for each place on the bar (2026-11-29 polish; they were a line of print):
   // its book or kit, its name, and a Warlock's mana or a Ranger's rank
   const barH = cls === 'knight' ? 0 : 50, py = sy + 70 + barH, owned = Object.keys(PERKS).filter(perkN), per = Math.floor((P.w - 16) / 38);
-  if (cls !== 'knight') add({draw: () => paintSpellChips(P.x + 8, sy + 70, P.w - 16)});
+  if (cls !== 'knight') {
+    add({draw: () => paintSpellChips(P.x + 8, sy + 70, P.w - 16)});
+    const n = barSize(), cw = (P.w - 16 - 4 * (n - 1)) / n;                 // (tap a chip to read about it, like a piece of gear)
+    classBar.forEach((id, i) => add({id: 'spell:' + id, x: P.x + 8 + i * (cw + 4), y: sy + 72, w: cw, h: 36, act: () => { o.pick = 'spell:' + id; }}));
+  }
   add({draw: () => {
     if (owned.length) { const dv = dividerOrn(Math.round(P.w - 84)); drawOrn(dv, P.x + 70, py + 2); }   // a flowered rule beside the heading
     ctx.font = `20px ${TITLE_FONT}`;
