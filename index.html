@@ -5217,7 +5217,7 @@ const darkKnightOf = (gear = {}) => being({dead: [150, 152, 166], gamb: [48, 46,
 });
 
 // ---- the Bat: a cave bat, wings spread, at head height. flap: 0 wings down .. 1 wings up ----
-const batOf = (flap = 0.5) => resize(being({fur: [112, 96, 124], furDk: [66, 52, 78], wing: [62, 42, 72], wingBone: [150, 128, 150], bone: [226, 216, 196], dark: [24, 14, 26]}, (add, P) => {
+const batOf = (flap = 0.5) => resize(being({fur: [138, 118, 150], furDk: [86, 68, 98], wing: [96, 58, 108], wingBone: [178, 150, 178], bone: [226, 216, 196], dark: [24, 14, 26]}, (add, P) => {
   const by = -76, lift = (flap - 0.5) * 22;
   const wing = (s, far) => {                                               // s = -1 the near wing (to the left), +1 the far one
     const sh = [s * 5, by - 4], wr = [s * 21, by - 22 - lift * 0.6];
