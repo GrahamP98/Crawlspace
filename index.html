@@ -250,7 +250,7 @@
       <summary>Classes</summary>
       <p>You choose a class before every run. Each finds only its own gear: a Knight finds swords and shields, a Warlock staffs and robes, a Ranger bows, quivers and leathers. While the game is being playtested, all three are open.</p>
       <p><b>Knight</b>: the class you know. <b>Normal</b>, <b>Heavy</b> and <b>Block</b> in a fight, a shield for blocking, and the heaviest armor.</p>
-      <p><b>Warlock</b>: a staff and spells, robes instead of armor, and no shield, so no Block. His bar holds up to five spells. He always has <b>Strike</b>, a plain bolt of magic for <span data-g="strikeShare">75%</span> of a hit, and starts with <b>Bone Ward</b>. <b>Spellbooks</b> turn up where a Knight would find a shield, and merchants sell one. Each teaches an element. A Warlock's spellbooks have no rank: his <b>staff</b> sets the tier of every spell, Poor with a Gnarled Staff (or none), Fair with an Ebony Staff, Superior with an Obsidian Staff. The numbers below go Poor/Fair/Superior. A spellbook he already knows sells for <span data-g="bookDup">10</span> coins.</p>
+      <p><b>Warlock</b>: a staff and spells, robes instead of armor, and no shield, so no Block. His bar holds up to five spells. He always has <b>Strike</b>, a plain bolt of magic for <span data-g="strikeShare">75%</span> of a hit, and starts with <b>Bone Ward</b> and one element, picked at random. <b>Spellbooks</b> turn up where a Knight would find a shield, and merchants sell one. Each teaches an element. A Warlock's spellbooks have no rank: his <b>staff</b> sets the tier of every spell, Poor with a Gnarled Staff (or none), Fair with an Ebony Staff, Superior with an Obsidian Staff. The numbers below go Poor/Fair/Superior. A spellbook he already knows sells for <span data-g="bookDup">10</span> coins.</p>
       <ul>
         <li><b>Fire</b>: <span data-g="flameShare">70%</span> of a hit, then the enemy burns for <span data-g="flameBurn">3/4/5</span> damage a turn for <span data-g="flameTurns">3</span> turns. Setting it alight again starts its turns over. A burning Troll can't regenerate.</li>
         <li><b>Frost</b>: <span data-g="frostShare">75%</span> of a hit, and the enemy is chilled for your next <span data-g="frostTurns">2</span> turns: your spells miss it <span data-g="frostChill">10%</span> less often. <span data-g="frostFreeze">15/20/25%</span> of the time it also freezes solid and loses its next move, though never twice in a row. A chilled or frozen Troll can't regenerate.</li>
@@ -2182,8 +2182,12 @@ const STRETCH = [
 // scaled again by its floor (floors 1-5, then the Ogre King). His first two floors cost him half what they cost a Knight
 // (5% of max HP a fight in a near half against 10%), and floor 5 and the King killed 81% of the Warlocks who got there
 // (the Knight's elite builds: 70%). So his early floors bite harder and the bottom a little softer: the win rate is about
-// where it was (bots: elite 17.4% -> 16.8%, average 8.2% -> 8.3%), but the danger is spread through the run
-const WL_DMG = [1.2, 1.2, 1.05, 0.97, 0.95, 0.95];
+// where it was (bots: elite 17.4% -> 16.8%, average 8.2% -> 8.3%), but the danger is spread through the run.
+// Package B, the same night: he starts with one element at random (WL_START_ELEMENT), so floor 1 is no longer Strike after
+// Strike until a book turns up (a run in the journal died on floor 1 with none). That alone lifted the bots to elite 20.4%,
+// average 12.0%; paid for with harder early floors: x1.3, 1.3, 1.1, 0.97, 0.94, 0.94 gave elite 16.6%, average 8.6%, and
+// floor 5 killed 75% of the Warlocks who reached it (from 81%)
+const WL_DMG = [1.3, 1.3, 1.1, 0.97, 0.94, 0.94], WL_START_ELEMENT = true;
 const classDmg = (boss = false) => cls === 'warlock' ? WL_DMG[boss ? 5 : Math.min(floor, 4)] : 1;
 const TRIO_FROM_FLOOR = 3;           // the first floor (counting from 1) where a group can be three
 const FAR_MIX = 0.35, VETERAN_HP = 1.3, VETERAN_DMG = 1.1;
@@ -10906,6 +10910,7 @@ function setClass(c) {
   for (const k of Object.keys(worn)) delete worn[k];
   for (const [k, t] of Object.entries(CLASS_START[cls])) worn[k] = gearOf(k, t);
   classBar = cls === 'knight' ? [] : [BASE_ACTION[cls], STARTER[cls]].filter(Boolean);
+  if (cls === 'warlock' && WL_START_ELEMENT) classBar.push(OPTIONS.warlock[roll(0, OPTIONS.warlock.length - 1)]);   // (and one element at random: see WL_DMG)
   ranks = {};
   refreshMax();
 }
@@ -12784,7 +12789,7 @@ showSaved();
 // ---- choosing a class: Play opens the choice, and a run starts the moment you pick ----
 const CLASS_BLURB = {
   knight: 'Sword and shield: Normal, Heavy and Block, and the heaviest armor.',
-  warlock: 'A staff and spells: Strike and Bone Ward. Spellbooks teach the elements, which work together. Spells cost mana; Strike gives it back.',
+  warlock: 'A staff and spells: Strike, Bone Ward and one element. Spellbooks teach more elements, which work together. Spells cost mana; Strike gives it back.',
   ranger: 'A bow from the start: Shoot and Aimed Shot. Arrow and trap kits teach him more.'
 };
 function showClassPick(on) {
