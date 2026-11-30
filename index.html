@@ -12361,7 +12361,11 @@ const showVault = on => {
 // Each run is a list of events, each one an array starting with its kind and the seconds into the run:
 //   F floor arrived [floor, hp, max, potions, coins, level, gear, perks]   B a fight began [stretch, foes, hp, max, potions]
 //   (B's foes also list each enemy's gear by name, e.g. 'Iron Mace' or 'Steel Kettle Hat', since 2026-11-22)
-//   T a turn [move, target, foes before (name, hp, max, intent), hp before, hp after, damage dealt, damage taken, blows]
+//   T a turn [move, target, foes before (name, hp, max, intent), hp before, hp after, damage dealt, damage taken, blows,
+//   and a Warlock's mana before and after (since 2026-11-30)]
+//   (since 2026-11-30 an elemental enemy's name carries its aspect everywhere, e.g. 'Burning Orc', and a spellbook found
+//   is named, e.g. L ['Spellbook of Frost', '-', learned?] ('known' if he knew it, 'forgot:<spell>' if learning it cost
+//   one: a learned book wasn't journaled at all before); V 'book:<spell>' a known book sold)
 //   R a flee attempt [got away, blows]   W a fight won [hp, max]   P a potion [in a fight?, hp before, hp after, blows]
 //   blows: every enemy blow at you in that turn, [enemy, its move, damage, kind ('' a hit, 'c' a critical, 'b' a big move,
 //   'm' a miss), you were Blocking]. The damage is the blow's own, before it is cut to the HP you had left
@@ -12404,11 +12408,11 @@ function journalFile() {
 }
 const gearNote = () => Object.keys(slots).map(k => worn[k] ? `${k}:${worn[k].tier}${worn[k].ench ? '/' + worn[k].ench.id + worn[k].ench.t : ''}` : `${k}:-`).join(' ');
 const perkNote = () => Object.keys(PERKS).filter(perkN).map(id => `${id}${perkN(id)}`).join(' ');
-const foeNote = gear => foes.map(f => gear ? [f.name, f.hp, f.max, f.next || '', f.items || []] : [f.name, f.hp, f.max, f.next || '']);
-const itemNote = it => it ? `${it.name}${it.ench ? ' of ' + it.ench.id + it.ench.t : ''}` : '-';
+const foeNote = gear => foes.map(f => gear ? [foeLabel(f), f.hp, f.max, f.next || '', f.items || []] : [foeLabel(f), f.hp, f.max, f.next || '']);
+const itemNote = it => !it ? '-' : it.type === 'book' ? bookName(it) : `${it.name}${it.ench ? ' of ' + it.ench.id + it.ench.t : ''}`;
 // the enemy blows of the turn being played (foeStrike notes each one); a turn, flee or potion takes them for its event
 let journalBlows = [];
-function journalBlow(f, move, kind, dmg, blocking) { if (!window.__SIM) journalBlows.push([f.name, move, dmg, kind, !!blocking]); }
+function journalBlow(f, move, kind, dmg, blocking) { if (!window.__SIM) journalBlows.push([foeLabel(f), move, dmg, kind, !!blocking]); }
 const takeBlows = () => { const b = journalBlows; journalBlows = []; return b; };
 function journal(...ev) {
   if (window.__SIM || !journalLoad()) return;
@@ -12443,22 +12447,24 @@ if (!window.__SIM) {
   journalWrap(() => startFight, f => { startFight = f; }, fightBegins, () => {});
   journalWrap(() => tryFlee, f => { tryFlee = f; }, () => { const was = phase === 'choice'; fightBegins(); takeBlows(); return was; },
     was => { if (was) journal('R', phase === 'explore', takeBlows()); });
-  journalWrap(() => act, f => { act = f; }, kind => { takeBlows(); return phase === 'fight' && !over ? {hp: p.hp, foes: foeNote(), t: target && target.name, dealt: run.dealt, taken: run.taken} : null; },
-    (b, kind) => { if (b) journal('T', kind, b.t || '', b.foes, b.hp, p.hp, run.dealt - b.dealt, run.taken - b.taken, takeBlows()); });
+  journalWrap(() => act, f => { act = f; }, kind => { takeBlows(); return phase === 'fight' && !over ? {hp: p.hp, foes: foeNote(), t: target && foeLabel(target), dealt: run.dealt, taken: run.taken, mana} : null; },
+    (b, kind) => { if (b) journal('T', kind, b.t || '', b.foes, b.hp, p.hp, run.dealt - b.dealt, run.taken - b.taken, takeBlows(), ...(cls === 'warlock' ? [b.mana, mana] : [])); });
   journalWrap(() => endFight, f => { endFight = f; }, null, () => journal('W', p.hp, p.max));
   journalWrap(() => drinkPotion, f => { drinkPotion = f; }, () => { takeBlows(); return {n: potions, hp: p.hp, fight: phase === 'fight'}; },
     b => { if (potions < b.n) journal('P', b.fight, b.hp, p.hp, takeBlows()); });
   journalWrap(() => takePerk, f => { takePerk = f; }, id => ({h: hand.slice(), n: perkN(id)}), (b, id) => { if (perkN(id) > b.n) journal('K', b.h, id); });
   journalWrap(() => redraw, f => { redraw = f; }, () => redraws, n => { if (redraws !== n) journal('D', hand.slice()); });
-  const lootPre = () => phase === 'loot' && pending ? {it: itemNote(pending), cur: itemNote(worn[pending.slot])} : null;
+  const lootPre = () => phase === 'loot' && pending ? {it: itemNote(pending), cur: pending.type === 'book' ? (classBar.includes(pending.id) ? 'known' : '-') : itemNote(worn[pending.slot])} : null;
   journalWrap(() => equipItem, f => { equipItem = f; }, lootPre, b => { if (b && phase !== 'loot') journal('L', b.it, b.cur, true); });
   journalWrap(() => leaveItem, f => { leaveItem = f; }, lootPre, b => { if (b && phase !== 'loot') journal('L', b.it, b.cur, false); });
+  journalWrap(() => finishBook, f => { finishBook = f; }, lootPre, (b, forget) => { if (b && phase !== 'loot') journal('L', b.it, forget ? 'forgot:' + forget : b.cur, true); });
   journalWrap(() => scrollChoice, f => { scrollChoice = f; }, () => scrollNow && {s: scrollNow.id + scrollNow.t, n: scrolls.length},
     (b, k) => { if (b && (scrollNow === null || phase !== 'scroll' || scrolls.length !== b.n)) journal('S', b.s, k); });
   journalWrap(() => buyItem, f => { buyItem = f; }, i => ({c: coins, name: shopStock[i] && shopStock[i].name}),
     b => { if (coins !== b.c) journal('$', b.name, b.c - coins); });
   for (const [get, set, what] of [[() => sellGear, f => { sellGear = f; }, k => 'gear:' + k], [() => sellPotion, f => { sellPotion = f; }, () => 'potion'],
-                                  [() => sellScroll, f => { sellScroll = f; }, i => 'scroll:' + (scrolls[i] ? scrolls[i].id + scrolls[i].t : '?')]])
+                                  [() => sellScroll, f => { sellScroll = f; }, i => 'scroll:' + (scrolls[i] ? scrolls[i].id + scrolls[i].t : '?')],
+                                  [() => sellBook, f => { sellBook = f; }, () => 'book:' + (pending && pending.type === 'book' ? pending.id : '?')]])
     journalWrap(get, set, (...a) => ({c: coins, w: what(...a)}), b => { if (coins > b.c) journal('V', b.w, coins - b.c); });
   journalWrap(() => campChoice, f => { campChoice = f; }, () => phase === 'camp', (was, kind) => { if (was) journal('C', kind); });
   journalWrap(() => endRun, f => { endRun = f; }, null, (b, won, killer) => {
