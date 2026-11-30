@@ -453,7 +453,7 @@
     <details>
       <summary>The Vault</summary>
       <p>Escape, and every coin you still carry goes into the <b>Vault</b> (tap <b>Vault</b> on the title screen, or on the screen at the end of a run). Die, and your coins are lost with you. So at the last merchant there is a choice: spend to get stronger, or save for the Vault.</p>
-      <p>The Vault sells looks: the color of your torch's flame (Ghostfire, Witchfire or Soulfire), your hair, a beard, the dye of your prisoner's rags, and the plume you wear in full armor with the Steel Helm. Your torch is the one you carry on the map (held up in your shield hand there, with the shield slung on your back); the knight's torch before the gate burns in your flame too. They change nothing but how you look. Tap a look to try it on, tap it again to buy it, and tap one you own to wear it.</p>
+      <p>The Vault sells looks: the color of your torch's flame (Ghostfire, Witchfire or Soulfire), your hair, a beard, the dye of your prisoner's rags, the plume you wear in full armor with the Steel Helm, and a Warlock's <b>witchlight</b> (his eyes and the light in his hand: Blood, Grave-green, Corpse-pale or Amber). Your torch is the one you carry on the map (held up in your shield hand there, with the shield slung on your back); the knight's torch before the gate burns in your flame too. They change nothing but how you look. Tap a look to try it on, tap it again to buy it, and tap one you own to wear it.</p>
     </details>
 
     <details>
@@ -4916,9 +4916,11 @@ const LOOKS = {
   rags: {blue: [[88, 114, 140], [58, 78, 100]], red: [[122, 40, 34], [84, 26, 22]], green: [[78, 98, 46], [52, 66, 30]],
          ochre: [[240, 196, 50], [180, 140, 30]], black: [[56, 50, 60], [36, 32, 40]], purple: [[96, 58, 130], [64, 38, 90]]},
   plume: {blue: [[44, 72, 168], [90, 130, 224]], crimson: [[140, 28, 30], [192, 52, 44]], gold: [[196, 146, 46], [240, 196, 90]],
-          white: [[196, 192, 202], [238, 238, 246]], black: [[40, 36, 46], [200, 200, 214]]}   // (black: a bright steel streak, so it shows in the dark)
+          white: [[196, 192, 202], [238, 238, 246]], black: [[40, 36, 46], [200, 200, 214]]},   // (black: a bright steel streak, so it shows in the dark)
+  // (2026-11-30) the Warlock's witchlight: his eyes, the light in his palm, his runes and belt gem, until he casts an element
+  glow: {violet: [212, 156, 255], crimson: [255, 86, 72], grave: [120, 236, 150], pale: [226, 236, 255], amber: [255, 192, 80]}
 };
-let LOOK = {flame: 'ember', hair: 'brown', beard: 'none', rags: 'blue', plume: 'blue'};
+let LOOK = {flame: 'ember', hair: 'brown', beard: 'none', rags: 'blue', plume: 'blue', glow: 'violet'};
 const lookOf = (slot, look = LOOK) => LOOKS[slot][look[slot]] ?? Object.values(LOOKS[slot])[0];
 const flameOf = (look = LOOK) => lookOf('flame', look);
 // rest: lying back by the campfire (see REST below) instead of standing ready to fight.
@@ -5869,7 +5871,7 @@ function heroParts(gear, rest = false, pose = null) {
   const k = JSON.stringify(gear) + (rest ? '|rest' : '') + (pose ? '|' + pose : '');
   if (!heroCache.has(k)) {
     if (heroCache.size > 12) heroCache.clear();
-    CLS_GLOW = EL_GLOW[gear.el] || CLS_GLOW0; CLS_STAFF = EL_GLOW[gear.staffEl] || CLS_GLOW;
+    CLS_GLOW = EL_GLOW[gear.el] || lookOf('glow'); CLS_STAFF = EL_GLOW[gear.staffEl] || CLS_GLOW;   // (his witchlight from the Vault, or the element he last cast)
     heroCache.set(k, gear.cls === 'warlock' ? warlockOf(gear, LOOK, rest ? 'sit' : pose) : gear.cls === 'ranger' ? rangerOf(gear, LOOK, rest ? 'sit' : pose) : heroOf(gear, LOOK, rest, pose));
   }
   return heroCache.get(k);
@@ -6807,6 +6809,7 @@ const legsOf = (P, pose, leg) => { for (const [s, far] of [['L', 1], ['R', 0]]) 
 const warlockOf = (gear = {}, look = LOOK, pose = null) => being({...WL_PAL, hair: lookOf('hair', look), tunic: lookOf('rags', look)[0], tunicDk: lookOf('rags', look)[1],
                                                                   patch: [106, 80, 46]}, (add, P) => {
   const line = lineOf(P), T = k => gear[k], has = k => T(k) !== undefined;
+  if (!gear.el) { CLS_GLOW = lookOf('glow', look); CLS_STAFF = EL_GLOW[gear.staffEl] || CLS_GLOW; }   // (a doll or a sitting figure: his witchlight)
   const PO = WL_POSE[pose] || WL_POSE.ready;
   const robe = has('chest') ? ROBES[T('chest')] : null, trim = T('chest') >= 1 ? GEAR.gold : null;
   const elL = PO.elL, hdL = PO.hdL, shL = SH.L, shR = SH.R, elR = [-21, -77], hdR = [staffX(-95), -95];
@@ -6922,7 +6925,7 @@ const warlockOf = (gear = {}, look = LOOK, pose = null) => being({...WL_PAL, hai
   if (tH === undefined)                                                    // long hair, falling past the ears
     add(S([[-8.6, 2], [-9.6, -5], [-7, -10.8], [-2, -13.4], [3.4, -13], [7.6, -11.4], [9.6, -8], [9.4, -5.6], [6, -7.4], [3, -6.4], [0, -7.4], [-2.6, -4], [-3.4, 4], [-4.4, 12], [-6.4, 16.6], [-10.6, 15.4], [-11.4, 8]]), 'hair');
   const n0 = P.length;
-  faceAt(add, P, line, hc, CLS_EYE, true);
+  faceAt(add, P, line, hc, lookOf('glow', look).map(v => Math.round(v * 0.83)), true);   // (his eyes: his witchlight, a shade darker)
   if (tH === undefined) add(S([[-8.6, 2], [-9.6, -5], [-7, -10.8], [-2, -13.4], [3.4, -13], [7.6, -11.4], [9.6, -8], [9.4, -5.6], [6, -7.6], [3, -6.6], [0, -7.8], [-2.6, -4.4], [-3.6, 3], [-5.6, 1.6]]), 'hair');
   beardAt(add, line, hc, look);
   if (tH === 0) {                                                          // Sackcloth Hood: peaked, the point flopped back, the face left open
@@ -12180,7 +12183,7 @@ function recordRun(won) {
 
 // ---- the Vault: the coins you escape with are kept here, to spend on how you look (and nothing else) ----
 // owned: "slot:id" for each look bought; wear: the look you have on. The first look of each slot is free
-const VAULT_KEY = 'crawlspace:vault', LOOK_SLOTS = ['flame', 'hair', 'beard', 'rags', 'plume'];
+const VAULT_KEY = 'crawlspace:vault', LOOK_SLOTS = ['flame', 'hair', 'beard', 'rags', 'plume', 'glow'];
 const COSMETICS = {
   flame: {label: 'Torch flame', note: 'Your torch and its light, on the map and before the gate.',
           items: [['ember', 'Ember', 0], ['ghost', 'Ghostfire', 300], ['witch', 'Witchfire', 300], ['soul', 'Soulfire', 300]]},
@@ -12190,7 +12193,9 @@ const COSMETICS = {
   rags:  {label: "Prisoner's rags", note: 'Shows until you find chest armor.',
           items: [['blue', 'Faded blue', 0], ['red', 'Oxblood', 120], ['green', 'Moss', 120], ['ochre', 'Ochre', 120], ['black', 'Soot', 120], ['purple', 'Plum', 120]]},
   plume: {label: "Knight's plume", note: 'Shows in a full suit of armor with the Steel Helm.',
-          items: [['blue', 'Blue', 0], ['crimson', 'Crimson', 200], ['gold', 'Gold', 200], ['white', 'White', 200], ['black', 'Black', 200]]}
+          items: [['blue', 'Blue', 0], ['crimson', 'Crimson', 200], ['gold', 'Gold', 200], ['white', 'White', 200], ['black', 'Black', 200]]},
+  glow:  {label: "Warlock's witchlight", note: 'His eyes and the light in his hand, until he casts an element.',
+          items: [['violet', 'Violet', 0], ['crimson', 'Blood', 200], ['grave', 'Grave-green', 200], ['pale', 'Corpse-pale', 200], ['amber', 'Amber', 200]]}
 };
 const lookItem = (slot, id) => COSMETICS[slot] && COSMETICS[slot].items.find(it => it[0] === id);
 const ownsLook = (v, slot, id) => lookItem(slot, id)[2] === 0 || v.owned.includes(slot + ':' + id);
@@ -12446,6 +12451,14 @@ function lookGlyph(g, slot, id, v) {
     g.fillStyle = '#1a1416'; g.fillRect(-3, 0.6, 1.6, 1.6); g.fillRect(1.4, 0.6, 1.6, 1.6);   // its eyes
     return;
   }
+  if (slot === 'glow') {                                                    // a witchlight: a mote of it, haloed, over an open palm
+    const c = L.glow[id], halo = g.createRadialGradient(0, -2, 0.5, 0, -2, 9);
+    halo.addColorStop(0, `rgba(${c.join(',')},0.95)`); halo.addColorStop(0.45, `rgba(${c.join(',')},0.45)`); halo.addColorStop(1, `rgba(${c.join(',')},0)`);
+    g.fillStyle = halo; g.fillRect(-10, -12, 20, 20);
+    g.fillStyle = '#c89a7a'; g.beginPath(); g.ellipse(0, 6.4, 6.6, 2.6, 0, 0, Math.PI * 2); g.fill();   // the palm
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -2, 1.8, 0, Math.PI * 2); g.fill();
+    return;
+  }
   const [dk, lt] = L[slot][id];
   const gr = g.createLinearGradient(-8, -8, 8, 8); gr.addColorStop(0, rgb(lt)); gr.addColorStop(1, rgb(dk)); g.fillStyle = gr;
   if (slot === 'rags') {                                                    // a ragged tunic, its hem torn
@@ -12513,8 +12526,8 @@ function paintVault(now) {
   gr = g.createRadialGradient(105, 190, 2, 105, 190, 80);                  // a floor under your feet
   gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(25, 175, 160, 25);
-  const knight = (vaultTry && vaultTry.slot) === 'plume';
-  ART.drawDoll(g, 96, 192, 170, knight ? {weapon: 2, shield: 2, helmet: 2, chest: 2, bracers: 2, greaves: 2} : {}, {}, {}, t, look);
+  const knight = (vaultTry && vaultTry.slot) === 'plume', warlock = (vaultTry && vaultTry.slot) === 'glow';   // (a witchlight shows on a Warlock)
+  ART.drawDoll(g, 96, 192, 170, knight ? {weapon: 2, shield: 2, helmet: 2, chest: 2, bracers: 2, greaves: 2} : warlock ? {cls: 'warlock', weapon: 1, chest: 1} : {}, {}, {}, t, look);
   g.fillStyle = '#2a2426'; g.fillRect(166, 108, 3, 84); g.fillRect(160, 190, 15, 3);   // the stand
   g.fillStyle = '#4a4246'; g.fillRect(161, 104, 13, 5);
   ART.drawFlame(g, 167.5, 104, 1.05, t, look);
