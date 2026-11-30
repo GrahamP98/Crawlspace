@@ -2285,14 +2285,28 @@ function endRun(won, killer) {
     ['Steps taken', run.steps],
     ['Time', time]
   ];
-  const slayer = won ? '' : `${killer === BOSS.name ? 'the' : /^[AEIOU]/.test(killer) ? 'an' : 'a'} ${killer}`;
+  const slayer = won ? '' : /^the /.test(killer) ? killer : `${killer === BOSS.name ? 'the' : /^[AEIOU]/.test(killer) ? 'an' : 'a'} ${killer}`;   // ('the flames' as it is, not 'a the flames')
   runSummary = {
-    won, rows, slayer, floor: floor + 1, level, kills: Object.entries(run.kills).sort((a, b) => (b[0] === BOSS.name) - (a[0] === BOSS.name) || b[1] - a[1]),   // (the King first)
+    won, rows, slayer, floor: floor + 1, level, cls, epitaph: won ? null : epitaphOf(killer), kills: Object.entries(run.kills).sort((a, b) => (b[0] === BOSS.name) - (a[0] === BOSS.name) || b[1] - a[1]),   // (the King first)
     cause: won ? `The ${BOSS.name} has fallen.` : `Killed by ${slayer}.`,
     notes: [killList && `Defeated: ${killList}`, perkList() && `Perks: ${perkList()}`,
             enchantedList() && `Enchanted gear: ${enchantedList()}`].filter(Boolean)
   };
   refresh();
+}
+// EPITAPHS (2026-11-30): two short lines cut into the headstone under the slayer's name, from how the run ended (the
+// first that fits, in this order; one is always found)
+const NUMBER_WORD = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+function epitaphOf(killer) {
+  const slain = Object.values(run.kills).reduce((a, n) => a + n, 0);
+  if (potions > 0) return [`${NUMBER_WORD[Math.min(potions, 10)]} potion${potions === 1 ? '' : 's'}`, 'left unopened'];
+  if (killer === BOSS.name) return ['So near', 'the daylight'];
+  if (killer === 'the flames') return ['The fire', 'took him'];
+  if (floor === 0) return ['The dungeon', 'hardly noticed'];
+  if (cls === 'warlock' && mana < 2) return ['His mana', 'ran dry'];
+  if (run.biggest >= 45) return ['He struck once', `for ${run.biggest}`];
+  if (slain >= 30) return [`${slain} fell`, 'before him'];
+  return cls === 'warlock' ? ['His staff', 'gone dark'] : cls === 'ranger' ? ['His last', 'arrow loosed'] : ['His shield', 'laid down at last'];
 }
 // Play again skips the title screen
 const playAgain = () => { location.hash = 'play'; location.reload(); };
@@ -9648,10 +9662,11 @@ function paintHeadstone(cx, top, H, S) {
   }
   // the words, cut into the stone
   const inner = W - 26, ah = (W / 2 - 4) * Math.sqrt(1.6);
-  carvedText('Here lies a hero', cx, top + ah + H * 0.06, 13, inner);
+  carvedText(`Here lies a ${S.cls ? CLASS_NAME[S.cls] : 'hero'}`, cx, top + ah + H * 0.06, 13, inner);
   carvedText('slain by', cx, top + ah + H * 0.17, 13, inner);
   carvedText(S.slayer, cx, top + ah + H * 0.32, Math.round(Math.min(24, H * 0.15)), inner + 8, '#140f0f');
-  carvedText(`Floor ${S.floor} - Level ${S.level}`, cx, top + H * 0.85, 13, inner);
+  // its epitaph where the floor and level were (the ledger under the stone has those)
+  carvedText(S.epitaph ? S.epitaph.join(' ') : `Floor ${S.floor} - Level ${S.level}`, cx, top + H * 0.85, 13, inner + 4);
 }
 
 // ---- the win: the Ogre King's hall, drawn like a fight, the King fallen and you standing over him ----
