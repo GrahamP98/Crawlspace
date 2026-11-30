@@ -12223,7 +12223,8 @@ function ossuaryRecord(killer) {
   ossuaryDone = true;
   const o = readOssuary();
   for (const [name, n] of Object.entries(run.kills)) { const k = name === 'Little Slime' ? 'Slime' : name; o.slain[k] = (o.slain[k] || 0) + n; }
-  if (killer && OSS_KINDS().includes(killer)) o.fell[killer] = (o.fell[killer] || 0) + 1;
+  const k = killer === 'Little Slime' ? 'Slime' : killer === "Wyvern's poison" ? 'Wyvern' : killer;   // (its spawn and its venom count as it)
+  if (k && OSS_KINDS().includes(k)) o.fell[k] = (o.fell[k] || 0) + 1;
   try { localStorage.setItem(OSSUARY_KEY, JSON.stringify(o)); } catch (e) {}
 }
 // its ways: its entry in How to Play's list of enemies (the words after its name), or the paragraph under The Ogre King
