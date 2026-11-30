@@ -8454,8 +8454,12 @@ function lootCardBody() {
   const cx = x + w / 2, dp = pending.power - (cur ? cur.power : 0);
   drawVerdict(v, cx, y + 36, 14);
   centerText(V.word, cx, y + 68, textFont(13), V.col);
-  if (dp) centerText(`${dp > 0 ? '+' : '\u2212'}${Math.abs(dp)} ${statWord(pending.slot)}`, cx, y + 80, textFont(10, 400), '#9a9080');
-  if (pending.el) centerText(`${ACTION[pending.el].name} +${pct(STAFF_EL_BONUS)}`, cx, y + 92, textFont(10, 600), EL_COL[pending.el]);   // (a staff bound to an element)
+  // (2026-11-30: a Warlock's staff of another tier changes every spell's tier: the card says to which)
+  const spellTier = cls === 'warlock' && pending.slot === 'weapon' && (cur ? cur.tier : 0) !== pending.tier ? `${TIERS[pending.tier]} spells` : '';
+  if (dp) centerText(`${dp > 0 ? '+' : '\u2212'}${Math.abs(dp)} ${statWord(pending.slot)}`, cx, y + (spellTier && pending.el ? 78 : 80), textFont(10, 400), '#9a9080');
+  const tight = !!(spellTier && pending.el);                                // (three lines under the verdict: closer together)
+  if (spellTier) centerText(spellTier, cx, y + (tight ? 88 : 92), textFont(10, 600), pending.tier > (cur ? cur.tier : 0) ? '#e8c060' : '#c0584a');
+  if (pending.el) centerText(`${ACTION[pending.el].name} +${pct(STAFF_EL_BONUS)}`, cx, y + (tight ? 97 : 92), textFont(10, 600), EL_COL[pending.el]);   // (a staff bound to an element)
 }
 // ---- symbols in the game's look: each one is painted on a small canvas of its own at twice the size it will have,
 // every 2 x 2 of that becomes one big square pixel (two units across, like the pictures of you and the creatures),
