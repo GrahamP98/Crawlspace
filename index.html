@@ -11201,7 +11201,9 @@ function spellSub(id) {
     if (streak.el === id && streak.n === STREAK.need - 1) return {tone, size: id === 'lightning' ? 17 : undefined, hot: true, fin: true, gem, sub: `${n} ${FINISHER[id].toLowerCase()}`};   // (the third in a row)
     // (a reaction it would set off: its name, in gold)
     const tag = c === 'shock' ? 'shock' : c === 'quench' ? 'quench' : c === 'conduct' ? 'all' : c === 'deepfreeze' ? 'freeze' : c === 'shatter' ? 'shatter' : c === 'wildfire' ? 'spread'
-      : id === 'flame' ? `+${S.burn[R]}×${S.turns}` : id === 'frost' ? 'chill' : id === 'lightning' ? 'jump' : id === 'water' ? 'soak' : id === 'earth' ? 'pierce' : 'gust';
+      : id === 'flame' ? `+${S.burn[R]}×${S.turns}` : id === 'frost' ? 'chill' : id === 'earth' ? 'pierce'
+      // (2026-11-30: Lightning, Wind and Water say what they do, in numbers: they were 'jump', 'gust' and 'soak', and in play journal 5 the two least cast)
+      : id === 'lightning' ? (foes.filter(f => f.hp > 0).length > 1 ? `${pct(S.chance)} arc` : 'arc') : id === 'water' ? `soak ${S.turns}` : `+${pct(S.miss)} miss`;
     return {tone, size: id === 'lightning' ? 17 : undefined, hot: !!c, gem, sub: `${n} ${tag}`};
   }
   switch (id) {
