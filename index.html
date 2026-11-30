@@ -10392,6 +10392,7 @@ function tickBurnMe() {
   popup('player', hurt, 'dmg');
   msg.textContent += ` The flames burn you for ${hurt}` + (pburn ? ` (${pburn} more).` : '. The flames die out.');
   refresh();
+  run.killerAspect = null;
   return checkDeath('the flames', 'The flames were too much. You collapse.');
 }
 // poison ticks once per combat turn and once per step
@@ -10405,6 +10406,7 @@ function tickPoison() {
   popup('player', hurt, 'dmg');
   msg.textContent += ` Poison burns you for ${hurt}` + (poison ? ` (${poison} more).` : '. The poison wears off.');
   refresh();
+  run.killerAspect = null;
   return checkDeath("Wyvern's poison", 'The poison was too much. You collapse.');
 }
 
