@@ -358,7 +358,7 @@
       <summary>Health and potions</summary>
       <p>You start with 100 health and one potion, and health does not come back on its own. Your ways to heal:</p>
       <ul>
-        <li><b>Potions</b>: heal 40 (more with Antidote or Fortitude gear) and cure poison. Tap the <b>potion flask</b> in the top bar while exploring or during a fight (drinking in a fight uses your turn). The flask glows green when you're hurt enough to use a whole potion, and purple while you're poisoned. <b>Death's door</b>: when the blows the enemies show could kill you this turn if they all land hard, a skull throbs beside your health bar and the flask throbs with it.</li>
+        <li><b>Potions</b>: heal 40 (more with Antidote or Fortitude gear) and cure poison. Tap the <b>potion flask</b> in the top bar while exploring or during a fight (drinking in a fight uses your turn). The flask glows green when you're hurt enough to use a whole potion, and purple while you're poisoned. <b>Death's door</b>: when the blows the enemies show could kill you this turn if they all land hard, a skull throbs beside your health bar and the flask throbs with it (not while a Second Wind would save you).</li>
         <li><b>Level-ups</b>: +10 max HP (already filled in), then heal 16% of your max HP.</li>
         <li>Some perks and enchantments, like Vitality, Mending and Vampiric.</li>
       </ul>
@@ -7328,7 +7328,7 @@ const intentSprite = name => GLYPHS.intentSprite(name);   // 13 x 13: the 11 x 1
 // a skull throbs by your health bar like a heartbeat and the flask throbs with it. A hidden Wraith counts as a
 // plain attack, so the warning never gives its move away. The Bone Ward's soak and your own burn are counted
 function deathsDoor() {
-  if (phase !== 'fight' || over || turnBusy() || p.hp <= 0) return false;
+  if (phase !== 'fight' || over || turnBusy() || p.hp <= 0 || secondWinds > 0) return false;   // (a Second Wind left: the next blow can't kill you)
   const seer = perkN('pathfinder') > 0;
   let worst = pburn > 0 ? PBURN.dmg : 0;
   for (const f of foes) {
