@@ -2268,7 +2268,7 @@ let ench = {};                          // Enchanter menu state: {slot, id}
 
 // numbers for the end-of-run summary
 const run = {start: Date.now(), kills: {}, gold: 0, dealt: 0, taken: 0, crits: 0,
-             misses: 0, biggest: 0, potions: 0, chests: 0, capsae: 0, steps: 0};
+             misses: 0, biggest: 0, potions: 0, chests: 0, capsae: 0, steps: 0, combos: 0, finishers: 0};   // (combos, finishers: a Warlock's reactions and streak finishers)
 // adds Tight Purse's bonus; returns the coins you actually got
 function earn(gold) {
   const got = gold + Math.round(gold * (purseBonus() + enchSum('fortune')));
@@ -2304,6 +2304,7 @@ function endRun(won, killer) {
     ['Damage dealt', run.dealt],
     ['Damage taken', run.taken],
     ['Critical hits', run.crits],
+    ...(cls === 'warlock' ? [['Reactions', run.combos], ['Finishers', run.finishers]] : []),
     ['Misses', run.misses],
     ['Biggest hit', run.biggest],
     ['Potions drunk', run.potions],
@@ -11367,7 +11368,7 @@ function classTurn(kind) {
       if (el) { lastEl = kind; if (spent) { charges = 0; msg.textContent += ` (Charge ×${spent})`; } }
       if (first.result !== 'miss' && !immune) {
         if (weakHit) { popup(t, 'WEAK!', EL_POP[kind]); msg.textContent += ` It is weak to ${ACTION[kind].name}!`; }
-        if (combo) { after(0.05); popup(t, COMBO_NAME[combo].toUpperCase(), EL_POP[kind], true); }
+        if (combo) { after(0.05); popup(t, COMBO_NAME[combo].toUpperCase(), EL_POP[kind], true); run.combos++; }
         if (kind === 'strike') { charges = Math.min(ELEM.chargeMax, charges + 1); msg.textContent += ` Charge ${charges}/${ELEM.chargeMax}.`; }
         else if (kind === 'flame' && t.hp > 0) {                           // it burns (again: its turns start over)
           if (combo === 'shock') { t.chill = 0; cue('shock', {who: t, len: 0.35}); msg.textContent += ' Thermal Shock! The ice cracks apart.'; }
@@ -11496,6 +11497,7 @@ function classTurn(kind) {
 function unleash(kind, t, chilledNow, soakedNow) {
   const name = FINISHER[kind], them = foes.filter(f => f.hp > 0 && reachable(f)), R = rankOf('flame');
   after(0.12); cue('finisher', {el: kind, len: 0.6}); popup('player', name.toUpperCase() + '!', EL_POP[kind], true);
+  run.finishers++;
   msg.textContent += ` ${name}! ` + FINISHER_SAY[kind][0].toUpperCase() + FINISHER_SAY[kind].slice(1) + '.';
   for (const f of them) {
     if (kind === 'flame' && canBurn(f)) { if (!(f.burn > 0)) cue('ignite', {who: f}); f.burnDmg = Math.max(f.burnDmg || 0, SPELL.flame.burn[R]); f.burn = Math.max(f.burn || 0, spellOf('flame').turns); }
