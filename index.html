@@ -12154,7 +12154,7 @@ let heartBeat = 0;
 setInterval(() => {
   SND.mood(moodNow());
   const k = Math.floor(performance.now() / 950), hp = shownHp('player');
-  if (k !== heartBeat) { heartBeat = k; if (inCombatScene() && !over && phase !== 'loot' && hp > 0 && hp <= p.max * 0.3) SND.fx('heart'); }
+  if (k !== heartBeat) { heartBeat = k; if (inCombatScene() && !over && phase !== 'loot' && hp > 0 && (hp <= p.max * 0.3 || deathsDoor())) SND.fx('heart'); }   // (and at death's door, whatever your health)
 }, 80);
 // music and sounds, each on or off (remembered): in Settings, on the title screen (the gear in its corner) and in the game
 function soundLabels() {
