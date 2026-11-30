@@ -10943,10 +10943,15 @@ function sellScroll(i) {
 
 // buy item i of the merchant's stock: two taps (the first asks); right after a purchase the same row stays ready for
 // SALE_CONFIRM_MS, so a second potion is one tap
+// (2026-11-30, the fuzzer: a double tap on a row still ready from the last purchase bought twice. A second purchase within
+// BUY_TAP_GUARD_MS is a double tap, not a choice; the bots set it to 0, they never double tap)
+let BUY_TAP_GUARD_MS = 300, lastBuyAt = 0;
 function buyItem(i) {
   const it = shopStock[i];
   if (phase !== 'shop' || !it || !canBuy(it)) return;
+  if (performance.now() - lastBuyAt < BUY_TAP_GUARD_MS) return;
   confirmSale('buy:' + i, `Tap again to buy the ${it.name}.`, () => {
+    lastBuyAt = performance.now();
     buyNow(it);
     if (canBuy(it)) saleArm = {id: 'buy:' + i, t: performance.now()};
   });

@@ -65,6 +65,7 @@
     requestFrames = () => {};
     refresh = () => {};
     LEVEL_TAP_GUARD_MS = 0;
+    if (typeof BUY_TAP_GUARD_MS !== 'undefined') BUY_TAP_GUARD_MS = 0;   // (nor at the merchant)
     LOOT_TAP_GUARD_MS = 0;
     title.hidden = true;
     if (typeof setClass === 'function') setClass(P.cls || 'knight');   // (pol.cls: knight, warlock or ranger)
