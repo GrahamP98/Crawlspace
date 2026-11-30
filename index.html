@@ -170,6 +170,13 @@
   #ossList canvas { width: 64px; height: 52px; image-rendering: pixelated; }
   #ossList .ocount { font-family: var(--text-font); font-size: 13px; letter-spacing: 0; color: #9a9080; }
   #ossList .ofell { font-family: var(--text-font); font-size: 12px; letter-spacing: 0; color: #c0584a; }
+  #ossList .oasp { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 10px; margin-top: 2px;
+                   border: 1px solid #3a322c; border-radius: 6px; font-size: 15px; color: #cdbb94; }
+  #ossList .oasp .ohead { font-family: var(--title-font); font-size: 18px; color: #fc3; }
+  #ossList .oasp span { display: inline-flex; align-items: center; gap: 5px; }
+  #ossList .oasp span.unknown { color: #5e5650; }
+  #ossList .oasp i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+  #ossList .oasp span.unknown i { filter: grayscale(1) brightness(0.4); }
   #ossuary .onote { min-height: 3.6em; margin: 12px 4px 0; font-size: 15px; line-height: 1.45; color: #b8ae9a; }
   #ossuary .onote b { color: #efe4c8; }
   #ossuary #ossBack { margin-top: 12px; }
@@ -243,7 +250,7 @@
       <p>You have one life. If your health hits 0, the run ends and you see a summary of how far you got.</p>
       <p>Your run is saved as you play. Close the game, take a call or go back to the title, and <b>Continue</b> on the title screen picks it up exactly where you left off, with your class and the floor and level you were on written under it. It is saved after every move, so reopening the game never undoes a bad turn. <b>New run</b> starts over and throws the saved run away, so it takes two taps. A run that ends, in death or escape, leaves nothing to continue.</p>
       <p>The title screen keeps count: a skull for every run that ended in death and a crown for every escape, oldest first.</p>
-      <p>The <b>Ossuary</b> (on the title screen) keeps the bones of every kind of enemy you have slain, in all your runs, and how many times each one slew you. Slay three of a kind and tap it to read its ways.</p>
+      <p>The <b>Ossuary</b> (on the title screen) keeps the bones of every kind of enemy you have slain, in all your runs, and how many times each one slew you. Slay three of a kind and tap it to read its ways. Under them, the elemental enemies a Warlock has slain: Burning, Frostbound and Stormtouched.</p>
     </details>
 
     <details>
@@ -2278,7 +2285,7 @@ let scrollNow = null;                   // the scroll being placed: {id, t, from
 let ench = {};                          // Enchanter menu state: {slot, id}
 
 // numbers for the end-of-run summary
-const run = {start: Date.now(), kills: {}, gold: 0, dealt: 0, taken: 0, crits: 0,
+const run = {start: Date.now(), kills: {}, akills: {}, gold: 0, dealt: 0, taken: 0, crits: 0,
              misses: 0, biggest: 0, potions: 0, chests: 0, capsae: 0, steps: 0, combos: 0, finishers: 0};   // (combos, finishers: a Warlock's reactions and streak finishers)
 // adds Tight Purse's bonus; returns the coins you actually got
 function earn(gold) {
@@ -10579,6 +10586,7 @@ function killFoe(t) {
   const gained = Math.round(t.max / XP_DIVISOR);
   gainXp(gained);
   run.kills[t.name] = (run.kills[t.name] || 0) + 1;
+  if (t.aspect) { run.akills = run.akills || {}; run.akills[t.aspect] = (run.akills[t.aspect] || 0) + 1; }   // (for the Ossuary)
   msg.textContent += ` ${t.name} defeated! +${got} coins, +${gained} XP.`;
   cue('gold', {who: t, len: 0});
   if (t.stolen) {
@@ -12233,7 +12241,7 @@ function readVault() {
 const OSSUARY_KEY = 'crawlspace:ossuary', OSS_LEARN = 3;
 const OSS_KINDS = () => [...types.map(t => t.name), BOSS.name];
 function readOssuary() {
-  try { const r = JSON.parse(localStorage.getItem(OSSUARY_KEY) || '{}'); return {slain: r.slain || {}, fell: r.fell || {}}; } catch (e) { return {slain: {}, fell: {}}; }
+  try { const r = JSON.parse(localStorage.getItem(OSSUARY_KEY) || '{}'); return {slain: r.slain || {}, fell: r.fell || {}, aspects: r.aspects || {}}; } catch (e) { return {slain: {}, fell: {}, aspects: {}}; }
 }
 let ossuaryDone = false;
 function ossuaryRecord(killer) {
@@ -12241,6 +12249,7 @@ function ossuaryRecord(killer) {
   ossuaryDone = true;
   const o = readOssuary();
   for (const [name, n] of Object.entries(run.kills)) { const k = name === 'Little Slime' ? 'Slime' : name; o.slain[k] = (o.slain[k] || 0) + n; }
+  for (const [a, n] of Object.entries(run.akills || {})) o.aspects[a] = (o.aspects[a] || 0) + n;
   const k = killer === 'Little Slime' ? 'Slime' : killer === "Wyvern's poison" ? 'Wyvern' : killer;   // (its spawn and its venom count as it)
   if (k && OSS_KINDS().includes(k)) o.fell[k] = (o.fell[k] || 0) + 1;
   try { localStorage.setItem(OSSUARY_KEY, JSON.stringify(o)); } catch (e) {}
@@ -12271,6 +12280,19 @@ function renderOssuary() {
     if (fell) { const f = document.createElement('span'); f.className = 'ofell'; f.textContent = `slew you ${TIMES}${fell}`; b.append(f); }
     b.onclick = () => { ossPick = ossPick === name ? null : name; renderOssuary(); };
     ossList.append(b);
+  }
+  const ak = Object.keys(ASPECT).filter(a => o.aspects[a]);
+  if (ak.length) {                                                         // the elementals slain: a mote of each, in its colour
+    const row = document.createElement('div'); row.className = 'oasp';
+    const head = document.createElement('span'); head.className = 'ohead'; head.textContent = 'Elementals'; row.append(head);
+    for (const a of Object.keys(ASPECT)) {
+      const it = document.createElement('span'), dot = document.createElement('i'), n = o.aspects[a] || 0;
+      dot.style.background = `radial-gradient(circle, #fff 0 18%, rgb(${ASPECT[a].col}) 40%, rgba(${ASPECT[a].col},0) 72%)`;
+      it.append(dot, document.createTextNode(n ? `${ASPECT[a].name} ${TIMES}${n}` : '???'));
+      if (!n) it.className = 'unknown';
+      row.append(it);
+    }
+    ossList.append(row);
   }
   const pn = ossPick ? (o.slain[ossPick] || 0) : 0;
   ossNote.textContent = '';
