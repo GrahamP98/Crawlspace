@@ -2331,7 +2331,7 @@ function endRun(won, killer) {
     ['Steps taken', run.steps],
     ['Time', time]
   ];
-  const slayer = won ? '' : /^the /.test(killer) ? killer : `${killer === BOSS.name ? 'the' : /^[AEIOU]/.test(killer) ? 'an' : 'a'} ${killer}`;   // ('the flames' as it is, not 'a the flames')
+  const slayer = won ? '' : /^the /.test(killer) ? killer : run.killerAspect ? `a ${ASPECT[run.killerAspect].name} ${killer}` : `${killer === BOSS.name ? 'the' : /^[AEIOU]/.test(killer) ? 'an' : 'a'} ${killer}`;   // ('the flames' as it is, not 'a the flames')
   runSummary = {
     won, rows, slayer, floor: floor + 1, level, cls, epitaph: won ? null : epitaphOf(killer), kills: Object.entries(run.kills).sort((a, b) => (b[0] === BOSS.name) - (a[0] === BOSS.name) || b[1] - a[1]),   // (the King first)
     cause: won ? `The ${BOSS.name} has fallen.` : `Killed by ${slayer}.`,
@@ -2347,6 +2347,7 @@ function epitaphOf(killer) {
   const slain = Object.values(run.kills).reduce((a, n) => a + n, 0);
   if (potions > 0) return [`${NUMBER_WORD[Math.min(potions, 10)]} potion${potions === 1 ? '' : 's'}`, 'left unopened'];
   if (killer === BOSS.name) return ['So near', 'the daylight'];
+  if (run.killerAspect) return {burning: ['Burned', 'to the bone'], frostbound: ['Cold as', 'the grave'], stormtouched: ['Struck down', 'by the storm']}[run.killerAspect];
   if (killer === 'the flames') return ['The fire', 'took him'];
   if (floor === 0) return ['The dungeon', 'hardly noticed'];
   if (cls === 'warlock' && mana < 2) return ['His mana', 'ran dry'];
@@ -10506,7 +10507,8 @@ function foeStrike(f, mult, blocking = false, move = 'attack') {
     popup(f, 'OFF BALANCE', 'gold');
     msg.textContent += ` The ${f.name} is off balance!`;
   }
-  return checkDeath(f.name, `You were slain by the ${f.name}.`);
+  run.killerAspect = f.aspect || null;                                    // (an elemental enemy: the headstone names it so)
+  return checkDeath(f.name, `You were slain by the ${foeLabel(f)}.`);
 }
 
 // f makes the move it showed (see MOVES), then shows its next one; returns false if you died
