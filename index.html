@@ -2401,8 +2401,8 @@ function refresh() {
 function shopNote(it) {
   if (it.type === 'book') { const f = bookFit(it); return SHORT[it.id] + (f === 'known' ? ' You know it already' : f === 'full' ? ' Your bar is full' : f === 'rank' ? ` Raises yours to ${TIERS[it.t]}` : ''); }
   if (it.type === 'gear') {
-    const cur = worn[it.slot];
-    return `+${it.power}` + (it.el ? `, ${ACTION[it.el].name} +${pct(STAFF_EL_BONUS)}` : '') + (it.slot !== 'shield' && cls === 'knight' ? ` ${weightTag(it).word.toLowerCase()}` : '') + (cur ? (cur.ench ? `, you lose ${enchLabel(cur.ench)}` : '') +
+    const cur = worn[it.slot];   // (a Warlock's staff sets his spells' tier, so its note says which)
+    return `+${it.power}` + (cls === 'warlock' && it.slot === 'weapon' ? `, ${TIERS[it.tier]} spells` : '') + (it.el ? `, ${ACTION[it.el].name} +${pct(STAFF_EL_BONUS)}` : '') + (it.slot !== 'shield' && cls === 'knight' ? ` ${weightTag(it).word.toLowerCase()}` : '') + (cur ? (cur.ench ? `, you lose ${enchLabel(cur.ench)}` : '') +
       `, trade-in ${tradeIn(it)}, yours is ${cur.name} +${cur.power}` : ', slot empty');
   }
   if (it.type === 'bag') return `carry ${it.to} potions` + (maxPotions >= it.to ? ', owned'
