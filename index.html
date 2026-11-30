@@ -12748,7 +12748,8 @@ function runSnapshot() {
     scrolls, bagSlots, scrollNow, pending, shopStock, shopTitle, shopMode, combatView, fightSeed,
     cls, classBar, ranks, ward, wardMax, wardWait, snareLast, smokeLast, aimed, charges, lastEl, streak, pburn, pchill, pstun, mana,
     phase: finale ? 'won' : phase,                                        // (the Ogre King is falling: the win is already yours)
-    current: enemies.indexOf(current), scene: enemies.findIndex(e => e.group === sceneFoes), target: sceneFoes.indexOf(target),
+    current: enemies.indexOf(current), scene: enemies.findIndex(e => e.group === sceneFoes),
+    target: enemies.some(e => e.group === sceneFoes) ? sceneFoes.indexOf(target) : -1,   // (2026-11-30: a group no longer on the map can't come back, so neither can its target; the fuzzer caught the mismatch)
     run: {...run, start: undefined, elapsed: Date.now() - run.start},     // the clock stops while the game is closed
     log: {entries: logEntries, report: logReport}};
 }

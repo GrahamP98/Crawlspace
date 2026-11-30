@@ -81,7 +81,7 @@
     if (how === 'new' && Math.random() < O.deep) deep = deepStart();
     if (how === 'new' && cls === 'warlock' && (deep || Math.random() < 0.5)) {   // a Warlock with spells, maybe elemental perks and a bound staff
       delete worn.shield;
-      for (const id of OPTIONS.warlock.filter(i => i !== 'ward').sort(() => Math.random() - 0.5).slice(0, 3)) learnBook({id, t: Math.floor(Math.random() * 3)});
+      for (const id of OPTIONS.warlock.filter(i => i !== 'ward' && !classBar.includes(i)).sort(() => Math.random() - 0.5).slice(0, Math.max(0, Math.min(3, barSize() - classBar.length)))) learnBook({id, t: Math.floor(Math.random() * 3)});   // (never past the bar's five: he may start with an element)
       for (const id of Object.keys(PERKS)) if (PERKS[id].el && classBar.includes(PERKS[id].el) && Math.random() < 0.4) perks[id] = 1;
       if (worn.weapon && Math.random() < 0.5) { const el = pick(BOLTS); worn.weapon = {...worn.weapon, el, name: worn.weapon.name + ' of ' + STAFF_OF[el]}; }
       refreshMax(); draw();
