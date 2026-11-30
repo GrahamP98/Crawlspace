@@ -242,7 +242,7 @@
         <li><b>Wind</b>: <span data-g="windShare">60%</span> of a hit, and the enemy's next blow is <span data-g="windMiss">30/35/40%</span> more likely to miss (a big move like a Charge still lands).</li>
         <li><b>Bone Ward</b> (his from the start): soaks up the next <span data-g="wardSoak">10/12/14</span> damage from blows aimed at you. When it breaks, its shards hit whoever broke it for <span data-g="wardBite">3/4/5</span>. Once it breaks, <span data-g="wardWait">2</span> turns before another.</li>
       </ul>
-      <p><b>Mana</b>: he starts every fight with <span data-g="manaMax">12</span> mana (the blue bar under his health). Every spell but Strike costs some, shown on its button: Bone Ward <span data-g="costWard">2</span>, Wind <span data-g="costWind">1</span>, Water <span data-g="costWater">1</span>, Frost <span data-g="costFrost">2</span>, Lightning <span data-g="costLightning">2</span>, Earth <span data-g="costEarth">2</span>, Fire <span data-g="costFlame">3</span>. Strike costs nothing and gives <span data-g="manaBack">2</span> back. A streak's finisher costs nothing extra. Mana is full again at the start of every fight.</p>
+      <p><b>Mana</b>: he starts every fight with <span data-g="manaMax">12</span> mana (the blue bar under his health). Every spell but Strike costs some, shown on its button: Bone Ward <span data-g="costWard">2</span>, Wind <span data-g="costWind">1</span>, Water <span data-g="costWater">1</span>, Frost <span data-g="costFrost">2</span>, Lightning <span data-g="costLightning">2</span>, Earth <span data-g="costEarth">2</span>, Fire <span data-g="costFlame">3</span>. Strike costs nothing and gives <span data-g="manaBack">2</span> back. A streak's finisher costs nothing extra. Mana is full again at the start of every fight. The Hero tab shows his mana and his Bone Ward's soak where a Knight's Block and Stun would be.</p>
       <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
       <p><b>Reactions</b>: the elements work together.</p>
       <ul>
@@ -8668,6 +8668,16 @@ const GLYPHS = (() => {
       h.poly('#c8ccd6', [[-9.4, 8.6], [-8, 9.6], [9.2, -8.4], [6.4, -7.6]]);
       h.line('#f4f6fa', 0.8, [[-8, 7.6], [6.8, -6.6]]);
       h.ell('#a8a2b0', 4.6, 4.6, 3, 2.2);
+    } else if (id === 'mana') {                                             // a cut sapphire, lit from above (the Warlock's mana)
+      h.poly(darken(col, 0.35), [[0, -9.4], [7.6, -2.4], [0, 9.6], [-7.6, -2.4]]);
+      h.poly(col, [[0, -9.4], [7.6, -2.4], [0, 2.2], [-7.6, -2.4]]);
+      h.poly(lighten(col, 0.45), [[0, -9.4], [3.6, -2.4], [0, 2.2], [-3.6, -2.4]]);
+      h.disc('#eef0ff', -2.2, -4.6, 1.2);
+    } else if (id === 'ward') {                                             // a shield of lashed bones (the Bone Ward)
+      h.path('#2a2420', () => { g.moveTo(-8.4, -8.6); g.lineTo(8.4, -8.6); g.lineTo(8.4, -1); g.quadraticCurveTo(7.4, 6.4, 0, 9.8); g.quadraticCurveTo(-7.4, 6.4, -8.4, -1); g.closePath(); });
+      for (const [y, w] of [[-5.6, 6.2], [-1.4, 6.2], [2.8, 4.8]]) { h.line(col, 2, [[-w, y], [w, y]]); h.disc(col, -w, y, 1.6); h.disc(col, w, y, 1.6); }
+      h.line(darken(col, 0.15), 2, [[0, -8], [0, 8.6]]);
+      g.strokeStyle = darken(col, 0.3); g.lineWidth = 1; g.beginPath(); g.moveTo(-8.4, -8.6); g.lineTo(8.4, -8.6); g.lineTo(8.4, -1); g.quadraticCurveTo(7.4, 6.4, 0, 9.8); g.quadraticCurveTo(-7.4, 6.4, -8.4, -1); g.closePath(); g.stroke();
     } else if (id === 'flee') {                                             // out through an arched door
       h.path(darken(col, 0.25), () => { g.moveTo(-8.6, 9); g.lineTo(-8.6, -3); g.arc(-3.4, -3, 5.2, Math.PI, 0); g.lineTo(1.8, 9); });
       h.path('#2a3a30', () => { g.moveTo(-6.8, 9); g.lineTo(-6.8, -3); g.arc(-3.4, -3, 3.4, Math.PI, 0); g.lineTo(0, 9); });
@@ -9261,7 +9271,7 @@ function drawTierPips(x, y, t, col) {
     ctx.fillStyle = k <= t ? col : '#3a3440'; ctx.fillRect(px, py, 2.8, 2.8);
   }
 }
-const STAT_COL = {hit: '#f0d080', defense: '#aab0ba', maxhp: '#ee5a5a', block: '#6aa8d8', stun: '#66ddff', crit: '#ff9a3a', miss: '#9a9080', flee: '#8ad8a0'};
+const STAT_COL = {hit: '#f0d080', defense: '#aab0ba', maxhp: '#ee5a5a', block: '#6aa8d8', stun: '#66ddff', mana: '#7a8cff', ward: '#e8dcc0', crit: '#ff9a3a', miss: '#9a9080', flee: '#8ad8a0'};
 function drawStatIcon(id, x, y, r) {
   const col = STAT_COL[id];
   if (id === 'hit') return drawSlotIcon('weapon', x, y, r, 1, col);
@@ -10058,8 +10068,8 @@ function heroScreen(L, add, menu) {
     paragraph(heroDetail(o.pick), P.x + 14, dy + 14, P.w - 28, 14, 2);
   }});
   const sy = dy + 42, dmg = power('weapon') + bonusDmg + purseDmg(), stats = [
-    ['hit', 'Hit', `${8 + dmg}–${14 + dmg}`], ['defense', 'Defense', pct(armorCut(defense(), armorCapNow(), armorExtra()))], ['maxhp', 'Max HP', p.max], ['block', 'Block', cls === 'knight' ? pct(1 - blockMult()) : '\u2014'],
-    ['stun', 'Stun', cls === 'knight' ? pct(stunChance()) : '\u2014'], ['crit', 'Crit', pct(critChance() + (cls === 'ranger' ? RANGER.crit : 0))], ['miss', 'Miss', pct(Math.max(0, PLAYER_MISS + weaponMiss()) * missKeep())], ['flee', 'Flee', pct(fleeChance())]];
+    ['hit', 'Hit', `${8 + dmg}–${14 + dmg}`], ['defense', 'Defense', pct(armorCut(defense(), armorCapNow(), armorExtra()))], ['maxhp', 'Max HP', p.max], ...(cls === 'warlock' ? [['mana', 'Mana', MANA.max]] : [['block', 'Block', cls === 'knight' ? pct(1 - blockMult()) : '\u2014']]),   // (a Warlock: his mana and his Bone Ward's soak, in place of Block and Stun)
+    ...(cls === 'warlock' ? [['ward', 'Ward', SPELL.ward.soak[rankOf('ward')]]] : [['stun', 'Stun', cls === 'knight' ? pct(stunChance()) : '\u2014']]), ['crit', 'Crit', pct(critChance() + (cls === 'ranger' ? RANGER.crit : 0))], ['miss', 'Miss', pct(Math.max(0, PLAYER_MISS + weaponMiss()) * missKeep())], ['flee', 'Flee', pct(fleeChance())]];
   add({draw: () => stats.forEach(([id, label, value], i) => {               // each stat: its symbol, its number, its name under it
     const cw = (P.w - 16) / 4, x = P.x + 8 + (i % 4) * cw, y = sy + Math.floor(i / 4) * 33;
     drawStatIcon(id, x + 11, y + 13, 9);
