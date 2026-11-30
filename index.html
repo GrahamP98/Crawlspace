@@ -177,6 +177,11 @@
   #ossList .oasp span.unknown { color: #5e5650; }
   #ossList .oasp i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
   #ossList .oasp span.unknown i { filter: grayscale(1) brightness(0.4); }
+  #ossList .ofeats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px;
+                     border: 1px solid #3a322c; border-radius: 6px; }
+  #ossList .ofeats .ohead { font-family: var(--title-font); font-size: 18px; color: #fc3; margin-right: 6px; }
+  #title #ossList button.feat { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #120e10; }
+  #ossList button.feat canvas { width: 40px; height: 40px; image-rendering: pixelated; }
   #ossuary .onote { min-height: 3.6em; margin: 12px 4px 0; font-size: 15px; line-height: 1.45; color: #b8ae9a; }
   #ossuary .onote b { color: #efe4c8; }
   #ossuary #ossBack { margin-top: 12px; }
@@ -250,7 +255,7 @@
       <p>You have one life. If your health hits 0, the run ends and you see a summary of how far you got.</p>
       <p>Your run is saved as you play. Close the game, take a call or go back to the title, and <b>Continue</b> on the title screen picks it up exactly where you left off, with your class and the floor and level you were on written under it. It is saved after every move, so reopening the game never undoes a bad turn. <b>New run</b> starts over and throws the saved run away, so it takes two taps. A run that ends, in death or escape, leaves nothing to continue.</p>
       <p>The title screen keeps count: a skull for every run that ended in death and a crown for every escape, oldest first.</p>
-      <p>The <b>Ossuary</b> (on the title screen) keeps the bones of every kind of enemy you have slain, in all your runs, and how many times each one slew you. Slay three of a kind and tap it to read its ways. Under them, the elemental enemies a Warlock has slain: Burning, Frostbound and Stormtouched.</p>
+      <p>The <b>Ossuary</b> (on the title screen) keeps the bones of every kind of enemy you have slain, in all your runs, and how many times each one slew you. Slay three of a kind and tap it to read its ways. Under them, the elemental enemies a Warlock has slain: Burning, Frostbound and Stormtouched. Then your <b>Feats</b>: a wax seal for each milestone (reach the deep, slay the King, escape as each class, set off ten reactions in a run…), grey until earned; tap one to read it. A new feat is named on the screen at the end of the run.</p>
     </details>
 
     <details>
@@ -2305,7 +2310,7 @@ function endRun(won, killer) {
   over = true;
   overlay = null;
   recordRun(won);                    // a mark on your slab on the title screen
-  ossuaryRecord(killer);             // what you slew, and what slew you, kept across runs (the Ossuary)
+  const newFeats = ossuaryRecord(killer, won);   // what you slew, what slew you and the feats you earned, kept across runs (the Ossuary)
   clearSave();                       // the run is over: nothing left to continue
   const secs = Math.round((Date.now() - run.start) / 1000);
   const time = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
@@ -2335,7 +2340,7 @@ function endRun(won, killer) {
   runSummary = {
     won, rows, slayer, floor: floor + 1, level, cls, epitaph: won ? null : epitaphOf(killer), kills: Object.entries(run.kills).sort((a, b) => (b[0] === BOSS.name) - (a[0] === BOSS.name) || b[1] - a[1]),   // (the King first)
     cause: won ? `The ${BOSS.name} has fallen.` : `Killed by ${slayer}.`,
-    notes: [killList && `Defeated: ${killList}`, perkList() && `Perks: ${perkList()}`,
+    notes: [newFeats.length && `New feat${newFeats.length > 1 ? 's' : ''}: ${newFeats.map(f => f.name).join(', ')}. See the Ossuary.`, killList && `Defeated: ${killList}`, perkList() && `Perks: ${perkList()}`,
             enchantedList() && `Enchanted gear: ${enchantedList()}`].filter(Boolean)
   };
   refresh();
@@ -12300,18 +12305,64 @@ function readVault() {
 const OSSUARY_KEY = 'crawlspace:ossuary', OSS_LEARN = 3;
 const OSS_KINDS = () => [...types.map(t => t.name), BOSS.name];
 function readOssuary() {
-  try { const r = JSON.parse(localStorage.getItem(OSSUARY_KEY) || '{}'); return {slain: r.slain || {}, fell: r.fell || {}, aspects: r.aspects || {}}; } catch (e) { return {slain: {}, fell: {}, aspects: {}}; }
+  try { const r = JSON.parse(localStorage.getItem(OSSUARY_KEY) || '{}'); return {slain: r.slain || {}, fell: r.fell || {}, aspects: r.aspects || {}, feats: r.feats || {}}; } catch (e) { return {slain: {}, fell: {}, aspects: {}, feats: {}}; }
 }
 let ossuaryDone = false;
-function ossuaryRecord(killer) {
-  if (ossuaryDone || window.__SIM) return;
+function ossuaryRecord(killer, won) {
+  if (ossuaryDone || window.__SIM) return [];
   ossuaryDone = true;
   const o = readOssuary();
   for (const [name, n] of Object.entries(run.kills)) { const k = name === 'Little Slime' ? 'Slime' : name; o.slain[k] = (o.slain[k] || 0) + n; }
   for (const [a, n] of Object.entries(run.akills || {})) o.aspects[a] = (o.aspects[a] || 0) + n;
   const k = killer === 'Little Slime' ? 'Slime' : killer === "Wyvern's poison" ? 'Wyvern' : killer;   // (its spawn and its venom count as it)
   if (k && OSS_KINDS().includes(k)) o.fell[k] = (o.fell[k] || 0) + 1;
+  const fresh = FEATS.filter(f => !o.feats[f.id] && f.got(o, won));      // (feats: checked once the run's bones are counted)
+  for (const f of fresh) o.feats[f.id] = Date.now();
   try { localStorage.setItem(OSSUARY_KEY, JSON.stringify(o)); } catch (e) {}
+  return fresh;
+}
+// FEATS (2026-11-30): milestones kept across runs, a wax seal each in the Ossuary; got(o, won) is checked as a run ends
+const FEATS = [
+  {id: 'gate',   name: 'Past the Gate',   say: 'Reach floor 3.',                      sigil: 'arch',   got: () => floor >= 2},
+  {id: 'deep',   name: 'The Deep',        say: 'Reach floor 5.',                      sigil: 'stairs', got: () => floor >= 4},
+  {id: 'king',   name: 'Kingslayer',      say: 'Slay the Ogre King.',                 sigil: 'crown',  got: (o, won) => won},
+  {id: 'knight', name: "The Knight's Way", say: 'Escape as a Knight.',                sigil: 'sword',  got: (o, won) => won && cls === 'knight'},
+  {id: 'warlock', name: "The Warlock's Way", say: 'Escape as a Warlock.',             sigil: 'staff',  got: (o, won) => won && cls === 'warlock'},
+  {id: 'ranger', name: "The Ranger's Way", say: 'Escape as a Ranger.',                sigil: 'bow',    got: (o, won) => won && cls === 'ranger'},
+  {id: 'react',  name: 'Elementalist',    say: 'Set off ten reactions in one run.',   sigil: 'star',   got: () => run.combos >= 10},
+  {id: 'storm',  name: 'Stormcaller',     say: 'Unleash five finishers in one run.',  sigil: 'bolt',   got: () => run.finishers >= 5},
+  {id: 'dry',    name: 'Unbroken',        say: 'Escape without drinking a potion.',   sigil: 'flask',  got: (o, won) => won && run.potions === 0},
+  {id: 'purse',  name: 'Heavy Purse',     say: 'Carry 300 coins out of the dungeon.', sigil: 'coin',   got: (o, won) => won && coins >= 300},
+  {id: 'bones',  name: 'Bone Collector',  say: 'Gather 500 bones in the Ossuary.',    sigil: 'skull',  got: o => Object.values(o.slain).reduce((a, n) => a + n, 0) >= 500},
+  {id: 'elem',   name: 'Master of Elements', say: 'Slay one of each elemental kind.', sigil: 'orbs',   got: o => Object.keys(ASPECT).every(a => o.aspects[a])}
+];
+// a feat's seal: red wax with a pressed sigil (grey and cracked until earned), drawn small and shown in big pixels
+function paintSeal(cv, sigil, got) {
+  const g = cv.getContext('2d'), wax = got ? '#a8201c' : '#3a3436', hi = got ? '#d84838' : '#4e474a', ink = got ? '#f0c860' : '#2a2426';
+  g.clearRect(0, 0, 24, 24); g.save(); g.translate(12, 12);
+  g.fillStyle = wax; g.beginPath();
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, r = 10.6 + (i % 2 ? 0.9 : -0.3) + (i % 5 === 0 ? 0.8 : 0); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.closePath(); g.fill();
+  g.fillStyle = hi; g.beginPath(); g.arc(0, 0, 7.6, 0, Math.PI * 2); g.fill();
+  g.fillStyle = wax; g.beginPath(); g.arc(0.6, 0.6, 6.8, 0, Math.PI * 2); g.fill();
+  g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 1.4; g.lineCap = 'round';
+  const P = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+  switch (sigil) {
+    case 'arch': P([[-3.6, 4], [-3.6, -0.6]]); g.stroke(); g.beginPath(); g.arc(0, -0.6, 3.6, Math.PI, 0); g.stroke(); P([[3.6, -0.6], [3.6, 4]]); g.stroke(); break;
+    case 'stairs': P([[-4, 4], [-4, 1.6], [-1.4, 1.6], [-1.4, -0.8], [1.2, -0.8], [1.2, -3.2], [4, -3.2]]); g.stroke(); break;
+    case 'crown': P([[-4.4, 3], [-4.4, -2.6], [-2, 0], [0, -3.8], [2, 0], [4.4, -2.6], [4.4, 3]]); g.closePath(); g.fill(); break;
+    case 'sword': P([[0, -4.6], [0, 3]]); g.stroke(); P([[-2.6, 1.4], [2.6, 1.4]]); g.stroke(); break;
+    case 'staff': P([[-2.4, 4.4], [1.6, -2.4]]); g.stroke(); g.beginPath(); g.arc(2.4, -3.4, 1.6, 0, Math.PI * 2); g.fill(); break;
+    case 'bow': g.beginPath(); g.arc(-1.4, 0, 4.4, -Math.PI / 2.4, Math.PI / 2.4); g.stroke(); P([[0.4, -4.2], [0.4, 4.2]]); g.lineWidth = 0.8; g.stroke(); break;
+    case 'star': for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; P([[Math.cos(a) * -4.4, Math.sin(a) * -4.4], [Math.cos(a) * 4.4, Math.sin(a) * 4.4]]); g.stroke(); } break;
+    case 'bolt': P([[1.4, -4.6], [-2, 0.4], [0.6, 0.4], [-1.4, 4.6], [2.4, -0.8], [-0.2, -0.8]]); g.closePath(); g.fill(); break;
+    case 'flask': P([[-1, -4.2], [1, -4.2], [1, -1.6], [3.6, 3.6], [-3.6, 3.6], [-1, -1.6]]); g.closePath(); g.stroke(); break;
+    case 'coin': g.beginPath(); g.arc(0, 0, 3.8, 0, Math.PI * 2); g.stroke(); P([[0, -2], [0, 2]]); g.stroke(); break;
+    case 'skull': g.beginPath(); g.arc(0, -0.8, 3.6, 0, Math.PI * 2); g.fill(); g.fillRect(-2.2, 1.6, 4.4, 2.6); g.fillStyle = wax; g.fillRect(-2.2, -1.6, 1.6, 1.6); g.fillRect(0.6, -1.6, 1.6, 1.6); break;
+    case 'orbs': for (const [x, y] of [[0, -2.6], [-2.6, 2], [2.6, 2]]) { g.beginPath(); g.arc(x, y, 1.7, 0, Math.PI * 2); g.fill(); } break;
+  }
+  if (!got) { g.strokeStyle = '#1e1a1c'; g.lineWidth = 0.9; P([[-6, -7], [-2, -2], [-3, 2], [1, 7]]); g.stroke(); }   // (a crack across it)
+  g.restore();
 }
 // its ways: its entry in How to Play's list of enemies (the words after its name), or the paragraph under The Ogre King
 function ossuaryLore(name) {
@@ -12352,6 +12403,23 @@ function renderOssuary() {
       row.append(it);
     }
     ossList.append(row);
+  }
+  const fr = document.createElement('div'); fr.className = 'ofeats';            // the feats: a seal each, earned or not
+  const fh = document.createElement('span'); fh.className = 'ohead'; fh.textContent = `Feats ${FEATS.filter(f => o.feats[f.id]).length}/${FEATS.length}`; fr.append(fh);
+  for (const f of FEATS) {
+    const got = !!o.feats[f.id], b = document.createElement('button'), cv = document.createElement('canvas');
+    cv.width = cv.height = 24; paintSeal(cv, f.sigil, got);
+    b.className = 'feat' + (got ? '' : ' unknown') + (ossPick === 'feat:' + f.id ? ' picked' : ''); b.title = f.name;
+    b.append(cv); b.onclick = () => { ossPick = ossPick === 'feat:' + f.id ? null : 'feat:' + f.id; renderOssuary(); };
+    fr.append(b);
+  }
+  ossList.append(fr);
+  const feat = ossPick && ossPick.startsWith('feat:') && FEATS.find(f => 'feat:' + f.id === ossPick);
+  if (feat) {
+    ossNote.textContent = '';
+    const b = document.createElement('b'); b.textContent = feat.name + '. ';
+    ossNote.append(b, feat.say + (o.feats[feat.id] ? ` Earned ${new Date(o.feats[feat.id]).toLocaleDateString()}.` : ' Not yet earned.'));
+    return;
   }
   const pn = ossPick ? (o.slain[ossPick] || 0) : 0;
   ossNote.textContent = '';
