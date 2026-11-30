@@ -1353,7 +1353,7 @@ const PERKS = {
     info: k => `Your first hit in every fight is an Ambush for ${pct(ambushBonus(k))} more damage (a miss doesn't use it up).`},
   executioner: {name: 'Executioner', rarity: 'uncommon',
     brief: k => `More damage to enemies under ${pct(EXEC_THRESHOLD)} HP.`,
-    card: k => `+${pct(execBonus(k))} finishers`,
+    card: k => `+${pct(execBonus(k))} vs wounded`,   // (2026-11-30: was 'finishers', which a Warlock's streak finishers also are)
     info: k => `Deal ${pct(execBonus(k))} more damage to enemies under ${pct(EXEC_THRESHOLD)} HP.`},
   antidote: {name: 'Antidote', rarity: 'uncommon',
     brief: k => 'Potions heal more. Poison is weaker.',
