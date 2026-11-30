@@ -25,6 +25,7 @@ Everything a run makes goes to `%LOCALAPPDATA%\CrawlspaceSim`, outside OneDrive:
 - `policies\`: one JSON file per playstyle.
 - `fuzz.js` and `fuzz.ps1`: the bug fuzzer (see below). `worker.ps1` takes `-Script fuzz.js -Var __FUZZ` to run it instead of the bot.
 - `rules.js`: rule checks for the bots and the fuzzer (see Rule checks below). `batch.ps1 -Rules` and `fuzz.ps1 -Rules` load it ahead of the script (`worker.ps1 -Extra rules.js`).
+- `journal.py`: reads a play journal from the game (Settings > Save play journal): each run's end, arrivals on each floor, damage per fight by stretch, moves (a Warlock's mana, streaks and likely reactions), enemy blows, elemental enemies met and each run's last fight, turn by turn. `python journal.py <file.json>`.
 - `violations.py`, `balance.py`, `tactics.py`: read a batch: the broken rules and the Ogre King's freezes; the balance picture by policy; a Warlock's chances and how often he took them. They need Python 3.
 - `patches\package-B.txt`: the optional Ogre King change from the 2026-11-13 study. It is not applied to the game.
 
