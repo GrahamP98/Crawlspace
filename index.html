@@ -157,11 +157,27 @@
   #vault .vgrid button.armed .state { color: #ffb060; }
   #vault .vgrid button.poor { opacity: 0.55; }
   #vault #vaultBack { margin-top: 16px; }
+  /* the Ossuary (2026-11-30): a niche of bone for each kind of enemy, dark until you have slain one */
+  #ossuary h2 { font-family: var(--title-font); font-weight: 400; font-size: 30px; color: #fc3; margin: 8px 0 0; text-align: center; }
+  #ossuary .lead { text-align: center; color: #aaa; margin: 0; font-style: italic; line-height: 1.4; }
+  #ossuary .obank { text-align: center; margin: 4px 0 2px; font-size: 16px; color: #cdbb94; }
+  #ossuary .obank b { color: #efe4c8; font-size: 22px; }
+  #ossList { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+  #title #ossList button { font-size: 16px; padding: 6px 3px 7px; display: grid; justify-items: center; gap: 1px; line-height: 1.15;
+                           background: linear-gradient(#1c1714, #0e0b0c); border-color: #5a4c3c; border-radius: 40px 40px 6px 6px; }
+  #title #ossList button.unknown { color: #5e5650; border-color: #3a322c; }
+  #title #ossList button.picked { border-color: #e8dcc0; box-shadow: 0 0 10px rgba(232, 220, 192, 0.3); }
+  #ossList canvas { width: 64px; height: 52px; image-rendering: pixelated; }
+  #ossList .ocount { font-family: var(--text-font); font-size: 13px; letter-spacing: 0; color: #9a9080; }
+  #ossList .ofell { font-family: var(--text-font); font-size: 12px; letter-spacing: 0; color: #c0584a; }
+  #ossuary .onote { min-height: 3.6em; margin: 12px 4px 0; font-size: 15px; line-height: 1.45; color: #b8ae9a; }
+  #ossuary .onote b { color: #efe4c8; }
+  #ossuary #ossBack { margin-top: 12px; }
   /* How to Play and the Vault, dressed like the rest: a faint gold lattice behind (the stamped grounds of the old
      painted cards), gold vines either side of each heading (the same vines as the title buttons), flowered dividers,
      fleurs-de-lis for the topics, gilt studs on the Vault's buttons and an arched niche for you to stand in */
-  #title:has(#howto:not([hidden])), #title:has(#vault:not([hidden])), #title:has(#settings:not([hidden])), #title:has(#classPick:not([hidden])) { background: radial-gradient(ellipse at 50% 20%, rgba(70, 40, 30, 0.35), transparent 70%), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M14 0L28 14L14 28L0 14Z' fill='none' stroke='rgba(217,164,65,0.07)' stroke-width='1'/><circle cx='14' cy='14' r='1.6' fill='rgba(217,164,65,0.12)'/><path d='M14 9.5v2M14 16.5v2M9.5 14h2M16.5 14h2' stroke='rgba(217,164,65,0.09)' stroke-width='0.8'/></svg>"), #07060a; }
-  #howto h2, #vault h2, #settings h2, #classPick h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  #title:has(#howto:not([hidden])), #title:has(#vault:not([hidden])), #title:has(#ossuary:not([hidden])), #title:has(#settings:not([hidden])), #title:has(#classPick:not([hidden])) { background: radial-gradient(ellipse at 50% 20%, rgba(70, 40, 30, 0.35), transparent 70%), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M14 0L28 14L14 28L0 14Z' fill='none' stroke='rgba(217,164,65,0.07)' stroke-width='1'/><circle cx='14' cy='14' r='1.6' fill='rgba(217,164,65,0.12)'/><path d='M14 9.5v2M14 16.5v2M9.5 14h2M16.5 14h2' stroke='rgba(217,164,65,0.09)' stroke-width='0.8'/></svg>"), #07060a; }
+  #howto h2, #vault h2, #ossuary h2, #settings h2, #classPick h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
   #howto h2::before, #vault h2::before, #howto h2::after, #vault h2::after, #settings h2::before, #settings h2::after, #classPick h2::before, #classPick h2::after { content: ''; width: 58px; height: 22px; flex: none; background: center / contain no-repeat; }
   #howto h2::before, #vault h2::before, #settings h2::before, #classPick h2::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></svg>"); }
   #howto h2::after, #vault h2::after, #settings h2::after, #classPick h2::after { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'><g transform='translate(64 0) scale(-1 1)'><g fill='none' stroke='%23d9a441' stroke-width='1.7' stroke-linecap='round'><path d='M3 12c0-4 5-5 6.5-2.2S8 15.5 5.5 13.5'/><path d='M9 12c7-6.5 15-6.5 21 0s13 6.5 20 0'/><path d='M19 7.4c-.6-3 1.4-5 4.4-4.8'/><path d='M40 16.6c.6 3-1.4 5-4.4 4.8'/></g><g fill='%23d9a441'><path d='M23.4 2.6c3 0 5 1.8 4.4 4-3 .2-5-1.6-4.4-4z'/><path d='M35.6 21.4c-3 0-5-1.8-4.4-4 3-.2 5 1.6 4.4 4z'/><path d='M28 11c2-2.2 5-2.2 6.4 0-1.6 2.2-4.6 2.2-6.4 0z'/><path d='M51 12c2.6-2.4 6.6-3 10.6 0-4 3-8 2.4-10.6 0z'/><path d='M52.6 11.4c.6-3.4 3-5.6 5.6-5.6-1 2-1.6 3.6-2.6 5.6z'/><path d='M52.6 12.6c.6 3.4 3 5.6 5.6 5.6-1-2-1.6-3.6-2.6-5.6z'/><rect x='50' y='10.4' width='2' height='3.2' rx='.6'/></g><g fill='%23e0b050'><circle cx='14' cy='15.4' r='1.4'/><circle cx='15.8' cy='17.2' r='1.4'/><circle cx='14' cy='19' r='1.4'/><circle cx='12.2' cy='17.2' r='1.4'/></g><circle cx='14' cy='17.2' r='.9' fill='%23fff0c0'/></g></svg>"); }
@@ -212,7 +228,8 @@
     <div class="actions">
       <button id="contBtn" hidden>Continue<small id="contNote"></small></button>
       <button id="playBtn">Play</button>
-      <div class="pair"><button id="howBtn">How to Play</button><button id="vaultBtn">Vault</button></div>
+      <button id="howBtn">How to Play</button>
+      <div class="pair"><button id="ossBtn">Ossuary</button><button id="vaultBtn">Vault</button></div>
       <p class="whisper" id="whisper"></p>
     </div>
   </div>
@@ -226,6 +243,7 @@
       <p>You have one life. If your health hits 0, the run ends and you see a summary of how far you got.</p>
       <p>Your run is saved as you play. Close the game, take a call or go back to the title, and <b>Continue</b> on the title screen picks it up exactly where you left off, with your class and the floor and level you were on written under it. It is saved after every move, so reopening the game never undoes a bad turn. <b>New run</b> starts over and throws the saved run away, so it takes two taps. A run that ends, in death or escape, leaves nothing to continue.</p>
       <p>The title screen keeps count: a skull for every run that ended in death and a crown for every escape, oldest first.</p>
+      <p>The <b>Ossuary</b> (on the title screen) keeps the bones of every kind of enemy you have slain, in all your runs, and how many times each one slew you. Slay three of a kind and tap it to read its ways.</p>
     </details>
 
     <details>
@@ -455,6 +473,14 @@
     </div>
     <div id="vaultList"></div>
     <button id="vaultBack">Back</button>
+  </div>
+  <div class="inner" id="ossuary" hidden>
+    <h2>The Ossuary</h2>
+    <p class="lead">The bones of all you have slain, in every run. Slay three of a kind to learn its ways; tap one to read them.</p>
+    <p class="obank" id="ossTotal"></p>
+    <div id="ossList"></div>
+    <p class="onote" id="ossNote"></p>
+    <button id="ossBack">Back</button>
   </div>
   <div class="inner" id="classPick" hidden>
     <h2>Choose your class</h2>
@@ -2261,6 +2287,7 @@ function endRun(won, killer) {
   over = true;
   overlay = null;
   recordRun(won);                    // a mark on your slab on the title screen
+  ossuaryRecord(killer);             // what you slew, and what slew you, kept across runs (the Ossuary)
   clearSave();                       // the run is over: nothing left to continue
   const secs = Math.round((Date.now() - run.start) / 1000);
   const time = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
@@ -12165,6 +12192,64 @@ function readVault() {
   } catch (e) {}
   return v;
 }
+// ---- the OSSUARY (2026-11-30): every kind of enemy you have slain, across all your runs, and how often each one slew
+// you. Three of a kind slain and its ways are known: tap it to read them (its entry in How to Play). A Little Slime counts
+// as a Slime. Kept under OSSUARY_KEY as {slain: {name: n}, fell: {name: n}} ----
+const OSSUARY_KEY = 'crawlspace:ossuary', OSS_LEARN = 3;
+const OSS_KINDS = () => [...types.map(t => t.name), BOSS.name];
+function readOssuary() {
+  try { const r = JSON.parse(localStorage.getItem(OSSUARY_KEY) || '{}'); return {slain: r.slain || {}, fell: r.fell || {}}; } catch (e) { return {slain: {}, fell: {}}; }
+}
+let ossuaryDone = false;
+function ossuaryRecord(killer) {
+  if (ossuaryDone || window.__SIM) return;
+  ossuaryDone = true;
+  const o = readOssuary();
+  for (const [name, n] of Object.entries(run.kills)) { const k = name === 'Little Slime' ? 'Slime' : name; o.slain[k] = (o.slain[k] || 0) + n; }
+  if (killer && OSS_KINDS().includes(killer)) o.fell[killer] = (o.fell[killer] || 0) + 1;
+  try { localStorage.setItem(OSSUARY_KEY, JSON.stringify(o)); } catch (e) {}
+}
+// its ways: its entry in How to Play's list of enemies (the words after its name), or the paragraph under The Ogre King
+function ossuaryLore(name) {
+  for (const b of document.querySelectorAll('#howto li > b:first-of-type')) if (b.textContent === name) return b.parentElement.textContent.trim();
+  const h = [...document.querySelectorAll('#howto h4')].find(e => e.textContent === 'The ' + name);
+  const nx = h && h.nextElementSibling;
+  return nx ? nx.textContent.trim() : '';
+}
+let ossPick = null;
+function renderOssuary() {
+  const o = readOssuary(), kinds = OSS_KINDS(), total = Object.values(o.slain).reduce((a, n) => a + n, 0);
+  const known = kinds.filter(k => o.slain[k]).length;
+  ossTotal.innerHTML = total ? `<b>${total}</b> bones gathered &middot; ${known} of ${kinds.length} kinds` : 'No bones yet. Go down and gather some.';
+  ossList.textContent = '';
+  for (const name of kinds) {
+    const n = o.slain[name] || 0, fell = o.fell[name] || 0, b = document.createElement('button');
+    b.className = [!n && 'unknown', ossPick === name && 'picked'].filter(Boolean).join(' ');
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 52;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.save(); g.scale(2, 2); ART.drawFoeMini(g, name, 16, 25); g.restore();
+    if (!n) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#0c0a0b'; g.fillRect(0, 0, 64, 52); }   // (unknown: only its shape)
+    const nm = document.createElement('span'); nm.textContent = n ? name : '???';
+    const ct = document.createElement('span'); ct.className = 'ocount'; ct.textContent = n ? `slain ${TIMES}${n}` : 'not yet slain';
+    b.append(cv, nm, ct);
+    if (fell) { const f = document.createElement('span'); f.className = 'ofell'; f.textContent = `slew you ${TIMES}${fell}`; b.append(f); }
+    b.onclick = () => { ossPick = ossPick === name ? null : name; renderOssuary(); };
+    ossList.append(b);
+  }
+  const pn = ossPick ? (o.slain[ossPick] || 0) : 0;
+  ossNote.textContent = '';
+  if (ossPick && !pn) ossNote.textContent = 'You have only glimpsed it in the dark.';
+  else if (ossPick && pn < OSS_LEARN) ossNote.textContent = `Slay ${OSS_LEARN - pn} more to learn the ways of the ${ossPick}.`;
+  else if (ossPick) {
+    const t = ossuaryLore(ossPick), b = document.createElement('b');
+    b.textContent = ossPick + '. ';
+    ossNote.append(b, t.startsWith(ossPick) ? t.slice(ossPick.length).replace(/^\s*(\([^)]*\))?[:\s]*/, '').replace(/^./, c => c.toUpperCase()) : t);
+  }
+}
+const showOssuary = on => {
+  titleMain.hidden = on; ossuary.hidden = !on; titleArt.hidden = on; title.scrollTop = 0; ossPick = null;
+  if (on) renderOssuary(); else startTitle();
+};
 function saveVault(v) { try { localStorage.setItem(VAULT_KEY, JSON.stringify(v)); } catch (e) {} }
 ART.setLook(readVault().wear);
 const SKULL_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#ddd3bd" d="M8 1.4C4.5 1.4 2 3.9 2 7c0 1.9.9 3.3 2.2 4.1V13c0 .8.6 1.4 1.4 1.4h4.8c.8 0 1.4-.6 1.4-1.4v-1.9C13.1 10.3 14 8.9 14 7c0-3.1-2.5-5.6-6-5.6z"/>' +
@@ -12764,6 +12849,8 @@ playBtn.onclick = () => {
 howBtn.onclick = () => showHowTo(true);
 backBtn.onclick = () => showHowTo(false);
 vaultBtn.onclick = () => showVault(true);
+ossBtn.onclick = () => showOssuary(true);
+ossBack.onclick = () => showOssuary(false);
 vaultBack.onclick = () => showVault(false);
 // the title's Settings: Music and Sounds (the same switches as the game's gear)
 const showSettings = on => { titleMain.hidden = on; settings.hidden = !on; titleArt.hidden = on; title.scrollTop = 0; if (!on) startTitle(); };
