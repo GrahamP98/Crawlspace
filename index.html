@@ -261,7 +261,7 @@
         <li><b>Bone Ward</b> (his from the start): soaks up the next <span data-g="wardSoak">10/12/14</span> damage from blows aimed at you. When it breaks, its shards hit whoever broke it for <span data-g="wardBite">3/4/5</span>. Once it breaks, <span data-g="wardWait">2</span> turns before another.</li>
       </ul>
       <p><b>Mana</b>: he starts every fight with <span data-g="manaMax">12</span> mana (the blue bar under his health). Every spell but Strike costs some, shown on its button: Bone Ward <span data-g="costWard">2</span>, Wind <span data-g="costWind">1</span>, Water <span data-g="costWater">1</span>, Frost <span data-g="costFrost">2</span>, Lightning <span data-g="costLightning">2</span>, Earth <span data-g="costEarth">2</span>, Fire <span data-g="costFlame">3</span>. Strike costs nothing and gives <span data-g="manaBack">2</span> back. A streak's finisher costs nothing extra. Mana is full again at the start of every fight. The Hero tab shows his mana and his Bone Ward's soak where a Knight's Block and Stun would be.</p>
-      <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
+      <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand, and violet diamonds on the Strike button). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
       <p><b>Reactions</b>: the elements work together.</p>
       <ul>
         <li><b>Thermal Shock</b>: Fire on a chilled enemy, +<span data-g="shock">50%</span> damage (the chill is used up).</li>
@@ -8190,7 +8190,17 @@ function paintButton(b) {
     let fs = w < 60 ? 9.5 : 11;
     ctx.font = textFont(fs);
     while (fs > 7.5 && ctx.measureText(b.sub).width > room) ctx.font = textFont(fs -= 0.5);   // (2026-11-29 polish: smaller before it is cut, so a finisher's name fits)
-    centerText(fitText(b.sub, room), cx, y + h / 2 + 14 + dy, textFont(fs), off ? '#5a5460' : b.hot ? '#ffd060' : '#c9b994');
+    const col = off ? '#5a5460' : b.hot ? '#ffd060' : '#c9b994';
+    if (b.pips) {                                                          // (2026-11-30: Strike's Charges as violet diamonds after its number, not '+C 2')
+      const tw = ctx.measureText(b.sub).width, step = 6, total = tw + 3 + b.pips.max * step, x0 = cx - total / 2, py = y + h / 2 + 10.5 + dy;
+      ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.fillText(b.sub, x0, y + h / 2 + 14 + dy); ctx.textAlign = 'center';
+      for (let i = 0; i < b.pips.max; i++) {
+        const px = x0 + tw + 3 + i * step + 2.5, on = i < b.pips.n;
+        ctx.beginPath(); ctx.moveTo(px, py - 3); ctx.lineTo(px + 2.4, py); ctx.lineTo(px, py + 3); ctx.lineTo(px - 2.4, py); ctx.closePath();
+        ctx.fillStyle = off ? '#3a3640' : on ? '#d49cff' : 'rgba(212,156,255,0.18)'; ctx.fill();
+        if (!on) { ctx.strokeStyle = off ? '#4a4650' : 'rgba(212,156,255,0.55)'; ctx.lineWidth = 0.7; ctx.stroke(); }
+      }
+    } else centerText(fitText(b.sub, room), cx, y + h / 2 + 14 + dy, textFont(fs), col);
   }
 }
 // a row in a menu list: a line of text, small print under it, and a price or a tag on the right
@@ -11156,7 +11166,7 @@ const blowOf = t => t && !t.stunned && t.next && MOVES[t.next] && MOVES[t.next].
 function classButtons() {
   return classBar.map(id => {
     const d = {id, label: ACTION[id].label, ...(cls === 'ranger' ? rangerSub(id) : spellSub(id))};
-    if (explainFirst && armed === id && d.enabled !== false) return {...d, label: d.label + '?', sub: 'tap to use', tone: 'gold', act: () => tapAction(id)};
+    if (explainFirst && armed === id && d.enabled !== false) return {...d, label: d.label + '?', sub: 'tap to use', pips: null, tone: 'gold', act: () => tapAction(id)};
     return {...d, act: () => tapAction(id)};
   });
 }
@@ -11170,7 +11180,7 @@ function tapAction(id) {
 function spellSub(id) {
   const R = rankOf(id), t = liveTarget();
   switch (id) {
-    case 'strike': return {sub: `≈${hitOn(t, SPELL.strike.share)} ` + (charges >= ELEM.chargeMax ? 'C max' : `+C${charges ? ' ' + charges : ''}`), gem: `+${MANA.strike}`};   // (C: Charge; the gem: mana back)
+    case 'strike': return {sub: `≈${hitOn(t, SPELL.strike.share)}`, pips: {n: charges, max: ELEM.chargeMax}, gem: `+${MANA.strike}`};   // (pips: his Charges, stored and to come; the gem: mana back)
   }
   if (BOLTS.includes(id)) {                                                // an element: its number with Charges, a weakness and a reaction in it
     const S = spellOf(id), c = comboOf(id, t), n = `≈${hitOn(t, S.share * elemMult(id, t), id === 'earth')}`;
