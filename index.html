@@ -340,7 +340,7 @@
       <summary>Health and potions</summary>
       <p>You start with 100 health and one potion, and health does not come back on its own. Your ways to heal:</p>
       <ul>
-        <li><b>Potions</b>: heal 40 (more with Antidote or Fortitude gear) and cure poison. Tap the <b>potion flask</b> in the top bar while exploring or during a fight (drinking in a fight uses your turn). The flask glows green when you're hurt enough to use a whole potion, and purple while you're poisoned.</li>
+        <li><b>Potions</b>: heal 40 (more with Antidote or Fortitude gear) and cure poison. Tap the <b>potion flask</b> in the top bar while exploring or during a fight (drinking in a fight uses your turn). The flask glows green when you're hurt enough to use a whole potion, and purple while you're poisoned. <b>Death's door</b>: when the blows the enemies show could kill you this turn if they all land hard, the edges of the fight throb red like a heartbeat and the flask throbs with them.</li>
         <li><b>Level-ups</b>: +10 max HP (already filled in), then heal 16% of your max HP.</li>
         <li>Some perks and enchantments, like Vitality, Mending and Vampiric.</li>
       </ul>
@@ -7267,6 +7267,31 @@ const INTENT_ICON = {attack: 'sword', acid: 'drop', snatch: 'hand', flit: 'wing'
   dive: 'down', warcry: 'horn', roar: 'horn', boulder: 'rock', lick: 'heart', feast: 'heart', wail: 'skull', paw: 'horns', charge: 'horns',
   sunder: 'cracked', crush: 'hammer', run: 'run', stunned: 'star', hidden: 'what'};
 const intentSprite = name => GLYPHS.intentSprite(name);   // 13 x 13: the 11 x 11 picture, its outline and its shadow
+// DEATH'S DOOR (2026-11-30, from play journal 5: two runs ended on "I thought I'd survive the next hit"): when the blows
+// the enemies show could kill you this turn, each landing at the top of its range (crits aside, and before a Block),
+// the edges of the fight throb blood red like a heartbeat and the flask throbs with them. A hidden Wraith counts as a
+// plain attack, so the warning never gives its move away. The Bone Ward's soak and your own burn are counted
+function deathsDoor() {
+  if (phase !== 'fight' || over || turnBusy() || p.hp <= 0) return false;
+  const seer = perkN('pathfinder') > 0;
+  let worst = pburn > 0 ? PBURN.dmg : 0;
+  for (const f of foes) {
+    if (f.hp <= 0 || f.stunned) continue;
+    const m = f.name === 'Wraith' && !seer ? 'attack' : f.next, d = intentDmg(f, m);
+    if (d === null) continue;
+    const mid = (f.dmg[0] + f.dmg[1]) / 2;
+    worst += Math.ceil(d * (mid > 0 ? f.dmg[1] / mid : 1));
+  }
+  return worst - (ward || 0) >= p.hp;
+}
+// the heartbeat: two thumps, then a rest (0..1); still for a player who asked for calm motion
+const heartbeat = t => calmMotion() ? 0.6 : (x => Math.max(Math.exp(-Math.pow((x - 0.08) / 0.06, 2)), 0.75 * Math.exp(-Math.pow((x - 0.3) / 0.07, 2))))((t / 1.15) % 1);
+function drawDeathsDoor(t) {
+  const b = heartbeat(t), W = 288, H = 352;
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, H * 0.62);
+  g.addColorStop(0, 'rgba(110,0,0,0)'); g.addColorStop(0.7, `rgba(120,6,6,${0.18 + 0.22 * b})`); g.addColorStop(1, `rgba(60,0,0,${0.45 + 0.3 * b})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
 // the badge over an enemy, centred on cx with its bottom at y: its move, and with Pathfinder the move after it, dimmed
 function drawIntent(f, cx, y) {
   const seer = perkN('pathfinder') > 0;
@@ -7442,6 +7467,7 @@ function draw() {
     if (inCombatScene()) {
       requestFrames();                     // keep the torches and fog moving
       drawCombat();
+      if (deathsDoor()) drawDeathsDoor(performance.now() / 1000);   // (the blows shown could kill you)
       drawCombatHint();
     } else {
       drawMap();
@@ -7643,8 +7669,11 @@ function drawTopBar() {
   ctx.fillStyle = gl > 0 ? '#ffe680' : '#fc3';
   ctx.fillText(String(coinShow), 174, 29, 34);
   // potions, right after the gold: tap the flask to drink one
-  const glow = poison && potions ? '#c060ff' : potions && p.hp <= p.max - potionHeal() ? '#4e4' : null;
+  const door = potions && p.hp < p.max && deathsDoor();                    // (death's door: the flask throbs red with the heartbeat)
+  const glow = door ? '#ff3a2a' : poison && potions ? '#c060ff' : potions && p.hp <= p.max - potionHeal() ? '#4e4' : null;
+  if (door) { ctx.save(); const b = heartbeat(now / 1000); ctx.translate(220, 22); ctx.scale(1 + 0.12 * b, 1 + 0.12 * b); ctx.translate(-220, -22); }
   drawFlask(220, 22, potions / maxPotions, glow);
+  if (door) ctx.restore();
   ctx.fillStyle = potions ? '#fff' : '#888';
   ctx.fillText(`${potions}/${maxPotions}`, 232, 29, 28);
   // the gear in the corner: Settings (sound, and back to the title)
