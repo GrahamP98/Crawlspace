@@ -12139,7 +12139,7 @@ musicBtn.onclick = () => { SND.setMusic(!SND.prefs.music); soundLabels(); };
 sfxBtn.onclick = () => { SND.setSfx(!SND.prefs.sfx); soundLabels(); if (SND.prefs.sfx) SND.fx('coin'); };
 soundLabels();
 // the title's buttons click like the game's, and its pages turn like paper
-title.addEventListener('click', e => { const b = e.target.closest('button'); if (b) SND.fx(['howBtn', 'vaultBtn', 'setBtn'].includes(b.id) ? 'page' : 'tap'); });
+title.addEventListener('click', e => { const b = e.target.closest('button'); if (b) SND.fx(['howBtn', 'vaultBtn', 'ossBtn', 'setBtn'].includes(b.id) ? 'page' : 'tap'); });
 
 // ---- the title screen: the name in gold over the dark, firelight from below, embers rising and fog drifting low ----
 // Your runs are kept in this browser for the record under the name: a skull for every death and a crown for every
