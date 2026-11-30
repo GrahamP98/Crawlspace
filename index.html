@@ -2178,6 +2178,13 @@ const STRETCH = [
 // No trios on floors 1-2, the stairs guard is never a trio, trios are rarer deeper down, and the guards and the soft
 // stretches are tougher instead (STRETCH). A far half used to hold one kind of enemy: now FAR_MIX of its groups are led
 // by an enemy of the floor's near half, a veteran with more health and a harder hit (the guard keeps the floor's own kind)
+// THE WARLOCK'S CURVE (2026-11-30, from play journal 5 and 10,500 bot games): in a Warlock's run every enemy's damage is
+// scaled again by its floor (floors 1-5, then the Ogre King). His first two floors cost him half what they cost a Knight
+// (5% of max HP a fight in a near half against 10%), and floor 5 and the King killed 81% of the Warlocks who got there
+// (the Knight's elite builds: 70%). So his early floors bite harder and the bottom a little softer: the win rate is about
+// where it was (bots: elite 17.4% -> 16.8%, average 8.2% -> 8.3%), but the danger is spread through the run
+const WL_DMG = [1.2, 1.2, 1.05, 0.97, 0.95, 0.95];
+const classDmg = (boss = false) => cls === 'warlock' ? WL_DMG[boss ? 5 : Math.min(floor, 4)] : 1;
 const TRIO_FROM_FLOOR = 3;           // the first floor (counting from 1) where a group can be three
 const FAR_MIX = 0.35, VETERAN_HP = 1.3, VETERAN_DMG = 1.1;
 const stretchOf = e => STRETCH[Math.min(floor, FLOORS - 1)][e && (e.boss || e.guard) ? 2 : e && e.hard ? 1 : 0];
@@ -2234,7 +2241,7 @@ const FOE_SHIELD_BLOCK = [0.15, 0.20, 0.25], FOE_SHIELD_KEEP = 0.5;
 
 // a group for enemy e on the map (its zone, and how hard its stretch of the floor is)
 function makeGroup(zone, e) {
-  const [hpX, dmgX, bias] = stretchOf(e);
+  const [hpX, dmgX0, bias] = stretchOf(e), dmgX = dmgX0 * classDmg();   // (a Warlock's own curve: see WL_DMG)
   const most = floor + 1 < TRIO_FROM_FLOOR || (e && e.guard) ? 2 : 3;
   // a far half with only one kind of its own: some of its groups are led by a veteran from the near half's kinds
   const oneKind = types.filter(t => t.zone === zone && floor + 1 >= (t.minFloor || 1)).length === 1;
@@ -2358,7 +2365,7 @@ function loadFloor(i) {
     guard: x === lvl.guard[0] && y === lvl.guard[1]}));                   // the one guarding the stairs
   // the exit is a dead end, so the boss on its only way in can't be skipped
   if (lastFloor()) {
-    const [hpX, dmgX] = STRETCH[FLOORS - 1][2], hp = Math.round(BOSS.hp * hpX);
+    const [hpX, dmgX0] = STRETCH[FLOORS - 1][2], dmgX = dmgX0 * classDmg(true), hp = Math.round(BOSS.hp * hpX);
     enemies.push({x: lvl.guard[0], y: lvl.guard[1], zone: 4, boss: true,
                   group: [{...BOSS, hp, max: hp, dmg: BOSS.dmg.map(v => Math.round(v * dmgX)), bonus: 0, items: []}]});
   }
