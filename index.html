@@ -269,7 +269,7 @@
       </ul>
       <p><b>Mana</b>: he starts every fight with <span data-g="manaMax">12</span> mana (the blue bar under his health). Every spell but Strike costs some, shown on its button: Bone Ward <span data-g="costWard">2</span>, Wind <span data-g="costWind">1</span>, Water <span data-g="costWater">1</span>, Frost <span data-g="costFrost">2</span>, Lightning <span data-g="costLightning">2</span>, Earth <span data-g="costEarth">2</span>, Fire <span data-g="costFlame">3</span>. Strike costs nothing and gives <span data-g="manaBack">2</span> back. A streak's finisher costs nothing extra. Mana is full again at the start of every fight. The Hero tab shows his mana and his Bone Ward's soak where a Knight's Block and Stun would be.</p>
       <p><b>Charge</b>: each Strike that lands stores 1 Charge, up to <span data-g="chargeMax">3</span> (violet sparks round his hand, and violet diamonds on the Strike button). His next element spends them all, for +<span data-g="chargeEach">15%</span> damage each.</p>
-      <p><b>Reactions</b>: the elements work together.</p>
+      <p><b>Reactions</b>: the elements work together. The Hero panel's <b>Grimoire</b> tab shows them all at a glance, with his streak finishers and what each enemy is weak to.</p>
       <ul>
         <li><b>Thermal Shock</b>: Fire on a chilled enemy, +<span data-g="shock">50%</span> damage (the chill is used up).</li>
         <li><b>Quench</b>: Frost on a burning enemy puts the fire out, and all its burn damage left lands at once.</li>
@@ -10116,11 +10116,12 @@ function scrollScreen(L, add, menu) {
 function heroScreen(L, add, menu) {
   const P = L.panel, o = overlay;
   menu('');
-  for (const [i, tab] of ['gear', 'bag'].entries())
-    add({id: 'tab:' + tab, tab, x: P.x + 10 + i * 92, y: P.y + 6, w: 88, h: 36, label: tab === 'gear' ? 'Gear' : 'Bag',
+  for (const [i, tab] of (cls === 'warlock' ? ['gear', 'bag', 'grimoire'] : ['gear', 'bag']).entries())   // (a Warlock's third: his Grimoire)
+    add({id: 'tab:' + tab, tab, x: P.x + (cls === 'warlock' ? [14, 72, 128][i] : 10 + i * 92), y: P.y + 6, w: cls === 'warlock' ? [56, 52, 98][i] : 88, h: 36, label: {gear: 'Gear', bag: 'Bag', grimoire: 'Grimoire'}[tab],
          act: () => { o.tab = tab; o.pick = null; }, draw: paintTab});
   add({id: 'close', x: P.x + P.w - 44, y: P.y + 6, w: 38, h: 36, act: () => { overlay = null; }, draw: paintClose});
   if (o.tab === 'bag') return bagTab(L, add);
+  if (o.tab === 'grimoire' && cls === 'warlock') return grimoireTab(L, add);
   const y0 = P.y + 48, rest = 40 + 70 + 88 + (cls === 'knight' ? 0 : 50);   // (a Warlock's or a Ranger's bar under the stats)              // detail, stats (three rows), perks below the doll
   const dollH = Math.max(96, Math.min(240, P.y + P.h - 8 - rest - y0));
   const bw = 74, bh = 40, lx = P.x + 8, rx = P.x + P.w - 8 - bw, step = (dollH - bh) / 2;
@@ -10176,6 +10177,60 @@ function heroScreen(L, add, menu) {
   }});
   owned.forEach((id, i) => add({id: 'perk:' + id, perk: id, x: P.x + 8 + (i % per) * 38, y: py + 18 + Math.floor(i / per) * 44, w: 36, h: 42,
     act: () => { o.pick = 'perk:' + id; }, draw: paintBadge}));
+}
+// ---- the GRIMOIRE (2026-11-30): a Warlock's reactions, streak finishers and the weaknesses, at a glance, in his own
+// spellbooks' pictures (play journal 5: one combo chain carried every run; the rest lived only in How to Play). An element
+// he hasn't learned is dimmed ----
+const GRIMOIRE_REACTIONS = [
+  ['water', 'lightning', 'Conduct', 'arcs to every other enemy'], ['water', 'frost', 'Deep Freeze', 'freezes it solid'],
+  ['frost', 'flame', 'Thermal Shock', '+50% damage'], ['flame', 'frost', 'Quench', 'the burn lands at once'],
+  ['frost', 'earth', 'Shatter', '+50% on a frozen one'], ['flame', 'wind', 'Wildfire', 'the fire spreads to all']];
+function grimoireTab(L, add) {
+  const P = L.panel, top = P.y + 50, has = id => classBar.includes(id);
+  add({draw: () => {
+    const x0 = P.x + 14, w = P.w - 28, ink = '#e8dcc0', dim = '#6a6258';
+    let y = top + 4;
+    titleText('Reactions', x0, y + 14, 19, '#fc3', 'left');
+    ctx.font = textFont(11, 400); ctx.fillStyle = '#8a8070'; ctx.textAlign = 'right'; ctx.fillText('one, then the other, on one enemy', x0 + w, y + 13);
+    ctx.textAlign = 'left';
+    y += 24;
+    for (const [a, b, name, what] of GRIMOIRE_REACTIONS) {
+      const known = has(a) && has(b);
+      ctx.save(); ctx.globalAlpha = known ? 1 : 0.38;
+      drawBookIcon(x0 + 10, y + 11, 9, 1, a); drawBookIcon(x0 + 44, y + 11, 9, 1, b);
+      ctx.fillStyle = '#c8a868'; ctx.fillRect(x0 + 24, y + 10, 6, 2); ctx.beginPath(); ctx.moveTo(x0 + 30, y + 7); ctx.lineTo(x0 + 34, y + 11); ctx.lineTo(x0 + 30, y + 15); ctx.fill();   // (then)
+      ctx.font = textFont(14); ctx.fillStyle = known ? EL_COL[b] : dim; ctx.textAlign = 'left'; ctx.fillText(name, x0 + 62, y + 10);
+      ctx.font = textFont(11.5, 400); ctx.fillStyle = known ? ink : dim; ctx.fillText(what, x0 + 62, y + 23);
+      ctx.restore();
+      y += 31;
+    }
+    y += 6;
+    titleText('Streaks', x0, y + 14, 19, '#fc3', 'left');
+    ctx.textAlign = 'left';
+    y += 24;
+    const cw = w / 2;
+    BOLTS.forEach((id, i) => {
+      const cx = x0 + (i % 2) * cw, cy = y + Math.floor(i / 2) * 26;
+      ctx.save(); ctx.globalAlpha = has(id) ? 1 : 0.38;
+      drawBookIcon(cx + 9, cy + 10, 8, 1, id);
+      ctx.font = textFont(13); ctx.fillStyle = has(id) ? EL_COL[id] : dim; ctx.textAlign = 'left';
+      ctx.fillText(`${TIMES}3  ${FINISHER[id]}`, cx + 22, cy + 15);
+      ctx.restore();
+    });
+    y += 3 * 26 + 8;
+    titleText('Weak to', x0, y + 14, 19, '#fc3', 'left');
+    ctx.textAlign = 'left';
+    y += 22;
+    const kinds = Object.keys(WEAK).filter(k => k !== 'Little Slime'), per = Math.max(1, Math.floor(w / 44));
+    kinds.forEach((name, i) => {
+      const cx = x0 + 20 + (i % per) * (w / per), cy = y + 30 + Math.floor(i / per) * 46;
+      if (cy > P.y + P.h - 10) return;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(cx, cy, 9, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+      ART.drawFoeMini(ctx, name, cx, cy);
+      ctx.save(); ctx.globalAlpha = has(WEAK[name]) ? 1 : 0.45; drawBookIcon(cx + 12, cy - 4, 6, 1, WEAK[name]); ctx.restore();
+    });
+    ctx.textAlign = 'left';
+  }});
 }
 function bagTab(L, add) {
   const P = L.panel, top = P.y + 50;
