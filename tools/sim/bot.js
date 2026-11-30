@@ -234,7 +234,7 @@
     const now = atk.reduce((a, f) => a + foeAvg(f, true), 0), avg = atk.reduce((a, f) => a + foeAvg(f, false), 0);
     const stunSaved = atk.reduce((a, f) => a + (f.stunProof ? 0 : (1 - FOE_MISS) * s * foeAvg(f, false)), 0);
     const bash = perkN('shieldbash') && target ? Math.min(bashDmg(), target.hp) / Math.max(1, myAvg(target)) * avg : 0;
-    const regen = live.reduce((a, f) => a + (f.regen && !(f.burn > 0) && f.aspect !== 'burning' ? Math.min(f.regen, f.max - f.hp) : 0), 0);
+    const regen = live.reduce((a, f) => a + (f.regen && !(f.burn > 0) && !(f.chill > 0) && f.aspect !== 'burning' ? Math.min(f.regen, f.max - f.hp) : 0), 0);
     const thornsLost = enchSum('thorns') * atk.reduce((a, f) => a + (1 - FOE_MISS), 0);
     const extra = avg + (poison ? poisonDmg() : 0) + (target ? (regen + thornsLost) / Math.max(1, myAvg(target)) * avg : 0);
     return now * (1 - bm) + stunSaved + bash > extra * 1.15;
@@ -311,7 +311,7 @@
     //  a Wraith's drain heals it by a share of what it hits you for)
     const thornsEach = enchSum('thorns') * (1 - missMe());
     const eff = s => { const f = s.f;
-      const regen = f.regen && !(f.burn > 0) && f.aspect !== 'burning' && !enchSum('flaming') ? f.regen * 0.8 : 0;
+      const regen = f.regen && !(f.burn > 0) && !(f.chill > 0) && f.aspect !== 'burning' && !enchSum('flaming') ? f.regen * 0.8 : 0;
       const drain = f.drain ? per(s) * f.drain * purityKeep() : 0;
       return Math.max(2, myAvg(f, false) - regen - drain + thornsEach); };
     const hpOf = s => s.hp + (s.f.reassemble && !s.f.rose ? s.f.max * REASSEMBLE_HP * REASSEMBLE_CHANCE : 0) + (s.f.split ? 14 * 2 * 0.8 : 0);
